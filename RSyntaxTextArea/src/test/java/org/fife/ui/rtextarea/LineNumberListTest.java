@@ -70,6 +70,29 @@ class LineNumberListTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testPaintComponent_tallerLines_lineWrap() {
+		RSyntaxTextArea textArea = createTextArea();
+		textArea.setLineWrap(true);
+		textArea.setLineHeightMultiplier(2f);
+
+		LineNumberList list = new LineNumberList(textArea);
+
+		list.paintComponent(createTestGraphics(80, 400));
+	}
+
+
+	@Test
+	void testPaintComponent_tallerLines_noLineWrap() {
+		RSyntaxTextArea textArea = createTextArea();
+		textArea.setLineHeightMultiplier(2f);
+
+		LineNumberList list = new LineNumberList(textArea);
+
+		list.paintComponent(createTestGraphics(80, 400));
+	}
+
+
+	@Test
 	void testPaintComponent_lineWrap_happyPath() {
 
 		String code = "if (true) {\n" +

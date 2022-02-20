@@ -208,9 +208,10 @@ public class RSyntaxTextAreaUI extends RTextAreaUI {
 
 		String name = e.getPropertyName();
 
-		// If they change the syntax scheme, we must do this so that
-		// WrappedSyntaxView(_TEST) updates its child views properly.
-		if (name.equals(RSyntaxTextArea.SYNTAX_SCHEME_PROPERTY)) {
+		// If they change the syntax scheme or line height, we must do this so
+		// that WrappedSyntaxView(_TEST) updates its child views properly.
+		if (name.equals(RSyntaxTextArea.SYNTAX_SCHEME_PROPERTY) ||
+				name.equals(RSyntaxTextArea.LINE_HEIGHT_MULTIPLIER_PROPERTY)) {
 			modelChanged();
 		}
 

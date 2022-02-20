@@ -1320,8 +1320,9 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		Graphics2D g2d = (Graphics2D)g;
 		host = (RSyntaxTextArea)getContainer();
-		int ascent = host.getMaxAscent();
 		int fontHeight = host.getLineHeight();
+		// Each row's baseline, centering the text in rows taller than the font
+		int baseline = (fontHeight - host.getActualLineHeight()) / 2 + host.getMaxAscent();
 		FoldManager fm = host.getFoldManager();
 		TokenPainter painter = host.getTokenPainter();
 		Element root = getElement();
@@ -1362,12 +1363,12 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				if (selStart==selEnd || startOffset>=selEnd ||
 						endOffset<selStart) {
 					drawView(painter, g2d, alloc, view, fontHeight,
-							tempRect.y+ascent, i);
+							tempRect.y + baseline, i);
 				}
 				else {
 					//System.out.println("Drawing line with selection: " + i);
 					drawViewWithSelection(painter, g2d, alloc, view, fontHeight,
-							tempRect.y+ascent, selStart, selEnd);
+							tempRect.y + baseline, selStart, selEnd);
 				}
 			}
 

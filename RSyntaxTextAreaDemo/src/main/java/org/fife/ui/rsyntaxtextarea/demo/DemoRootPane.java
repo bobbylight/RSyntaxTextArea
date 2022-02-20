@@ -258,8 +258,18 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		panel.add(mono);
 		panel.add(fontCombo);
 		panel.add(fontSize);
+		panel.add(new JLabel("Line Height:"));
+		panel.add(createLineHeightSpinner());
 
 		return panel;
+	}
+
+	private JSpinner createLineHeightSpinner() {
+		JSpinner spinner = new JSpinner(new LineHeightSpinnerModel(textArea.getLineHeightMultiplier()));
+		spinner.setEditor(new JSpinner.NumberEditor(spinner, "0.0"));
+		spinner.addChangeListener(e ->
+			textArea.setLineHeightMultiplier(((Number) spinner.getValue()).floatValue()));
+		return spinner;
 	}
 
 	private Font deriveFont(Font item, JSpinner fontSize) {
@@ -780,4 +790,36 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 	}
 
 
+	/**
+	 * A spinner model for the line height multiplier.  It steps in tenths,
+	 * rounding after each step so repeated steps don't accumulate floating
+	 * point error, and is bounded by the range the text area supports.
+	 */
+	private static final class LineHeightSpinnerModel extends SpinnerNumberModel {
+
+		LineHeightSpinnerModel(float value) {
+			super(value, RSyntaxTextArea.MIN_LINE_HEIGHT_MULTIPLIER,
+				RSyntaxTextArea.MAX_LINE_HEIGHT_MULTIPLIER, 0.1);
+		}
+
+		@Override
+		public Object getNextValue() {
+			return step(1);
+		}
+
+		@Override
+		public Object getPreviousValue() {
+			return step(-1);
+		}
+
+		private Object step(int tenths) {
+			long value = Math.round(getNumber().doubleValue() * 10) + tenths;
+			float multiplier = value / 10f;
+			if (multiplier < RSyntaxTextArea.MIN_LINE_HEIGHT_MULTIPLIER ||
+					multiplier > RSyntaxTextArea.MAX_LINE_HEIGHT_MULTIPLIER) {
+				return null;
+			}
+			return (double) multiplier;
+		}
+	}
 }

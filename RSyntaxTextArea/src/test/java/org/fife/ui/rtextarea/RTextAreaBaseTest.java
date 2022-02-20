@@ -116,4 +116,11 @@ class RTextAreaBaseTest {
 
 		Assertions.assertEquals("  a", textArea.getText());
 	}
+
+
+	@Test
+	void testGetActualLineHeight_isLineHeight() {
+		RTextArea textArea = new RTextArea();
+		Assertions.assertEquals(textArea.getLineHeight(), textArea.getActualLineHeight());
+	}
 }

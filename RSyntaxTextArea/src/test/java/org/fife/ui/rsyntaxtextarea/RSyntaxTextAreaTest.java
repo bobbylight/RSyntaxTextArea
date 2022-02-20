@@ -9,6 +9,7 @@ import java.awt.datatransfer.DataFlavor;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
+import java.beans.PropertyChangeEvent;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -453,6 +454,72 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		RSyntaxTextArea textArea = createTextArea();
 		textArea.setCodeFoldingEnabled(false);
 		Assertions.assertEquals(textArea.getDocument().getLength(), textArea.getLastVisibleOffset());
+	}
+
+
+	@Test
+	void testGetLineHeight_defaultMultiplier_isActualLineHeight() {
+		RSyntaxTextArea textArea = createTextArea();
+
+		Assertions.assertEquals(1f, textArea.getLineHeightMultiplier());
+		Assertions.assertEquals(textArea.getActualLineHeight(), textArea.getLineHeight());
+	}
+
+
+	@Test
+	void testGetLineHeight_multiplied() {
+		RSyntaxTextArea textArea = createTextArea();
+		int actual = textArea.getActualLineHeight();
+
+		textArea.setLineHeightMultiplier(2.5f);
+
+		Assertions.assertEquals((int)(actual * 2.5f), textArea.getLineHeight());
+		Assertions.assertEquals(actual, textArea.getActualLineHeight());
+	}
+
+
+	@Test
+	void testSetLineHeightMultiplier_boundsAreInclusive() {
+		RSyntaxTextArea textArea = createTextArea();
+
+		textArea.setLineHeightMultiplier(RSyntaxTextArea.MIN_LINE_HEIGHT_MULTIPLIER);
+		Assertions.assertEquals(RSyntaxTextArea.MIN_LINE_HEIGHT_MULTIPLIER, textArea.getLineHeightMultiplier());
+
+		textArea.setLineHeightMultiplier(RSyntaxTextArea.MAX_LINE_HEIGHT_MULTIPLIER);
+		Assertions.assertEquals(RSyntaxTextArea.MAX_LINE_HEIGHT_MULTIPLIER, textArea.getLineHeightMultiplier());
+	}
+
+
+	@Test
+	void testSetLineHeightMultiplier_tooSmall() {
+		RSyntaxTextArea textArea = createTextArea();
+		Assertions.assertThrows(IllegalArgumentException.class,
+			() -> textArea.setLineHeightMultiplier(Math.nextDown(RSyntaxTextArea.MIN_LINE_HEIGHT_MULTIPLIER)));
+		Assertions.assertEquals(1f, textArea.getLineHeightMultiplier());
+	}
+
+
+	@Test
+	void testSetLineHeightMultiplier_tooLarge() {
+		RSyntaxTextArea textArea = createTextArea();
+		Assertions.assertThrows(IllegalArgumentException.class,
+			() -> textArea.setLineHeightMultiplier(Math.nextUp(RSyntaxTextArea.MAX_LINE_HEIGHT_MULTIPLIER)));
+		Assertions.assertEquals(1f, textArea.getLineHeightMultiplier());
+	}
+
+
+	@Test
+	void testSetLineHeightMultiplier_firesPropertyChangeOnlyWhenChanged() {
+		RSyntaxTextArea textArea = createTextArea();
+		List<PropertyChangeEvent> events = new ArrayList<>();
+		textArea.addPropertyChangeListener(RSyntaxTextArea.LINE_HEIGHT_MULTIPLIER_PROPERTY, events::add);
+
+		textArea.setLineHeightMultiplier(1.5f);
+		textArea.setLineHeightMultiplier(1.5f);
+
+		Assertions.assertEquals(1, events.size());
+		Assertions.assertEquals(1f, events.get(0).getOldValue());
+		Assertions.assertEquals(1.5f, events.get(0).getNewValue());
 	}
 
 

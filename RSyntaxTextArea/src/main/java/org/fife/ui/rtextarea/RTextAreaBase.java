@@ -299,6 +299,21 @@ public abstract class RTextAreaBase extends JTextArea {
 
 
 	/**
+	 * Returns the height of a line of text in this editor, not including
+	 * any extra spacing between lines.  In this class it's the same as
+	 * {@link #getLineHeight()}; subclasses that support extra spacing
+	 * between lines return the font height here.
+	 *
+	 * @return The height of a line of text, not including any extra
+	 *         spacing.
+	 * @see #getLineHeight()
+	 */
+	public int getActualLineHeight() {
+		return getRowHeight();
+	}
+
+
+	/**
 	 * Returns the <code>java.awt.Color</code> used as the background color for
 	 * this text area.  If a <code>java.awt.Image</code> image is currently
 	 * being used instead, <code>null</code> is returned.
@@ -521,6 +536,7 @@ public abstract class RTextAreaBase extends JTextArea {
 	 * Returns the height of a line of text in this text area.
 	 *
 	 * @return The height of a line of text.
+	 * @see #getActualLineHeight()
 	 */
 	public int getLineHeight() {
 		return getRowHeight();

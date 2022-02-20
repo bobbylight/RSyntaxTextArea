@@ -694,10 +694,13 @@ public class SyntaxView extends View implements TabExpander,
 		double heightAbove = clip.getY() - alloc.y;
 		int linesAbove = (int) Math.max(0, heightAbove / lineHeight);
 
+		// Top and bottom spacing around font if line height > font size
+		int verticalSpacing = (lineHeight - host.getActualLineHeight()) / 2;
+
 		FoldManager fm = host.getFoldManager();
 		linesAbove += fm.getHiddenLineCountAbove(linesAbove, true);
 		Rectangle2D lineArea = lineToRect(a, linesAbove);
-		int y = (int) (lineArea.getY() + ascent);
+		int y = (int) (lineArea.getY() + verticalSpacing + ascent);
 		int x = (int) lineArea.getX();
 		Element map = getElement();
 		int lineCount = map.getElementCount();
@@ -759,8 +762,8 @@ public class SyntaxView extends View implements TabExpander,
 				Color c = RSyntaxUtilities.getFoldedLineBottomColor(host);
 				if (c!=null) {
 					g2d.setColor(c);
-					g2d.drawLine(x,y+lineHeight-ascent-1,
-							host.getWidth(),y+lineHeight-ascent-1);
+					int lineY = y - verticalSpacing - ascent + lineHeight - 1;
+					g2d.drawLine(x, lineY, host.getWidth(), lineY);
 				}
 
 				// Skip to next line to paint, taking extra care for lines with

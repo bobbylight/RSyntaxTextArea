@@ -253,6 +253,18 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testPaint_foldedFolds_tallerLines() {
+
+		RSyntaxTextArea textArea = createTextArea();
+		textArea.setLineHeightMultiplier(2f);
+		textArea.getFoldManager().getFold(0).getChild(0).setCollapsed(true);
+
+		SyntaxView view = (SyntaxView) textArea.getUI().getRootView(textArea).getView(0);
+		view.paint(createTestGraphics(80, 400), new Rectangle(0, 0, 80, 400));
+	}
+
+
+	@Test
 	void testPaint_noSelection() {
 
 		RSyntaxTextArea textArea = createTextArea("one two three");

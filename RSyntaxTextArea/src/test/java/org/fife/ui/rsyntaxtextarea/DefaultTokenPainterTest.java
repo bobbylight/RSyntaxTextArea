@@ -5,6 +5,7 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.awt.geom.Rectangle2D;
 import javax.swing.text.TabExpander;
 
 import org.fife.ui.SwingRunnerExtension;
@@ -12,6 +13,7 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mockito;
 
 
 /**
@@ -75,6 +77,29 @@ class DefaultTokenPainterTest extends AbstractRSyntaxTextAreaTest {
 			Assertions.assertEquals(paintX, nextXX, 0.0001,
 				"unexpected value from nextX for xOffs: " + xOffs);
 		}
+	}
+
+
+	@Test
+	void testPaintBackground_defaultLineHeight_coversFontHeight() {
+		Graphics2D g = Mockito.mock(Graphics2D.class);
+
+		new DefaultTokenPainter().paintBackground(5, 50, 10, 17, g, 13, textArea, Color.PINK);
+
+		Mockito.verify(g).fill(new Rectangle2D.Float(5, 37, 10, 17));
+	}
+
+
+	@Test
+	void testPaintBackground_tallerLines_coversWholeLine() {
+		textArea.setLineHeightMultiplier(2f);
+		int extraHeight = textArea.getLineHeight() - textArea.getActualLineHeight();
+		Graphics2D g = Mockito.mock(Graphics2D.class);
+
+		new DefaultTokenPainter().paintBackground(5, 50, 10, 17, g, 13, textArea, Color.PINK);
+
+		// Offset by whole pixels, as the text is when centered in the line
+		Mockito.verify(g).fill(new Rectangle2D.Float(5, 37 - extraHeight / 2, 10, 17 + extraHeight));
 	}
 
 

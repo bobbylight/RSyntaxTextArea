@@ -447,7 +447,7 @@ public class FoldIndicator extends AbstractGutterComponent {
 
 	@Override
 	void lineHeightsChanged() {
-		// TODO Auto-generated method stub
+		repaint();
 	}
 
 
@@ -508,13 +508,18 @@ public class FoldIndicator extends AbstractGutterComponent {
 			foldWithOutlineShowing!=null &&
 			foldWithOutlineShowing.containsLine(line);
 
+		// y is the top of the fold icon, centered in its row.  Distances below
+		// it are based on the font's height rather than the row's, so they're
+		// the same relative to the icon when lines are taller than the font.
+		int fontHalfHeight = textArea.getActualLineHeight() / 2;
+
 		while (y<visibleRect.y+visibleRect.height) {
 
 			if (paintingOutlineLine) {
 				g.setColor(getForeground());
 				int w2 = width / 2;
 				if (line==foldWithOutlineShowing.getEndLine()) {
-					int y2 = y+cellHeight/2;
+					int y2 = y + fontHalfHeight;
 					g.drawLine(w2,y, w2,y2);
 					g.drawLine(w2,y2, width-2,y2);
 					paintingOutlineLine = false;
@@ -532,7 +537,7 @@ public class FoldIndicator extends AbstractGutterComponent {
 						if (paintingOutlineLine) {
 							g.setColor(getForeground());
 							int w2 = width / 2;
-							g.drawLine(w2, y + cellHeight / 2, w2, y + cellHeight);
+							g.drawLine(w2, y + fontHalfHeight, w2, y + cellHeight);
 						}
 					}
 					if (mouseOverFoldIcon) {
@@ -635,6 +640,11 @@ public class FoldIndicator extends AbstractGutterComponent {
 			foldWithOutlineShowing.containsLine(line);
 		int lineCount = root.getElementCount();
 
+		// As in paintComponent(), distances below a fold icon's top are based
+		// on the font's height so they stay next to the icon in taller rows
+		int fontHeight = textArea.getActualLineHeight();
+		int fontHalfHeight = fontHeight / 2;
+
 		while (y<visibleBottom && line<lineCount) {
 
 			int curLineH = LineNumberList.getChildViewBounds(v, line,
@@ -644,7 +654,8 @@ public class FoldIndicator extends AbstractGutterComponent {
 				g.setColor(getForeground());
 				int w2 = width / 2;
 				if (line==foldWithOutlineShowing.getEndLine()) {
-					int y2 = y + curLineH - cellHeight/2;
+					// Level with the middle of the last row's text
+					int y2 = y + curLineH - cellHeight + fontHeight - fontHalfHeight;
 					g.drawLine(w2,y, w2,y2);
 					g.drawLine(w2,y2, width-2,y2);
 					paintingOutlineLine = false;
@@ -662,7 +673,7 @@ public class FoldIndicator extends AbstractGutterComponent {
 						if (paintingOutlineLine) {
 							g.setColor(getForeground());
 							int w2 = width / 2;
-							g.drawLine(w2, y + cellHeight / 2, w2, y + curLineH);
+							g.drawLine(w2, y + fontHalfHeight, w2, y + curLineH);
 						}
 					}
 					if (mouseOverFoldIcon) {
