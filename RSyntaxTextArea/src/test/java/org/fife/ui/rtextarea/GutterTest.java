@@ -560,6 +560,21 @@ class GutterTest extends AbstractRTextAreaTest {
 
 
 	@Test
+	void testPropertyChange_lineHeightMultiplierUpdatesGutter() {
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea(PLAIN_TEXT);
+		textArea.setCodeFoldingEnabled(true);
+		Gutter gutter = new Gutter(textArea);
+		gutter.setLineNumbersEnabled(true);
+		gutter.setIconRowHeaderEnabled(true);
+
+		// Each of the gutter's components is told the line height changed
+		textArea.setLineHeightMultiplier(2f);
+		gutter.paint(createTestGraphics(80, 400));
+	}
+
+
+	@Test
 	void testPropertyChange_newDocumentUpdatesGutter() {
 
 		RSyntaxTextArea textArea = new RSyntaxTextArea();

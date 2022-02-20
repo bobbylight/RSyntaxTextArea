@@ -14,6 +14,7 @@ import javax.swing.text.Position;
 import javax.swing.text.View;
 
 import org.fife.ui.rtextarea.ChangeableHighlightPainter;
+import org.fife.ui.rtextarea.RTextAreaBase;
 
 
 /**
@@ -82,7 +83,7 @@ public class SquiggleUnderlineHighlightPainter
                                                bounds);
 			Rectangle r = (shape instanceof Rectangle) ?
 						(Rectangle)shape : shape.getBounds();
-			paintSquiggle(g, r);
+			paintSquiggle(g, getTextBounds(c, r));
 			return r;
 		} catch (BadLocationException e) {
 			e.printStackTrace(); // can't render
@@ -91,6 +92,32 @@ public class SquiggleUnderlineHighlightPainter
 		// Only if exception
 		return null;
 
+	}
+
+
+	/**
+	 * Returns the area to draw a squiggle under.  When lines are taller than
+	 * the font, this is the text in the highlighted area's last row, which is
+	 * the font's height centered vertically in that row, so the squiggle is
+	 * drawn right under the text rather than at the bottom of the line.
+	 *
+	 * @param c The text component.
+	 * @param r The highlighted area.  This spans one or more whole rows.
+	 * @return The area to draw a squiggle under.  This may be {@code r}
+	 *         itself.
+	 */
+	private static Rectangle getTextBounds(JTextComponent c, Rectangle r) {
+		if (c instanceof RTextAreaBase) {
+			RTextAreaBase textArea = (RTextAreaBase)c;
+			int lineHeight = textArea.getLineHeight();
+			int textHeight = textArea.getActualLineHeight();
+			if (lineHeight > textHeight && r.height >= lineHeight) {
+				int lastRowY = r.y + r.height - lineHeight;
+				return new Rectangle(r.x, lastRowY + (lineHeight - textHeight) / 2,
+					r.width, textHeight);
+			}
+		}
+		return r;
 	}
 
 

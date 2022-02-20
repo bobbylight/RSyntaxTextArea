@@ -329,6 +329,14 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testPaint_tallerLines() {
+		RSyntaxTextArea textArea = createWrappingTextArea();
+		textArea.setLineHeightMultiplier(2f);
+		textArea.paint(createTestGraphics(1000, 1000));
+	}
+
+
+	@Test
 	void testPaint_noSelection() {
 		RSyntaxTextArea textArea = createWrappingTextArea();
 		textArea.setEOLMarkersVisible(true);

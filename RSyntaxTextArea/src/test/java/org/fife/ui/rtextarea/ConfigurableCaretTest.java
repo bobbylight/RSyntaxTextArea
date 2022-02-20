@@ -9,6 +9,7 @@ package org.fife.ui.rtextarea;
 import java.awt.*;
 import java.awt.datatransfer.StringSelection;
 import java.awt.event.MouseEvent;
+import java.awt.geom.Rectangle2D;
 import javax.swing.*;
 
 import org.fife.ui.SwingRunnerExtension;
@@ -20,6 +21,8 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mockito;
 
 
 /**
@@ -533,6 +536,56 @@ class ConfigurableCaretTest extends AbstractRSyntaxTextAreaTest {
 		for (CaretStyle style : CaretStyle.values()) {
 			testPaintImpl(style);
 		}
+	}
+
+
+	@Test
+	void testPaint_defaultLineHeight_caretIsLineHeight() throws Exception {
+		RSyntaxTextArea textArea = createTextArea("foo\nbar");
+
+		Rectangle2D caret = paintBlockCaret(textArea, 5);
+
+		Rectangle2D line = textArea.modelToView2D(5);
+		Assertions.assertEquals(line.getY(), caret.getY(), 0.001);
+		Assertions.assertEquals(textArea.getLineHeight() - 2, caret.getHeight(), 0.001);
+	}
+
+
+	@Test
+	void testPaint_tallerLines_caretIsTextHeight() throws Exception {
+		RSyntaxTextArea textArea = createTextArea("foo\nbar");
+		textArea.setLineHeightMultiplier(2f);
+		int lineHeight = textArea.getLineHeight();
+		int textHeight = textArea.getActualLineHeight();
+
+		Rectangle2D caret = paintBlockCaret(textArea, 5);
+
+		Rectangle2D line = textArea.modelToView2D(5);
+		Assertions.assertEquals(line.getY() + (lineHeight - textHeight) / 2, caret.getY(), 0.001);
+		Assertions.assertEquals(textHeight - 2, caret.getHeight(), 0.001);
+	}
+
+
+	/**
+	 * Paints a block caret at an offset and returns the rectangle it fills.
+	 */
+	private static Rectangle2D paintBlockCaret(RSyntaxTextArea textArea, int offs) {
+
+		textArea.setBounds(0, 0, 200, 200);
+		ConfigurableCaret caret = new ConfigurableCaret();
+		caret.setStyle(CaretStyle.BLOCK_STYLE);
+		caret.install(textArea);
+		caret.setVisible(true);
+		caret.setDot(offs);
+
+		Graphics2D g = Mockito.mock(Graphics2D.class);
+		Mockito.when(g.getClip()).thenReturn(new Rectangle(0, 0, 200, 200));
+		caret.paint(g);
+		caret.deinstall(textArea);
+
+		ArgumentCaptor<Shape> captor = ArgumentCaptor.forClass(Shape.class);
+		Mockito.verify(g).fill(captor.capture());
+		return captor.getValue().getBounds2D();
 	}
 
 

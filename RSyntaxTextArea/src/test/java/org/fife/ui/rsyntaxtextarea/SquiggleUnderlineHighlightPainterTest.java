@@ -5,8 +5,11 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.fife.ui.SwingRunnerExtension;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -77,6 +80,61 @@ class SquiggleUnderlineHighlightPainterTest extends AbstractRSyntaxTextAreaTest 
 	void testPaintLayer_highlightOnMultipleLines_translucent() {
 		// Entire view is a special case
 		testPaintLayerImpl(0, DEFAULT_CODE.length() + 1, 0.5f, null, false);
+	}
+
+
+	@Test
+	void testPaintLayer_defaultLineHeight_squiggleIsAtBottomOfLine() {
+		RSyntaxTextArea textArea = createTextArea();
+		List<Rectangle> squiggles = new ArrayList<>();
+
+		Rectangle line = paintSquiggleUnder(textArea, "println", squiggles);
+
+		Assertions.assertEquals(1, squiggles.size());
+		Assertions.assertEquals(line, squiggles.get(0));
+	}
+
+
+	@Test
+	void testPaintLayer_tallerLines_squiggleIsUnderText() {
+		RSyntaxTextArea textArea = createTextArea();
+		textArea.setLineHeightMultiplier(2f);
+		int lineHeight = textArea.getLineHeight();
+		int textHeight = textArea.getActualLineHeight();
+		List<Rectangle> squiggles = new ArrayList<>();
+
+		Rectangle line = paintSquiggleUnder(textArea, "println", squiggles);
+
+		Assertions.assertEquals(1, squiggles.size());
+		Rectangle squiggle = squiggles.get(0);
+		Assertions.assertEquals(line.y + (lineHeight - textHeight) / 2, squiggle.y);
+		Assertions.assertEquals(textHeight, squiggle.height);
+		Assertions.assertEquals(line.x, squiggle.x);
+		Assertions.assertEquals(line.width, squiggle.width);
+	}
+
+
+	/**
+	 * Paints a squiggle under the first occurrence of some text, recording
+	 * the area passed to {@code paintSquiggle()}.
+	 *
+	 * @return The highlighted area returned by {@code paintLayer()}.
+	 */
+	private static Rectangle paintSquiggleUnder(RSyntaxTextArea textArea, String text,
+			List<Rectangle> squiggles) {
+
+		textArea.setBounds(0, 0, 300, 300);
+		int offs0 = textArea.getText().indexOf(text);
+
+		SquiggleUnderlineHighlightPainter painter = new SquiggleUnderlineHighlightPainter(Color.RED) {
+			@Override
+			protected void paintSquiggle(Graphics g, Rectangle r) {
+				squiggles.add(new Rectangle(r));
+			}
+		};
+		Shape line = painter.paintLayer(createTestGraphics(), offs0, offs0 + text.length(),
+			textArea.getBounds(), textArea, textArea.getUI().getRootView(textArea));
+		return line.getBounds();
 	}
 
 

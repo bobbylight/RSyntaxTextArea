@@ -6,6 +6,7 @@ package org.fife.ui.rtextarea;
 
 import java.awt.*;
 import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionListener;
 
 import org.fife.ui.SwingRunnerExtension;
 import org.fife.ui.rsyntaxtextarea.AbstractRSyntaxTextAreaTest;
@@ -279,6 +280,47 @@ class FoldIndicatorTest extends AbstractRSyntaxTextAreaTest {
 		hackyGutter.add(fi);
 
 		fi.paintComponent(createTestGraphics());
+	}
+
+
+	@Test
+	void testPaintComponent_tallerLines_armedFold_classicLook_noLineWrap() {
+		paintTallerLinesWithArmedFold(FoldIndicatorStyle.CLASSIC, false);
+	}
+
+
+	@Test
+	void testPaintComponent_tallerLines_armedFold_modernLook_lineWrap() {
+		paintTallerLinesWithArmedFold(FoldIndicatorStyle.MODERN, true);
+	}
+
+
+	@Test
+	void testPaintComponent_tallerLines_armedFold_modernLook_noLineWrap() {
+		paintTallerLinesWithArmedFold(FoldIndicatorStyle.MODERN, false);
+	}
+
+
+	/**
+	 * Paints the fold indicator with taller lines and the outermost fold's
+	 * outline showing, as when the mouse is over its icon.
+	 */
+	private static void paintTallerLinesWithArmedFold(FoldIndicatorStyle style, boolean lineWrap) {
+
+		RSyntaxTextArea textArea = createTextArea();
+		textArea.setLineWrap(lineWrap);
+		textArea.setBounds(0, 0, 200, 400);
+		textArea.setLineHeightMultiplier(2f);
+
+		FoldIndicator fi = new FoldIndicator(textArea);
+		fi.setStyle(style);
+		fi.setShowArmedFoldRange(true);
+		MouseEvent e = new MouseEvent(fi, MouseEvent.MOUSE_MOVED, 0, 0, 5, 5, 0, false);
+		for (MouseMotionListener listener : fi.getMouseMotionListeners()) {
+			listener.mouseMoved(e);
+		}
+
+		fi.paintComponent(createTestGraphics(80, 400));
 	}
 
 

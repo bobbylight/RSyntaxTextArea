@@ -99,7 +99,9 @@ public class DefaultTokenPainter implements TokenPainter {
 
 
 	/**
-	 * Paints the background of a token.
+	 * Paints the background of a token.  If the text area's lines are taller
+	 * than its font, the background also covers the extra space above and
+	 * below the text, so it fills the line as a selection does.
 	 *
 	 * @param x The x-coordinate of the token.
 	 * @param y The y-coordinate of the token.
@@ -115,7 +117,14 @@ public class DefaultTokenPainter implements TokenPainter {
 							Graphics2D g, int fontAscent, RSyntaxTextArea host,
 							Color color) {
 		g.setColor(color);
-		bgRect.setRect(x,y-fontAscent, width,height);
+		float top = y - fontAscent;
+		float bgHeight = height;
+		int extraHeight = host.getLineHeight() - host.getActualLineHeight();
+		if (extraHeight > 0) {
+			top -= extraHeight / 2;
+			bgHeight += extraHeight;
+		}
+		bgRect.setRect(x,top, width,bgHeight);
 		g.fill(bgRect);
 	}
 

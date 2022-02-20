@@ -132,6 +132,7 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 	public static final String HIGHLIGHT_SECONDARY_LANGUAGES_PROPERTY	= "RSTA.highlightSecondaryLanguages";
 	public static final String HYPERLINKS_ENABLED_PROPERTY				= "RSTA.hyperlinksEnabled";
 	public static final String INSERT_PAIRED_CHARS_PROPERTY				= "RSTA.insertPairedChars";
+	public static final String LINE_HEIGHT_MULTIPLIER_PROPERTY			= "RSTA.lineHeightMultiplier";
 	public static final String MARK_OCCURRENCES_PROPERTY				= "RSTA.markOccurrences";
 	public static final String MARKED_OCCURRENCES_CHANGED_PROPERTY		= "RSTA.markedOccurrencesChanged";
 	public static final String PAINT_MATCHED_BRACKET_PAIR_PROPERTY		= "RSTA.paintMatchedBracketPair";
@@ -142,6 +143,16 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 	public static final String TAB_LINES_PROPERTY						= "RSTA.tabLines";
 	public static final String USE_SELECTED_TEXT_COLOR_PROPERTY			= "RSTA.useSelectedTextColor";
 	public static final String VISIBLE_WHITESPACE_PROPERTY				= "RSTA.visibleWhitespace";
+
+	/**
+	 * The smallest value accepted by {@link #setLineHeightMultiplier(float)}.
+	 */
+	public static final float MIN_LINE_HEIGHT_MULTIPLIER = 0.9f;
+
+	/**
+	 * The largest value accepted by {@link #setLineHeightMultiplier(float)}.
+	 */
+	public static final float MAX_LINE_HEIGHT_MULTIPLIER = 3f;
 
 	private static final Color DEFAULT_BRACKET_MATCH_BG_COLOR		= new Color(234,234,255);
 	private static final Color DEFAULT_BRACKET_MATCH_BORDER_COLOR	= new Color(0,0,128);
@@ -285,6 +296,7 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 
 	private int lineHeight;		// Height of a line of text; same for default, bold & italic.
 	private int maxAscent;
+	private float lineHeightMultiplier;
 	private boolean fractionalFontMetricsEnabled;
 
 	private Color[] secondaryLanguageBackgrounds;
@@ -951,6 +963,19 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 
 
 	/**
+	 * Overridden to account for all fonts being used when determining
+	 * the height of a line of text.
+	 *
+	 * @return The height of a line of text, not including any extra
+	 *         spacing.
+	 */
+	@Override
+	public int getActualLineHeight() {
+		return lineHeight;
+	}
+
+
+	/**
 	 * Returns whether bracket matching should be animated.
 	 *
 	 * @return Whether bracket matching should be animated.
@@ -1333,13 +1358,33 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 
 
 	/**
-	 * Returns the height to use for a line of text in this text area.
+	 * Returns the height of a line of text in this text area.  This is the
+	 * height of the tallest font in the syntax scheme, times the line
+	 * height multiplier, so it may be larger than the font height if extra
+	 * spacing is requested between lines.
 	 *
-	 * @return The height of a line of text in this text area.
+	 * @return The height of a line of text.
+	 * @see #getActualLineHeight()
+	 * @see #getLineHeightMultiplier()
 	 */
 	@Override
 	public int getLineHeight() {
-		return lineHeight;
+		return (int)(lineHeight * lineHeightMultiplier);
+	}
+
+
+	/**
+	 * Returns a multiplier used to determine a line's height.
+	 * This is multiplied by the font height to determine how
+	 * tall each line of text is.  This can be used to add
+	 * extra whitespace between each line.
+	 *
+	 * @return The line height multiplier.
+	 * @see #setLineHeightMultiplier(float)
+	 * @see #getLineHeight()
+	 */
+	public float getLineHeightMultiplier() {
+		return lineHeightMultiplier;
 	}
 
 
@@ -1985,6 +2030,8 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 	@Override
 	protected void init() {
 
+		// Set before super.init(), which may already need the line height
+		lineHeightMultiplier = 1;
 		super.init();
 		metricsNeverRefreshed = true;
 
@@ -2740,6 +2787,45 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 			this.insertPairedCharacters = insertPairedCharacters;
 			firePropertyChange(INSERT_PAIRED_CHARS_PROPERTY,
 				!insertPairedCharacters, insertPairedCharacters);
+		}
+	}
+
+
+	/**
+	 * Sets the line height multiplier.
+	 * This is multiplied by the font height to determine how
+	 * tall each line of text is.  This can be used to add
+	 * extra whitespace between each line.  The result is truncated
+	 * to a whole number of pixels.  Printing ignores this value.
+	 *
+	 * @param multiplier The new multiplier value.  This must be between
+	 *        {@link #MIN_LINE_HEIGHT_MULTIPLIER} and
+	 *        {@link #MAX_LINE_HEIGHT_MULTIPLIER}, inclusive.
+	 * @throws IllegalArgumentException If {@code multiplier} is out of
+	 *         range.
+	 * @see #getLineHeightMultiplier()
+	 * @see #getLineHeight()
+	 */
+	public void setLineHeightMultiplier(float multiplier) {
+
+		if (multiplier < MIN_LINE_HEIGHT_MULTIPLIER || multiplier > MAX_LINE_HEIGHT_MULTIPLIER) {
+			throw new IllegalArgumentException("Invalid multiplier: " +
+				multiplier);
+		}
+
+		if (multiplier != lineHeightMultiplier) {
+			float old = lineHeightMultiplier;
+			lineHeightMultiplier = multiplier;
+			// Listeners rebuild the views and update the gutter
+			firePropertyChange(LINE_HEIGHT_MULTIPLIER_PROPERTY, old,
+				multiplier);
+			// The view's preferred height depends on the line height
+			revalidate();
+			// Lines below the first have moved, so the current line highlight
+			// and the matched bracket, if any, must be relocated
+			forceCurrentLineHighlightRepaint();
+			bracketMatchingSupport.forceReMatch();
+			repaint();
 		}
 	}
 

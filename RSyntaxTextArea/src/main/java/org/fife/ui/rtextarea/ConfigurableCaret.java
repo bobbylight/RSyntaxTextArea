@@ -445,6 +445,7 @@ public class ConfigurableCaret extends DefaultCaret {
 				g.setColor(textArea.getCaretColor());
 				TextUI mapper = textArea.getUI();
 				Rectangle2D r = mapper.modelToView2D(textArea, getDot(), Position.Bias.Forward);
+				fitToTextHeight(textArea, r);
 
 				// "Correct" the value of rect.width (takes into
 				// account caret being at EOL (and thus rect.width==1)),
@@ -621,6 +622,26 @@ public class ConfigurableCaret extends DefaultCaret {
 		if (style!=this.style) {
 			this.style = style;
 			repaint();
+		}
+	}
+
+
+	/**
+	 * Shrinks a caret rectangle spanning a whole line to the height of the
+	 * text, centered vertically, if lines are taller than the font.  This
+	 * keeps the caret the height of the text it's next to when extra spacing
+	 * is added between lines.
+	 *
+	 * @param textArea The text area.
+	 * @param r The rectangle for the caret, as returned by
+	 *        {@code modelToView2D()}.  This is modified in place.
+	 */
+	private static void fitToTextHeight(RTextArea textArea, Rectangle2D r) {
+		int lineHeight = textArea.getLineHeight();
+		int textHeight = textArea.getActualLineHeight();
+		if (r != null && lineHeight > textHeight && r.getHeight() >= lineHeight) {
+			r.setRect(r.getX(), r.getY() + (lineHeight - textHeight) / 2,
+				r.getWidth(), textHeight);
 		}
 	}
 
