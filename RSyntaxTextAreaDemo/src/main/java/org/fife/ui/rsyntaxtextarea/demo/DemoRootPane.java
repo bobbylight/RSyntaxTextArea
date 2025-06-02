@@ -103,6 +103,7 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		addSyntaxItem("None", "NoneExample.txt", SYNTAX_STYLE_NONE, bg, menu);
 		addSyntaxItem("6502 Assembler", "Assembler6502.txt", SYNTAX_STYLE_ASSEMBLER_6502, bg, menu);
 		addSyntaxItem("ActionScript", "ActionScriptExample.txt", SYNTAX_STYLE_ACTIONSCRIPT, bg, menu);
+		addSyntaxItem("BibTex", "BibTexExample.txt", SYNTAX_STYLE_BIBTEX, bg, menu);
 		addSyntaxItem("C",    "CExample.txt", SYNTAX_STYLE_C, bg, menu);
 		addSyntaxItem("C#",    "CSharpExample.txt", SYNTAX_STYLE_CSHARP, bg, menu);
 		addSyntaxItem("Clojure",  "ClojureExample.txt", SYNTAX_STYLE_CLOJURE, bg, menu);
