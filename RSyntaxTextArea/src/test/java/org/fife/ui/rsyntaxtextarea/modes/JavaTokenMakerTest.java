@@ -946,6 +946,127 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testRestrictedKeywords_sealedWithModifiers() {
+
+		for (String modifier : new String[] {
+			"abstract", "final", "static", "public", "protected", "private", "strictfp"
+		}) {
+			assertTokenTypeForLexeme("sealed " + modifier + " class Example {", "sealed",
+				TokenTypes.RESERVED_WORD);
+		}
+		assertTokenTypeForLexeme("non-sealed abstract class Example {", "non-sealed",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("sealed public abstract class Example {", "sealed",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("sealed /* comment */ interface Example {", "sealed",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("sealed // declaration continues", "sealed",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("sealed /* declaration continues", "sealed",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("sealed", "sealed", TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("int sealed = 1;", "sealed", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("int sealed;", "sealed", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("int sealedValue = sealed + 1;", "sealed",
+			TokenTypes.IDENTIFIER);
+	}
+
+
+	@Test
+	void testRestrictedKeywords_sealedWithAnnotations() {
+
+		String[] declarations = {
+			"sealed @Marker class Example {",
+			"sealed @com.example.Marker interface Example {",
+			"sealed @Marker @Other abstract class Example {",
+			"sealed @Marker() class Example {",
+			"sealed @Marker(value = (1 + 2)) class Example {",
+			"sealed @Marker(value = @Nested(1)) class Example {",
+			"sealed @Marker(value = \"(text)\") class Example {",
+			"sealed @Marker(value = \"escaped \\\" quote\") class Example {",
+			"sealed @Marker(value = '(') class Example {",
+			"sealed @Marker(value = '\\n') class Example {",
+			"sealed @Marker(value = 1 /* ) ignored */ + 2) class Example {",
+			"sealed @Marker(value = 1 // annotation continues",
+			"sealed @Marker(value = 1 /* annotation continues",
+			"sealed @Marker(value = \"unfinished",
+			"sealed @Marker(value = 'x",
+			"sealed @Marker(value = ",
+			"sealed @Marker"
+		};
+		for (String declaration : declarations) {
+			assertTokenTypeForLexeme(declaration, "sealed", TokenTypes.RESERVED_WORD);
+		}
+		assertTokenTypeForLexeme("non-sealed @Marker(1) abstract class Example {", "non-sealed",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("sealed @Marker int value;", "sealed", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("sealed @", "sealed", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("sealed @1", "sealed", TokenTypes.IDENTIFIER);
+	}
+
+
+	@Test
+	void testRestrictedKeywords_moduleDeclarations() {
+
+		String[] declarations = {
+			"module example {}",
+			"module",
+			"  module example {}",
+			"/* comment */ module example {}",
+			"open /* comment */ module example {}",
+			"@Deprecated module example {}",
+			"@com.example.Marker module example {}",
+			"@Marker(1) module example {}",
+			"@Marker /* comment */ module example {}",
+			"@Marker() open module example {}"
+		};
+		for (String declaration : declarations) {
+			assertTokenTypeForLexeme(declaration, "module", TokenTypes.RESERVED_WORD);
+		}
+		assertTokenTypeForLexeme("open module", "open", TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("open /* comment */ module example {}", "open",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("open // declaration continues", "open",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("open /* declaration continues", "open",
+			TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("open", "open", TokenTypes.RESERVED_WORD);
+		assertTokenTypeForLexeme("open 1", "open", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("open modern", "open", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("int module = 1;", "module", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("int module;", "module", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("this.module", "module", TokenTypes.IDENTIFIER);
+	}
+
+
+	@Test
+	void testRestrictedKeywords_yieldStatementContexts() {
+
+		String[] statements = {
+			"yield",
+			"yield // expression continues",
+			"yield /* expression continues",
+			"yield (42);",
+			"case 1: yield 42;",
+			"case 1: int value = 42; yield value;",
+			"if (condition) yield 42;",
+			"else yield 42;",
+			"else /* comment */ yield 42;",
+			"case 1: { int value = 42; } yield 42;"
+		};
+		for (String statement : statements) {
+			assertTokenTypeForLexeme(statement, "yield", TokenTypes.RESERVED_WORD_2);
+		}
+		assertTokenTypeForLexeme("yield: while (true) { break yield; }", "yield",
+			TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("yield;", "yield", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("return yield;", "yield", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("this.yield();", "yield", TokenTypes.IDENTIFIER);
+		assertTokenTypeForLexeme("case 0 -> yield;", "yield", TokenTypes.IDENTIFIER);
+	}
+
+
+	@Test
 	void testRestrictedKeywords_afterContinuedComments() {
 
 		for (int initialType : new int[] {
