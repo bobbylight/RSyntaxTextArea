@@ -798,10 +798,11 @@ public class LineNumberList extends AbstractGutterComponent
 			else { // lineWrap enabled; must check actual y position of caret
 				try {
 					int y = textArea.yForLineContaining(dot);
-					if (y!=lastY) {
+					int line = textArea.getDocument().
+							getDefaultRootElement().getElementIndex(dot);
+					if (y!=lastY || currentLine!=line) {
 						lastY = y;
-						currentLine = textArea.getDocument().
-								getDefaultRootElement().getElementIndex(dot);
+						currentLine = line;
 						repaint(); // *Could* be optimized...
 					}
 				} catch (BadLocationException ble) {

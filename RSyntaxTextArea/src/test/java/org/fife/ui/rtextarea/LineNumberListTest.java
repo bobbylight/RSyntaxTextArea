@@ -166,6 +166,32 @@ class LineNumberListTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testPaintLineNumber_currentLineAfterTogglingWrap() {
+
+		RSyntaxTextArea textArea = createTextArea("First\nSecond");
+		textArea.setCaretPosition(0);
+		textArea.setLineWrap(true);
+		LineNumberList list = new LineNumberList(textArea, Color.RED, Color.GREEN);
+		textArea.setCaretPosition(1);
+		textArea.setLineWrap(false);
+		textArea.setCaretPosition(6);
+		textArea.setLineWrap(true);
+		textArea.setCaretPosition(0);
+
+		Graphics2D graphics = createTestGraphics();
+		try {
+			graphics.setFont(list.getFont());
+			list.paintLineNumber(graphics, 0, 40, 20, true);
+			Assertions.assertEquals(Color.GREEN, graphics.getColor());
+			list.paintLineNumber(graphics, 1, 40, 40, true);
+			Assertions.assertEquals(Color.RED, graphics.getColor());
+		} finally {
+			graphics.dispose();
+		}
+	}
+
+
+	@Test
 	void testRefreshLineNumberLayout_mutableFormatter() {
 
 		LineNumberList list = new LineNumberList(createTextArea("First\nSecond"));
