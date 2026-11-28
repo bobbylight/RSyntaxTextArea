@@ -1326,7 +1326,9 @@ public class RTextArea extends RTextAreaBase implements Printable {
 		repTabsSB.setLength(0);
 		char[] array = text.toCharArray();
 		int lastPos = 0;
-		int offsInLine = charCount; // Accurate enough for our start
+		// Account for any text before the first tab
+		int lastNewline = text.lastIndexOf('\n', firstTab);
+		int offsInLine = lastNewline > -1 ? firstTab - lastNewline - 1 : charCount + firstTab;
 		for (int pos=firstTab; pos<array.length; pos++) {
 			char ch = array[pos];
 			switch (ch) {
