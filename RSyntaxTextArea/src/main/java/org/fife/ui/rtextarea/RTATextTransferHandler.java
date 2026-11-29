@@ -37,7 +37,7 @@ import javax.swing.text.Position;
 @SuppressWarnings("deprecation")
 public class RTATextTransferHandler extends TransferHandler {
 
-	private static final int READ_BUFFER_SIZE = 1024;
+	private static final int BUFFER_SIZE = 1024;
 
 	private JTextComponent exportComp;
 	private boolean shouldRemove;
@@ -105,7 +105,7 @@ public class RTATextTransferHandler extends TransferHandler {
 	protected void handleReaderImport(Reader in, JTextComponent c)
 							throws IOException {
 
-		char[] buff = new char[READ_BUFFER_SIZE];
+		char[] buff = new char[BUFFER_SIZE];
 		int nch;
 		boolean lastWasCR = false;
 		int last;
