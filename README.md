@@ -20,14 +20,10 @@ for an overview of features and a deep-dive into the code!
 
 # Building
 
-RSyntaxTextArea uses the [Gradle Wrapper](https://gradle.org/) to compile, run
-unit tests, and create the JAR. Install JDK 25 and set `JAVA_HOME` to its
-installation directory. From the repository root, run the command for your OS.
+RSyntaxTextArea uses [Gradle](http://gradle.org/) to build.  To compile, run
+all unit tests, and create the jar, run:
 
-- macOS or Linux: `./gradlew build --warning-mode all`
-- Windows PowerShell: `.\gradlew.bat build --warning-mode all`
-
-The first build needs internet access to download Gradle and dependencies.
+    ./gradlew build --warning-mode all
 
 RSTA 4.0 and later requires Java 11 to run. If you need to support older
 Java versions, use the RSTA version specified in the following table:
