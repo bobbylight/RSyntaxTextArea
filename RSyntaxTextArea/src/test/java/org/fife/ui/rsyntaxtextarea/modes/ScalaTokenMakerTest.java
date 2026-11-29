@@ -239,6 +239,14 @@ class ScalaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testMultiLineStringLiterals_continuingToAnotherLine() {
+		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, TokenTypes.NULL, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+			"\"\"\"Unterminated string"
+		);
+	}
+
+
+	@Test
 	void testSeparators() {
 
 		String code = "( ) [ ] { }";

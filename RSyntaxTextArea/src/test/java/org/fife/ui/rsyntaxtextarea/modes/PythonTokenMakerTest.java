@@ -163,6 +163,15 @@ class PythonTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testLongStrings_emptyLineContinuedFromPriorLine() {
+		assertEndOfLine(TokenTypes.LITERAL_CHAR, "",
+			TokenTypes.LITERAL_CHAR, "", TokenTypes.LITERAL_CHAR);
+		assertEndOfLine(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, "",
+			TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, "", TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+	}
+
+
+	@Test
 	void testFunctions() {
 		assertAllTokensOfType(TokenTypes.FUNCTION,
 			"abs",

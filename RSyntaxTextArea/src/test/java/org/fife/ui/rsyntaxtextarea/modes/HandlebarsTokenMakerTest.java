@@ -397,19 +397,13 @@ class HandlebarsTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 	@Test
 	void testCss_happyPath_stateContinuesToNextLine_mainState() {
-		TokenMaker tm = createTokenMaker();
-		Segment segment = createSegment("");
-		Token token = tm.getTokenList(segment, CSS_PREV_TOKEN_TYPE, 0);
-		Assertions.assertEquals(CSS_PREV_TOKEN_TYPE, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, CSS_PREV_TOKEN_TYPE, CSS_PREV_TOKEN_TYPE, "");
 	}
 
 
 	@Test
 	void testCss_happyPath_stateContinuesToNextLine_valueState() {
-		TokenMaker tm = createTokenMaker();
-		Segment segment = createSegment("");
-		Token token = tm.getTokenList(segment, CSS_VALUE_PREV_TOKEN_TYPE, 0);
-		Assertions.assertEquals(CSS_VALUE_PREV_TOKEN_TYPE, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, CSS_VALUE_PREV_TOKEN_TYPE, CSS_VALUE_PREV_TOKEN_TYPE, "");
 	}
 
 
@@ -1477,28 +1471,19 @@ class HandlebarsTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 	@Test
 	void testHtml_inTag_unterminatedOnThisLine() {
-		Segment segment = createSegment("");
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, HandlebarsTokenMaker.INTERNAL_INTAG, 0);
-		Assertions.assertEquals(HandlebarsTokenMaker.INTERNAL_INTAG, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, HandlebarsTokenMaker.INTERNAL_INTAG, HandlebarsTokenMaker.INTERNAL_INTAG, "");
 	}
 
 
 	@Test
 	void testHtml_inTagScript_unterminatedOnThisLine() {
-		Segment segment = createSegment("");
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, HandlebarsTokenMaker.INTERNAL_INTAG_SCRIPT, 0);
-		Assertions.assertEquals(HandlebarsTokenMaker.INTERNAL_INTAG_SCRIPT, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, HandlebarsTokenMaker.INTERNAL_INTAG_SCRIPT, HandlebarsTokenMaker.INTERNAL_INTAG_SCRIPT, "");
 	}
 
 
 	@Test
 	void testHtml_inTagStyle_unterminatedOnThisLine() {
-		Segment segment = createSegment("");
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, HandlebarsTokenMaker.INTERNAL_INTAG_STYLE, 0);
-		Assertions.assertEquals(HandlebarsTokenMaker.INTERNAL_INTAG_STYLE, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, HandlebarsTokenMaker.INTERNAL_INTAG_STYLE, HandlebarsTokenMaker.INTERNAL_INTAG_STYLE, "");
 	}
 
 
@@ -2062,6 +2047,13 @@ class HandlebarsTokenMakerTest extends AbstractJFlexTokenMakerTest {
 			"`My name is \\ubar and I ", // Continued onto another line
 			"`My name is \\ubar and I \\" // Continued onto another line, with superfluous '\'
 		);
+	}
+
+
+	@Test
+	void testJS_TemplateLiterals_invalid_unclosedExpression() {
+		assertEndOfLine(JS_PREV_TOKEN_TYPE, "`Hello ${unclosedName",
+			TokenTypes.VARIABLE, "${unclosedName", JS_INVALID_TEMPLATE_LITERAL_PREV_TOKEN_TYPE);
 	}
 
 
