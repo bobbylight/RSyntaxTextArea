@@ -603,11 +603,11 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * Resets the scanner to read from a new input stream.
 	 * Does not close the old reader.
 	 *
-	 * All internal variables are reset, the old input stream 
+	 * All internal variables are reset, the old input stream
 	 * <b>cannot</b> be reused (internal buffer is discarded and lost).
 	 * Lexical state is set to <tt>YY_INITIAL</tt>.
 	 *
-	 * @param reader   the new input stream 
+	 * @param reader   the new input stream
 	 */
 	public final void yyreset(Reader reader) {
 		// 's' has been updated.
@@ -845,7 +845,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
                                     addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT);
                                 }
                                 addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT);
-                                start = zzMarkedPos;
                                 start = zzMarkedPos;
                             }
 	[hwf]					{}

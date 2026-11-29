@@ -827,7 +827,7 @@ public class PowerShellTokenMaker extends AbstractJFlexTokenMaker {
         switch (initialTokenType) {
             case TokenTypes.COMMENT_MULTILINE:
                 state = BLOCK_COMMENT;
-				start = text.offset;
+                start = text.offset;
                 break;
             default:
                 state = YYINITIAL;

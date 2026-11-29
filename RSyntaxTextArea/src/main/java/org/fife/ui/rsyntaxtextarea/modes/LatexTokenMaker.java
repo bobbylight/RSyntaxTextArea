@@ -338,9 +338,6 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
 	}
 
 
-	/**
-	 * ${inheritDoc}
-	 */
 	@Override
 	public String getBracketPairs() {
 		return "{}[]";

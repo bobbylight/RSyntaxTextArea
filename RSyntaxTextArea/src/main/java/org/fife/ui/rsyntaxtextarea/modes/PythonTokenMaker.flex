@@ -2,7 +2,7 @@
  * 12/06/2005
  *
  * PythonTokenMaker.java - Token maker for the Python programming language.
- * 
+ *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -92,7 +92,6 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 	public String[] getLineCommentStartAndEnd(int languageIndex) {
 		return new String[] { "#", null };
 	}
-
 
 	@Override
 	public boolean getShouldIndentNextLineAfter(Token t) {
