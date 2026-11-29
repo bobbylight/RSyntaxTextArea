@@ -139,58 +139,10 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		menu.getItem(13).setSelected(true); // Default to Java
 		mb.add(menu);
 
-		menu = new JMenu("View");
-		JMenu foldStyleSubMenu = new JMenu("Fold Region Style");
-		JRadioButtonMenuItem classicStyleItem = new JRadioButtonMenuItem(
-			new FoldStyleAction(FoldIndicatorStyle.CLASSIC));
-		JRadioButtonMenuItem modernStyleItem = new JRadioButtonMenuItem(new FoldStyleAction(FoldIndicatorStyle.MODERN));
-		modernStyleItem.setSelected(true);
-		bg = new ButtonGroup();
-		bg.add(classicStyleItem);
-		bg.add(modernStyleItem);
-		foldStyleSubMenu.add(classicStyleItem);
-		foldStyleSubMenu.add(modernStyleItem);
-		menu.add(foldStyleSubMenu);
-		JMenu lineNumberFormatSubMenu = new JMenu("Line Number Format");
-		JRadioButtonMenuItem normalStyleItem = new JRadioButtonMenuItem(
-			new LineNumberFormatAction("Normal", LineNumberList.DEFAULT_LINE_NUMBER_FORMATTER));
-		JRadioButtonMenuItem hinduArabicStyleItem = new JRadioButtonMenuItem(
-			new LineNumberFormatAction("Hindu-Arabic", new HinduArabicLineNumberFormatter()));
-		normalStyleItem.setSelected(true);
-		bg = new ButtonGroup();
-		bg.add(normalStyleItem);
-		bg.add(hinduArabicStyleItem);
-		lineNumberFormatSubMenu.add(normalStyleItem);
-		lineNumberFormatSubMenu.add(hinduArabicStyleItem);
-		menu.add(lineNumberFormatSubMenu);
-		JCheckBoxMenuItem cbItem = new JCheckBoxMenuItem(new CodeFoldingAction());
-		cbItem.setSelected(true);
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new ViewLineHighlightAction());
-		cbItem.setSelected(true);
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new ViewLineNumbersAction());
-		cbItem.setSelected(true);
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new AnimateBracketMatchingAction());
-		cbItem.setSelected(true);
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new BookmarksAction());
-		cbItem.setSelected(true);
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new WordWrapAction());
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new MarkOccurrencesAction());
-		cbItem.setSelected(true);
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new TabLinesAction());
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new WhitespaceVisibleAction());
-		menu.add(cbItem);
-		mb.add(menu);
+		mb.add(createViewMenu());
 
 		menu = new JMenu("Font");
-		cbItem = new JCheckBoxMenuItem(new ToggleAntiAliasingAction());
+		JCheckBoxMenuItem cbItem = new JCheckBoxMenuItem(new ToggleAntiAliasingAction());
 		cbItem.setSelected(true);
 		menu.add(cbItem);
 		cbItem = new JCheckBoxMenuItem(new ToggleFractionalFontMetricsAction());
@@ -232,6 +184,58 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		mb.add(menu);
 
 		return mb;
+	}
+
+	private JMenu createViewMenu() {
+		JMenu menu = new JMenu("View");
+		JMenu foldStyleSubMenu = new JMenu("Fold Region Style");
+		JRadioButtonMenuItem classicStyleItem = new JRadioButtonMenuItem(
+			new FoldStyleAction(FoldIndicatorStyle.CLASSIC));
+		JRadioButtonMenuItem modernStyleItem = new JRadioButtonMenuItem(new FoldStyleAction(FoldIndicatorStyle.MODERN));
+		modernStyleItem.setSelected(true);
+		ButtonGroup bg = new ButtonGroup();
+		bg.add(classicStyleItem);
+		bg.add(modernStyleItem);
+		foldStyleSubMenu.add(classicStyleItem);
+		foldStyleSubMenu.add(modernStyleItem);
+		menu.add(foldStyleSubMenu);
+		JMenu lineNumberFormatSubMenu = new JMenu("Line Number Format");
+		JRadioButtonMenuItem normalStyleItem = new JRadioButtonMenuItem(
+			new LineNumberFormatAction("Normal", LineNumberList.DEFAULT_LINE_NUMBER_FORMATTER));
+		JRadioButtonMenuItem hinduArabicStyleItem = new JRadioButtonMenuItem(
+			new LineNumberFormatAction("Hindu-Arabic", new HinduArabicLineNumberFormatter()));
+		normalStyleItem.setSelected(true);
+		bg = new ButtonGroup();
+		bg.add(normalStyleItem);
+		bg.add(hinduArabicStyleItem);
+		lineNumberFormatSubMenu.add(normalStyleItem);
+		lineNumberFormatSubMenu.add(hinduArabicStyleItem);
+		menu.add(lineNumberFormatSubMenu);
+		JCheckBoxMenuItem cbItem = new JCheckBoxMenuItem(new CodeFoldingAction());
+		cbItem.setSelected(true);
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new ViewLineHighlightAction());
+		cbItem.setSelected(true);
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new ViewLineNumbersAction());
+		cbItem.setSelected(true);
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new AnimateBracketMatchingAction());
+		cbItem.setSelected(true);
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new BookmarksAction());
+		cbItem.setSelected(true);
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new WordWrapAction());
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new MarkOccurrencesAction());
+		cbItem.setSelected(true);
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new TabLinesAction());
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new WhitespaceVisibleAction());
+		menu.add(cbItem);
+		return menu;
 	}
 
 	private Component createFontControls() {
