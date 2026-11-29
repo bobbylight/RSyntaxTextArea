@@ -69,6 +69,13 @@ class IniTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testStringValue_unterminated() {
+		assertEndOfLine(TokenTypes.NULL, "key = \"unterminated",
+			TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, "unterminated", TokenTypes.NULL);
+	}
+
+
+	@Test
 	void testNameValuePair_happyPath() {
 
 		String code = "dialog.title=Options";

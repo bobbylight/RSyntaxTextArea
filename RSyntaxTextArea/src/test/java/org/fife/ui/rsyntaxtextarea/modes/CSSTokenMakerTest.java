@@ -150,6 +150,14 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testCss_char_continuingToAnotherLine() {
+		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, CSS_PREV_TOKEN_TYPE, CSS_CHAR_PREV_TOKEN_TYPE,
+			"'unterminated"
+		);
+	}
+
+
+	@Test
 	void testCss_char_continuedFromPreviousLine() {
 		assertAllTokensOfType(TokenTypes.LITERAL_CHAR,
 			CSS_CHAR_PREV_TOKEN_TYPE,
@@ -476,6 +484,14 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		assertAllTokensOfType(TokenTypes.LITERAL_CHAR,
 			CSS_VALUE_PREV_TOKEN_TYPE,
 			"'foobar'"
+		);
+	}
+
+
+	@Test
+	void testCss_propertyBlock_value_charLiteral_continuingToAnotherLine() {
+		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, CSS_VALUE_PREV_TOKEN_TYPE, CSS_CHAR_PREV_TOKEN_TYPE - CSSTokenMaker.CSS_VALUE,
+			"'unterminated"
 		);
 	}
 

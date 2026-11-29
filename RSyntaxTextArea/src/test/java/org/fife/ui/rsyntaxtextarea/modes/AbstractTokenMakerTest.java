@@ -155,6 +155,90 @@ abstract class AbstractTokenMakerTest {
 
 
 	/**
+	 * Verifies that each line is a single token of a specific type, and that
+	 * the line ends in a specific state.  This is like
+	 * {@link #assertAllTokensOfType(int, int, String...)}, but also verifies
+	 * the token type the next line will start in, so it catches a construct
+	 * that should continue onto the next line (or should not) but doesn't.
+	 *
+	 * @param expectedType The expected type of each line's only paintable
+	 *        token, or {@link TokenTypes#NULL} if the line should have no
+	 *        paintable tokens (e.g. an empty line that only carries the
+	 *        previous line's state forward).
+	 * @param initialTokenType The token type each line starts in, i.e. the
+	 *        last token type of the previous line.
+	 * @param expectedNextLineType The expected value of
+	 *        {@link TokenMaker#getLastTokenTypeOnLine(Segment, int)}, i.e.
+	 *        the token type the next line will start in.
+	 * @param lines The lines of code, with no trailing newlines (as
+	 *        {@code RSyntaxDocument} passes lines to token makers).
+	 * @see #assertEndOfLine(int, String, int, String, int)
+	 */
+	protected void assertAllLinesEndInState(int expectedType, int initialTokenType,
+											int expectedNextLineType, String... lines) {
+
+		for (String line : lines) {
+
+			Token t = createTokenMaker().getTokenList(createSegment(line), initialTokenType, 0);
+
+			if (expectedType == TokenTypes.NULL) {
+				Assertions.assertFalse(t.isPaintable(),
+					"Expected no paintable tokens for: " + line + ", found: " + t);
+			}
+			else {
+				Assertions.assertEquals(expectedType, t.getType(),
+					"Unexpected token type for: " + line + ", token: " + t);
+				Assertions.assertSame(t, t.getLastPaintableToken(),
+					"Expected a single paintable token for: " + line);
+			}
+
+			assertNextLineType(initialTokenType, line, expectedNextLineType);
+		}
+	}
+
+
+	/**
+	 * Verifies how a line ending in the middle of a construct (an unterminated
+	 * string, comment, etc.) is tokenized.  Unlike
+	 * {@link #assertAllLinesEndInState(int, int, int, String...)}, the line
+	 * may contain multiple tokens, and the last one's lexeme is verified.
+	 *
+	 * @param initialTokenType The token type the line starts in, i.e. the
+	 *        last token type of the previous line.
+	 * @param code The line of code, with no trailing newline (as
+	 *        {@code RSyntaxDocument} passes lines to token makers).
+	 * @param expectedLastType The expected type of the last paintable token.
+	 * @param expectedLastLexeme The expected lexeme of the last paintable token.
+	 * @param expectedNextLineType The expected value of
+	 *        {@link TokenMaker#getLastTokenTypeOnLine(Segment, int)}, i.e.
+	 *        the token type the next line will start in.
+	 */
+	protected void assertEndOfLine(int initialTokenType, String code,
+								   int expectedLastType, String expectedLastLexeme,
+								   int expectedNextLineType) {
+
+		TokenMaker tm = createTokenMaker();
+		Token t = tm.getTokenList(createSegment(code), initialTokenType, 0);
+		Token last = t.getLastPaintableToken();
+		Assertions.assertNotNull(last, "No paintable tokens for: " + code);
+		Assertions.assertEquals(expectedLastType, last.getType(),
+			"Unexpected last token type for: " + code + ", last token: " + last);
+		Assertions.assertEquals(expectedLastLexeme, last.getLexeme(),
+			"Unexpected last token lexeme for: " + code);
+
+		assertNextLineType(initialTokenType, code, expectedNextLineType);
+	}
+
+
+	private void assertNextLineType(int initialTokenType, String code, int expectedNextLineType) {
+		int nextLineType = createTokenMaker().getLastTokenTypeOnLine(
+			createSegment(code), initialTokenType);
+		Assertions.assertEquals(expectedNextLineType, nextLineType,
+			"Unexpected next-line token type for: " + code);
+	}
+
+
+	/**
 	 * Creates a <code>Segment</code> from a <code>String</code>.
 	 *
 	 * @param code The string representing some code.

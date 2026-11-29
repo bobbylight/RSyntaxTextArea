@@ -197,6 +197,14 @@ class RustTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testDocComments_lineDocCommentEndsLine() {
+		assertAllLinesEndInState(TokenTypes.COMMENT_DOCUMENTATION, TokenTypes.NULL, TokenTypes.NULL,
+			"/// Doc comment"
+		);
+	}
+
+
+	@Test
 	void testDocComments_continuedFromPreviousLine() {
 		assertAllTokensOfType(TokenTypes.COMMENT_DOCUMENTATION,
 			TokenTypes.COMMENT_DOCUMENTATION,

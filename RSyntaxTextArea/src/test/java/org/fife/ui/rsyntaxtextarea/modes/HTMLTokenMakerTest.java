@@ -353,19 +353,13 @@ class HTMLTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 	@Test
 	void testCss_happyPath_stateContinuesToNextLine_mainState() {
-		TokenMaker tm = createTokenMaker();
-		Segment segment = createSegment("");
-		Token token = tm.getTokenList(segment, CSS_PREV_TOKEN_TYPE, 0);
-		Assertions.assertEquals(CSS_PREV_TOKEN_TYPE, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, CSS_PREV_TOKEN_TYPE, CSS_PREV_TOKEN_TYPE, "");
 	}
 
 
 	@Test
 	void testCss_happyPath_stateContinuesToNextLine_valueState() {
-		TokenMaker tm = createTokenMaker();
-		Segment segment = createSegment("");
-		Token token = tm.getTokenList(segment, CSS_VALUE_PREV_TOKEN_TYPE, 0);
-		Assertions.assertEquals(CSS_VALUE_PREV_TOKEN_TYPE, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, CSS_VALUE_PREV_TOKEN_TYPE, CSS_VALUE_PREV_TOKEN_TYPE, "");
 	}
 
 
@@ -1091,28 +1085,19 @@ class HTMLTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 	@Test
 	void testHtml_inTag_unterminatedOnThisLine() {
-		Segment segment = createSegment("");
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, HTMLTokenMaker.INTERNAL_INTAG, 0);
-		Assertions.assertEquals(HTMLTokenMaker.INTERNAL_INTAG, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, HTMLTokenMaker.INTERNAL_INTAG, HTMLTokenMaker.INTERNAL_INTAG, "");
 	}
 
 
 	@Test
 	void testHtml_inTagScript_unterminatedOnThisLine() {
-		Segment segment = createSegment("");
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, HTMLTokenMaker.INTERNAL_INTAG_SCRIPT, 0);
-		Assertions.assertEquals(HTMLTokenMaker.INTERNAL_INTAG_SCRIPT, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, HTMLTokenMaker.INTERNAL_INTAG_SCRIPT, HTMLTokenMaker.INTERNAL_INTAG_SCRIPT, "");
 	}
 
 
 	@Test
 	void testHtml_inTagStyle_unterminatedOnThisLine() {
-		Segment segment = createSegment("");
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, HTMLTokenMaker.INTERNAL_INTAG_STYLE, 0);
-		Assertions.assertEquals(HTMLTokenMaker.INTERNAL_INTAG_STYLE, token.getType());
+		assertAllLinesEndInState(TokenTypes.NULL, HTMLTokenMaker.INTERNAL_INTAG_STYLE, HTMLTokenMaker.INTERNAL_INTAG_STYLE, "");
 	}
 
 

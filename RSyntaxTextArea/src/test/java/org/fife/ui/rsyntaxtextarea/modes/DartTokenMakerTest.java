@@ -478,7 +478,7 @@ class DartTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testMultiLineChar_continuingToAnotherLine() {
-		assertAllTokensOfType(TokenTypes.LITERAL_CHAR,
+		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, TokenTypes.NULL, TokenTypes.LITERAL_CHAR,
 			"'''this is a text block"
 		);
 	}
@@ -572,7 +572,7 @@ class DartTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testMultiLineString_continuingToAnotherLine() {
-		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, TokenTypes.NULL, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
 			"\"\"\"this is a text block"
 		);
 	}

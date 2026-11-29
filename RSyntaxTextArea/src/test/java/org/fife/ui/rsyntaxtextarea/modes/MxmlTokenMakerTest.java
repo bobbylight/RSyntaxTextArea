@@ -547,6 +547,13 @@ class MxmlTokenMakerTest extends AbstractJFlexTokenMakerTest {
 		Assertions.assertTrue(token.is(TokenTypes.IDENTIFIER, ";"));
 	}
 
+
+	@Test
+	void testMxml_cdata_continuingToAnotherLine() {
+		assertEndOfLine(TokenTypes.NULL, "<![CDATA[ unterminated",
+			TokenTypes.MARKUP_CDATA, " unterminated", TokenTypes.MARKUP_CDATA);
+	}
+
 	@Test
 	void testMxml_cdata_continuedFromPriorLine() {
 

@@ -208,6 +208,14 @@ class DTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testEolDocComments() {
+		assertAllLinesEndInState(TokenTypes.COMMENT_DOCUMENTATION, TokenTypes.NULL, TokenTypes.NULL,
+			"/// Doc comment"
+		);
+	}
+
+
+	@Test
 	void testErrorNumberFormat() {
 		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT,
 			"54for",
@@ -634,6 +642,20 @@ class DTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			"\"hi\"",
 			"\"\\\"\""
 		);
+	}
+
+
+	@Test
+	void testWysiwygStringLiterals_continuingToAnotherLine() {
+		assertEndOfLine(TokenTypes.NULL, "r\"unterminated",
+			TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, "unterminated", TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+	}
+
+
+	@Test
+	void testWysiwygStringLiterals_emptyLineFromPriorLine() {
+		assertEndOfLine(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, "",
+			TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, "", TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
 	}
 
 

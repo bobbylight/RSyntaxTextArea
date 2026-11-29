@@ -191,6 +191,14 @@ class GroovyTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testDocComments_continuingToAnotherLine() {
+		assertAllLinesEndInState(TokenTypes.COMMENT_DOCUMENTATION, TokenTypes.NULL, TokenTypes.COMMENT_DOCUMENTATION,
+			"/** Unterminated doc comment"
+		);
+	}
+
+
+	@Test
 	void testDocComments_URL() {
 
 		String[] docCommentLiterals = {
@@ -498,7 +506,7 @@ class GroovyTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testMultiLineChar_continuingToAnotherLine() {
-		assertAllTokensOfType(TokenTypes.LITERAL_CHAR,
+		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, TokenTypes.NULL, TokenTypes.LITERAL_CHAR,
 			"'''this is a text block"
 		);
 	}
@@ -592,7 +600,7 @@ class GroovyTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testMultiLineString_continuingToAnotherLine() {
-		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, TokenTypes.NULL, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
 			"\"\"\"this is a text block"
 		);
 	}
@@ -754,6 +762,19 @@ class GroovyTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			Assertions.assertEquals(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, token.getType());
 		}
 
+	}
+
+
+	@Test
+	void testStringLiterals_unterminated() {
+		String code = "\"unterminated";
+		Token t = createTokenMaker().getTokenList(createSegment(code), TokenTypes.NULL, 0);
+		Assertions.assertTrue(t.is(TokenTypes.ERROR_STRING_DOUBLE, code), "Unexpected token: " + t);
+
+		// The next line is lexed from scratch, not as a continuation of the string
+		int nextLineType = createTokenMaker().getLastTokenTypeOnLine(createSegment(code), TokenTypes.NULL);
+		t = createTokenMaker().getTokenList(createSegment("def"), nextLineType, 0);
+		Assertions.assertTrue(t.is(TokenTypes.RESERVED_WORD, "def"), "Unexpected token: " + t);
 	}
 
 

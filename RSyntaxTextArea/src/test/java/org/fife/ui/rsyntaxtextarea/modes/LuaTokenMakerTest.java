@@ -158,6 +158,14 @@ class LuaTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testUnterminatedMultilineComments() {
+		assertAllLinesEndInState(TokenTypes.COMMENT_MULTILINE, TokenTypes.NULL, TokenTypes.COMMENT_MULTILINE,
+			"--[[ Unterminated comment"
+		);
+	}
+
+
+	@Test
 	void testOperators() {
 		assertAllTokensOfType(TokenTypes.OPERATOR,
 

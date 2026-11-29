@@ -193,4 +193,13 @@ class MakefileTokenMakerTest extends AbstractJFlexTokenMakerTest {
 	}
 
 
+	@Test
+	void testVariables_unclosed() {
+		assertAllLinesEndInState(TokenTypes.VARIABLE, TokenTypes.NULL, TokenTypes.NULL,
+			"${unclosed",
+			"$(unclosed"
+		);
+	}
+
+
 }

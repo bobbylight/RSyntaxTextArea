@@ -1002,7 +1002,7 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testTextBlock_continuingToAnotherLine() {
-		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, TokenTypes.NULL, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
 			"\"\"\"this is a text block"
 		);
 	}

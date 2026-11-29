@@ -228,6 +228,14 @@ class LispTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testMultiLineComments_continuingToAnotherLine() {
+		assertAllLinesEndInState(TokenTypes.COMMENT_MULTILINE, TokenTypes.NULL, TokenTypes.COMMENT_MULTILINE,
+			"#| Unterminated comment"
+		);
+	}
+
+
+	@Test
 	void testMultiLineComments_URL() {
 
 		String[] mlcLiterals = {
@@ -270,6 +278,14 @@ class LispTokenMakerTest extends AbstractJFlexTokenMakerTest {
 		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
 			"\"\"", "\"hi\"", "\"\\u00fe\"", "\"\\\"\""
 	);
+	}
+
+
+	@Test
+	void testStringLiterals_continuingToAnotherLine() {
+		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, TokenTypes.NULL, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+			"\"Unterminated string"
+		);
 	}
 
 
