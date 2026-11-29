@@ -98,6 +98,56 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 
 		JMenuBar mb = new JMenuBar();
 
+		mb.add(createLanguageMenu());
+
+		mb.add(createViewMenu());
+
+		JMenu menu = new JMenu("Font");
+		JCheckBoxMenuItem cbItem = new JCheckBoxMenuItem(new ToggleAntiAliasingAction());
+		cbItem.setSelected(true);
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new ToggleFractionalFontMetricsAction());
+		cbItem.setSelected(false);
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new ToggleKerningAction());
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new TabLinesAction());
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new WhitespaceVisibleAction());
+		menu.add(cbItem);
+		cbItem = new JCheckBoxMenuItem(new ToggleLigatureSupportAction());
+		menu.add(cbItem);
+		mb.add(menu);
+
+		menu = new JMenu("LookAndFeel");
+		ButtonGroup bg = new ButtonGroup();
+		UIManager.LookAndFeelInfo[] infos = UIManager.getInstalledLookAndFeels();
+		for (UIManager.LookAndFeelInfo info : infos) {
+			addLookAndFeelItem(info, bg, menu);
+		}
+		mb.add(menu);
+
+		bg = new ButtonGroup();
+		menu = new JMenu("Themes");
+		addThemeItem("Default", "default.xml", bg, menu);
+		addThemeItem("Default (System Selection)", "default-alt.xml", bg, menu);
+		addThemeItem("Dark", "dark.xml", bg, menu);
+		addThemeItem("Druid", "druid.xml", bg, menu);
+		addThemeItem("Monokai", "monokai.xml", bg, menu);
+		addThemeItem("Eclipse", "eclipse.xml", bg, menu);
+		addThemeItem("IDEA", "idea.xml", bg, menu);
+		addThemeItem("Visual Studio", "vs.xml", bg, menu);
+		mb.add(menu);
+
+		menu = new JMenu("Help");
+		JMenuItem item = new JMenuItem(new AboutAction());
+		menu.add(item);
+		mb.add(menu);
+
+		return mb;
+	}
+
+	private JMenu createLanguageMenu() {
 		JMenu menu = new JMenu("Language");
 		ButtonGroup bg = new ButtonGroup();
 		addSyntaxItem("None", "NoneExample.txt", SYNTAX_STYLE_NONE, bg, menu);
@@ -137,53 +187,7 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		addSyntaxItem("XML",  "XMLExample.txt", SYNTAX_STYLE_XML, bg, menu);
 		addSyntaxItem("YAML", "YamlExample.txt", SYNTAX_STYLE_YAML, bg, menu);
 		menu.getItem(13).setSelected(true); // Default to Java
-		mb.add(menu);
-
-		mb.add(createViewMenu());
-
-		menu = new JMenu("Font");
-		JCheckBoxMenuItem cbItem = new JCheckBoxMenuItem(new ToggleAntiAliasingAction());
-		cbItem.setSelected(true);
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new ToggleFractionalFontMetricsAction());
-		cbItem.setSelected(false);
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new ToggleKerningAction());
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new TabLinesAction());
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new WhitespaceVisibleAction());
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new ToggleLigatureSupportAction());
-		menu.add(cbItem);
-		mb.add(menu);
-
-		menu = new JMenu("LookAndFeel");
-		bg = new ButtonGroup();
-		UIManager.LookAndFeelInfo[] infos = UIManager.getInstalledLookAndFeels();
-		for (UIManager.LookAndFeelInfo info : infos) {
-			addLookAndFeelItem(info, bg, menu);
-		}
-		mb.add(menu);
-
-		bg = new ButtonGroup();
-		menu = new JMenu("Themes");
-		addThemeItem("Default", "default.xml", bg, menu);
-		addThemeItem("Default (System Selection)", "default-alt.xml", bg, menu);
-		addThemeItem("Dark", "dark.xml", bg, menu);
-		addThemeItem("Druid", "druid.xml", bg, menu);
-		addThemeItem("Monokai", "monokai.xml", bg, menu);
-		addThemeItem("Eclipse", "eclipse.xml", bg, menu);
-		addThemeItem("IDEA", "idea.xml", bg, menu);
-		addThemeItem("Visual Studio", "vs.xml", bg, menu);
-		mb.add(menu);
-
-		menu = new JMenu("Help");
-		JMenuItem item = new JMenuItem(new AboutAction());
-		menu.add(item);
-		mb.add(menu);
-
-		return mb;
+		return menu;
 	}
 
 	private JMenu createViewMenu() {
