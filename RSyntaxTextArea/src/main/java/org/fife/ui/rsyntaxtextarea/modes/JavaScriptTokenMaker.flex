@@ -2,7 +2,7 @@
  * 02/05/2012
  *
  * JavaScriptTokenMaker.java - Parses a document into JavaScript tokens.
- * 
+ *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -102,7 +102,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 
     static final int INTERNAL_E4X_MARKUP_PROCESSING_INSTRUCTION = -16;
 
-    static final int INTERNAL_E4X_COMMENT = -17;
+	static final int INTERNAL_E4X_COMMENT = -(1<<11);
 
     static final int INTERNAL_E4X_DTD = -18;
 

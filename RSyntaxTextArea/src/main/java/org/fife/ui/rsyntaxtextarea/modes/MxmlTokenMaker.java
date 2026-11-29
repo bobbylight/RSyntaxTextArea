@@ -1993,6 +1993,12 @@ public class MxmlTokenMaker extends AbstractMarkupTokenMaker {
 	}
 
 
+	@Override
+	public String getBracketPairs() {
+		return "{}()[]";
+	}
+
+
 	/**
 	 * Returns whether markup close tags should be completed.  For XML, the
 	 * default value is <code>true</code>.
@@ -2000,12 +2006,6 @@ public class MxmlTokenMaker extends AbstractMarkupTokenMaker {
 	 * @return Whether closing markup tags are completed.
 	 * @see #setCompleteCloseTags(boolean)
 	 */
-	@Override
-	public String getBracketPairs() {
-		return "{}()[]";
-	}
-
-
 	@Override
 	public boolean getCompleteCloseTags() {
 		return completeCloseTags;

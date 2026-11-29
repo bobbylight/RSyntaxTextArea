@@ -322,9 +322,14 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
 	}
 
 
+	@Override
+	public String getBracketPairs() {
+		return "[]";
+	}
+
+
 	/**
-	 * Sets whether markup close tags should be completed.  The default value
-	 * for BBCode is <code>true</code>.
+	 * Returns whether markup close tags should be completed.
 	 *
 	 * @return Whether closing markup tags are completed.
 	 * @see #setCompleteCloseTags(boolean)
@@ -340,12 +345,6 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
 	 *
 	 * @return <code>null</code> always.
 	 */
-	@Override
-	public String getBracketPairs() {
-		return "[]";
-	}
-
-
 	@Override
 	public String[] getLineCommentStartAndEnd(int languageIndex) {
 		return null;

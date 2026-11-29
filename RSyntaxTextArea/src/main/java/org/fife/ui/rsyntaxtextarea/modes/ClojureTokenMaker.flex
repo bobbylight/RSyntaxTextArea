@@ -2,7 +2,7 @@
  * 12/23/2010
  *
  * ClojureTokenMaker.java - Scanner for Clojure.
- * 
+ *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -23,7 +23,7 @@ import org.fife.ui.rsyntaxtextarea.*;
  * Its original location was
  * <a href="http://pacific.mpi-cbg.de/cgi-bin/gitweb.cgi?p=fiji.git;a=tree;f=src-plugins/Script_Editor/fiji/scripting;hb=935d85d9d88dd780c6d5f2765937ddc18b5008ca">here</a>.
  * <p>
- * 
+ *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a> 1.4.1; however, the generated file
  * was modified for performance.  Memory allocation needs to be almost
@@ -154,6 +154,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * @return The first <code>Token</code> in a linked list representing
 	 *         the syntax highlighted text.
 	 */
+	@Override
 	public Token getTokenList(Segment text, int initialTokenType, int startOffset) {
 
 		resetTokenList();

@@ -22,8 +22,7 @@ import org.fife.ui.rsyntaxtextarea.Token;
 import org.fife.ui.rsyntaxtextarea.TokenImpl;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
 
- 
- 
+
 /**
  * A parser for the VHDL hardware description programming language.
  *
@@ -49,7 +48,7 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 	public VhdlTokenMaker() {
 		super();
 	}
-    
+
     /**
 	* Adds the token specified to the current linked list of tokens.
 	*
@@ -58,7 +57,7 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
     private void addToken(int tokenType){
           addToken(zzStartRead, zzMarkedPos-1, tokenType);
     }
-	
+
 	/**
 	 * Adds the token specified to the current linked list of tokens.
 	 *
@@ -68,7 +67,7 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 		int so = start + offsetShift;
 		addToken(zzBuffer, start,end, tokenType, so);
 	}
-	
+
 	/**
 	 * Adds the token specified to the current linked list of tokens.
 	 *
@@ -95,7 +94,7 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 	public String[] getLineCommentStartAndEnd(int languageIndex) {
 		return new String[] { "--", null };
 	}
-	
+
 	/**
 	 * Returns the first token in the linked list of tokens generated
 	 * from <code>text</code>.  This method must be implemented by
@@ -125,7 +124,7 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 		}
 
 	}
-	
+
 	/**
 	 * Resets the scanner to read from a new input stream.
 	 * Does not close the old reader.
@@ -154,7 +153,7 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 		zzAtBOL  = true;
 		zzAtEOF  = false;
 	}
-	
+
 	/**
 	 * Refills the input buffer.
 	 *
@@ -164,7 +163,7 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 	private boolean zzRefill() {
 		return zzCurrentPos>=s.offset+s.count;
 	}
-  
+
 %}
 
 LineTerminator				= (\n|\r|\r\n)
