@@ -197,9 +197,6 @@ Words = [a-zA-Z]+
 WordChar = {Letter}|{Digit}|_
 Identifier = {Letter}({WordChar})*
 
-/* Strings */
-EscapedChar = `[`\"'bfnrt$0]
-
 /* Comments */
 LineComment = #.*
 BlockCommentStart = <#

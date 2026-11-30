@@ -232,12 +232,8 @@ NonzeroDigit						    = [1-9]
 Digit							        = ("0"|{NonzeroDigit})
 HexDigit							    = ({Digit}|[A-Fa-f])
 OctalDigit						        = ([0-7])
-EscapedSourceCharacter				    = ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
-Escape							        = ("\\"(([btnfr\"'\\])|([0123]{OctalDigit}?{OctalDigit}?)|({OctalDigit}{OctalDigit}?)|{EscapedSourceCharacter}))
-AnyCharacterButDoubleQuoteOrBackSlash	= ([^\\\"\n])
 StringLiteralStart                      = ([\"])
 CharLiteral                        		= (\\.|"\\space"|"\\tab"|"\\newline")
-AnyCharacter                            = ([.]*)
 Separator								= ([\(\)\{\}\[\]])
 NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'])
 
