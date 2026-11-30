@@ -994,12 +994,20 @@ return c.getLineStartOffset(line);
 	 */
 	public static Token getTokenAtOffsetOrLastTokenIfEndOfLine(Token tokenList, int offset) {
 		for (Token t=tokenList; t!=null && t.isPaintable(); t=t.getNextToken()){
-			if (t.containsPosition(offset) ||
-					(offset == t.getEndOffset() && (t.getNextToken() == null || !t.getNextToken().isPaintable()))) {
+			if (t.containsPosition(offset) || isOffsetAtEndOfLine(t, offset)) {
 				return t;
 			}
 		}
 		return null;
+	}
+
+
+	private static boolean isOffsetAtEndOfLine(Token token, int offset) {
+		if (offset != token.getEndOffset()) {
+			return false;
+		}
+		Token next = token.getNextToken();
+		return next == null || !next.isPaintable();
 	}
 
 
