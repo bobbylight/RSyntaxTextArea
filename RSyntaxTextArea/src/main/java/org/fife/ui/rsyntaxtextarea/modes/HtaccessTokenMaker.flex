@@ -262,7 +262,6 @@ ErrorStringLiteral						= ({UnclosedStringLiteral}[\"])
 NameStartChar		= ([\:A-Z_a-z])
 NameChar			= ({NameStartChar}|[\-\.0-9])
 TagName				= ({NameStartChar}{NameChar}*)
-DirectiveStart		= (("<"[/]?){TagName})
 
 URLGenDelim				= ([:\/\?#\[\]@])
 URLSubDelim				= ([\!\$&'\(\)\*\+,;=])

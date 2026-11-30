@@ -277,7 +277,6 @@ CharacterLiteral						= ({UnclosedCharacterLiteral}"'")
 ErrorUnclosedCharacterLiteral				= ("'"[^\'\n]*)
 ErrorCharacterLiteral					= ("''"|{ErrorUnclosedCharacterLiteral}[\'])
 QuoteEscapeSequence						= ("\"\"")
-SingleVerbatimStringLiteralCharacter		= ([^\"])
 VerbatimStringLiteralStart				= ("@\"")
 SingleRegularStringLiteralCharacter		= ([^\"\\\n])
 RegularStringLiteralCharacter				= ({SingleRegularStringLiteralCharacter}|{SimpleEscapeSequence}|{HexadecimalEscapeSequence}|{UnicodeEscapeSequence})
@@ -302,14 +301,6 @@ Separator2							= ([,;.])
 /* NOTE:  We don't do ALL of the PP stuff here as it's unnecessary  */
 /* for us to know the difference between declarations, diagnostics, */
 /* regions, etc.                                                    */
-ConditionalSymbol						= ({IdentifierOrKeyword})	/* Not correct - excludes "true" and "false". */
-PPNewLine								= ({Whitespace}?{SingleLineComment}?{NewlineCharacter})
-PPPrimaryExpression						= ({IdentifierOrKeyword}|({Whitespace}?{PPExpression}{Whitespace}?))
-PPUnaryExpression						= ({PPPrimaryExpression}|("!"{Whitespace}?{PPUnaryExpression}))
-PPEqualityExpression					= ({PPUnaryExpression}|({Whitespace}?"=="{Whitespace}?{PPUnaryExpression})|({Whitespace}?"!="{Whitespace}?{PPUnaryExpression}))
-PPAndExpression						= ({PPEqualityExpression}|({Whitespace}?"&&"{Whitespace}?{PPEqualityExpression}))
-PPOrExpression							= ({PPAndExpression}|({Whitespace}?"||"{Whitespace}?{PPAndExpression}))
-PPExpression							= ({Whitespace}?{PPOrExpression}{Whitespace}?)
 PPWord								= ("define"|"undef"|"if"|"elif"|"else"|"endif"|"line"|"error"|"warning"|"region"|"endregion")
 PPDirective							= ({Whitespace}?"#"{Whitespace}?{PPWord}{InputCharacter}*)
 
