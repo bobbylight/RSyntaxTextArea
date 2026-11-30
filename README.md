@@ -48,6 +48,13 @@ skeleton (`RSyntaxTextArea/jflex.skeleton`), so the generated files need no
 hand-editing. Specs that aren't compatible with JFlex 1.4.1 (currently
 `IniTokenMaker`) are skipped.
 
+JFlex always runs on JDK 25, through a Gradle toolchain, because some of the
+generated tables depend on the JDK's Unicode data. If you change a `.flex`
+spec, commit the regenerated `TokenMaker` with it. CI checks this; to run the
+same check locally:
+
+    ./gradlew :RSyntaxTextArea:verifyTokenMakers
+
 # Demos
 
 There are several simple demo applications in the
