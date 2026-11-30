@@ -1,4 +1,5 @@
 ['base', 'jacoco', 'biz.aQute.bnd.builder', 'distribution', 'maven-publish', 'signing'].each { apply plugin: it }
+apply from: 'jflex.gradle'
 
 // Turn off doclint since our generated *TokenMakers have horrible
 // documentation (see https://github.com/jflex-de/jflex/issues/182)
