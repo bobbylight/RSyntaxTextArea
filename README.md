@@ -43,9 +43,10 @@ To regenerate them all, or only some of them, run:
     ./gradlew :RSyntaxTextArea:regenerateTokenMakers
     ./gradlew :RSyntaxTextArea:regenerateTokenMakers -PtokenMakers=JavaTokenMaker,CTokenMaker
 
-Gradle downloads JFlex 1.4.1 automatically. Specs that aren't compatible with
-JFlex 1.4.1 (currently `IniTokenMaker`) are skipped. The generated files still
-need the hand-edits described in each spec's class javadoc.
+Gradle downloads JFlex 1.4.1 automatically, and the generated code uses a custom
+skeleton (`RSyntaxTextArea/jflex.skeleton`), so the generated files need no
+hand-editing. Specs that aren't compatible with JFlex 1.4.1 (currently
+`IniTokenMaker`) are skipped.
 
 # Demos
 

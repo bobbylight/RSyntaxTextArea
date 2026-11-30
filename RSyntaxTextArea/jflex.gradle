@@ -5,6 +5,8 @@
 //   ./gradlew :RSyntaxTextArea:regenerateTokenMakers -PtokenMakers=JavaTokenMaker,CTokenMaker
 //
 // Each spec's .java file is written next to it, replacing the existing one.
+// The generated code comes from jflex.skeleton rather than JFlex's default
+// skeleton, so the generated files need no hand-editing.
 
 configurations {
 	jflex {
@@ -19,6 +21,7 @@ dependencies {
 }
 
 def tokenMakerSpecDir = file('src/main/java/org/fife/ui/rsyntaxtextarea/modes')
+def jflexSkeleton = file('jflex.skeleton')
 
 // Specs that can't be generated with JFlex 1.4.1.  Their committed .java
 // files are left as-is.
@@ -61,7 +64,8 @@ tasks.register('regenerateTokenMakers', JavaExec) {
 	mainClass = 'JFlex.Main'
 	jvmArgs '-Dfile.encoding=UTF-8'
 	argumentProviders.add({
-		['-q', '--nobak', '-d', tokenMakerSpecDir.absolutePath] + specs.get()*.absolutePath
+		['-q', '--nobak', '--skel', jflexSkeleton.absolutePath, '-d', tokenMakerSpecDir.absolutePath] +
+			specs.get()*.absolutePath
 	} as CommandLineArgumentProvider)
 
 	// This task rewrites source files, so never consider it up to date
