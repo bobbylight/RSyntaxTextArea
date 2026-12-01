@@ -5525,7 +5525,7 @@ public class GroovyTokenMaker extends AbstractJFlexCTokenMaker {
             }
             case 2056: break;
             case STRING_DOUBLE: {
-              addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); return firstToken;
+              addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
             case 2057: break;
             case MULTILINE_STRING_SINGLE: {
