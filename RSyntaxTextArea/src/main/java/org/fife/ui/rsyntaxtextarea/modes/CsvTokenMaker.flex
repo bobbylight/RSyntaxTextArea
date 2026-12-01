@@ -259,7 +259,6 @@ import org.fife.ui.rsyntaxtextarea.*;
                                 evenOdd = (evenOdd + 1) & 1;
                             }
     [^,\"\n]+               { addEvenOrOddColumnToken(); }
-	"\n" |
 	<<EOF>>					{ addNullToken(); return firstToken; }
 }
 
@@ -267,7 +266,6 @@ import org.fife.ui.rsyntaxtextarea.*;
     \"\"                    {}
     [^\"\n]+                {}
     \"                      { yybegin(YYINITIAL); addEvenOrOddColumnToken(start, zzStartRead); }
-	"\n" |
 	<<EOF>>					{
                                 addEvenOrOddColumnToken(start, zzEndRead);
                                 addEndToken(INTERNAL_STRING | evenOdd); return firstToken;
