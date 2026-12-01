@@ -1089,7 +1089,7 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
-	void testTS_TemplateLiterals_invalid_unclosedExpression() {
+	void testTS_TemplateLiterals_unclosedExpression() {
 
 		String code = "`Hello ${unclosedName";
 		Segment seg = createSegment(code);
@@ -1099,6 +1099,12 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		Assertions.assertTrue(token.is(TokenTypes.LITERAL_BACKQUOTE, "`Hello "));
 		token = token.getNextToken();
 		Assertions.assertTrue(token.is(TokenTypes.VARIABLE, "${unclosedName"));
+	}
+
+
+	@Test
+	void testTS_TemplateLiterals_expressionContinuesAcrossLines() {
+		assertTemplateLiteralExpressionsContinueAcrossLines(TokenTypes.NULL);
 	}
 
 

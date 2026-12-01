@@ -1804,7 +1804,7 @@ class HTMLTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 
 	@Test
-	void testJS_TemplateLiterals_invalid_unclosedExpression() {
+	void testJS_TemplateLiterals_unclosedExpression() {
 
 		String code = "`Hello ${unclosedName";
 		Segment seg = createSegment(code);

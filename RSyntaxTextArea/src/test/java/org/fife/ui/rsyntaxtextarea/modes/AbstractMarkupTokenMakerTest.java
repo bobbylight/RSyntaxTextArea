@@ -265,4 +265,10 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 			TokenTypes.VARIABLE, "${b}",
 			TokenTypes.LITERAL_BACKQUOTE, "`");
 	}
+
+
+	@Test
+	void testMarkup_js_templateLiteralExpressionContinuesAcrossLines() {
+		assertTemplateLiteralExpressionsContinueAcrossLines(getJsPrevTokenType());
+	}
 }

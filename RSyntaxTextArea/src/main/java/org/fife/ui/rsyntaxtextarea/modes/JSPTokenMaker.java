@@ -6619,6 +6619,20 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 	static final int INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID = -24;
 
 	/**
+	 * Token type specifying we're in a JavaScript template literal's <code>${...}</code>
+	 * expression, in a template literal that is valid so far.  The number of
+	 * nested <code>${</code> is embedded in the actual end token type.
+	 */
+	static final int INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID = -(7<<11);
+
+	/**
+	 * Token type specifying we're in a JavaScript template literal's <code>${...}</code>
+	 * expression, in a template literal that is invalid.  The number of
+	 * nested <code>${</code> is embedded in the actual end token type.
+	 */
+	static final int INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID = -(8<<11);
+
+	/**
 	 * Internal type denoting line ending in a CSS double-quote string.
 	 * The state to return to is embedded in the actual end token type.
 	 */
@@ -6707,6 +6721,37 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 	 */
 	private void addEndToken(int tokenType) {
 		addToken(zzMarkedPos,zzMarkedPos, tokenType);
+	}
+
+
+	/**
+	 * Ends the current line in a template literal's <code>${...}</code> expression,
+	 * embedding the number of nested <code>${</code> in the end token type so the
+	 * next line continues the expression.
+	 */
+	private void addTemplateLiteralExprEndToken() {
+		int depth = Math.min(varDepths.size(), 0xff);
+		addEndToken((validJSString ? INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID :
+			INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID) - depth);
+	}
+
+
+	/**
+	 * Restores the number of nested <code>${</code> when a line starts in a
+	 * template literal's <code>${...}</code> expression.
+	 *
+	 * @param depth The depth embedded in the previous line's end token type.
+	 */
+	private void setTemplateLiteralExprDepth(int depth) {
+		if (varDepths==null) {
+			varDepths = new Stack<>();
+		}
+		else {
+			varDepths.clear();
+		}
+		for (int i=0; i<Math.max(depth, 1); i++) {
+			varDepths.push(Boolean.TRUE);
+		}
 	}
 
 
@@ -6973,6 +7018,13 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 					// INTERNAL_IN_CSSxxx - cssPrevState
 					int main = -(-initialTokenType & 0xffffff00);
 					switch (main) {
+						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID:
+						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID:
+							state = JS_TEMPLATE_LITERAL_EXPR;
+							validJSString = main==INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID;
+							setTemplateLiteralExprDepth(-initialTokenType&0xff);
+							languageIndex = LANG_INDEX_JS;
+							break;
 						default: // Should never happen
 						case INTERNAL_IN_JAVA_DOCCOMMENT:
 							state = JAVA_DOCCOMMENT;
@@ -7967,8 +8019,7 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
             }
             case 2740: break;
             case JS_TEMPLATE_LITERAL_EXPR: {
-              // TODO: This isn't right.  The expression and its depth should continue to the next line.
-							addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID); return firstToken;
+              addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addTemplateLiteralExprEndToken(); return firstToken;
             }
             case 2741: break;
             case CSS_PROPERTY: {
