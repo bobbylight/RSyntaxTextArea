@@ -351,6 +351,33 @@ abstract class AbstractTokenMakerTest {
 
 
 	/**
+	 * Verifies that the tokens returned for a line don't depend on lines
+	 * tokenized earlier by the same instance (see #770).
+	 */
+	@Test
+	void testCommon_getTokenList_noStateLeftOverFromEarlierLines() {
+		String expected = describeAllTokens(createTokenMaker(), "");
+		TokenMaker tm = createTokenMaker();
+		tm.getTokenList(createSegment("publicStaticVoid http://example.com \"foo\" 'c' 42"), TokenTypes.NULL, 0);
+		Assertions.assertEquals(expected, describeAllTokens(tm, ""));
+	}
+
+
+	/**
+	 * Returns a description of every token in a line, including the
+	 * non-paintable ones that end it.
+	 */
+	private String describeAllTokens(TokenMaker tm, String line) {
+		StringBuilder sb = new StringBuilder();
+		for (Token t = tm.getTokenList(createSegment(line), TokenTypes.NULL, 0); t != null; t = t.getNextToken()) {
+			sb.append(t.getType()).append(':').append(t.getOffset()).append(':').append(t.length())
+				.append(':').append(t.isHyperlink()).append(' ');
+		}
+		return sb.toString();
+	}
+
+
+	/**
 	 * Returns a description of the paintable tokens in a line, and the token
 	 * type the next line starts in.
 	 */
