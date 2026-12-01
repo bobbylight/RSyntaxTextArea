@@ -315,7 +315,9 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
 	 */
 	@Override
 	public int getClosestStandardTokenTypeForInternalType(int type) {
-		return type == INTERNAL_STRING ? TokenTypes.LITERAL_STRING_DOUBLE_QUOTE : type;
+		// The low bit of INTERNAL_STRING holds the column's parity, so check the
+		// range, as getTokenList() does
+		return type < -1024 ? TokenTypes.LITERAL_STRING_DOUBLE_QUOTE : type;
 	}
 
 
