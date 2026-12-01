@@ -314,6 +314,7 @@ public class IniTokenMaker extends AbstractJFlexTokenMaker {
 
     @Override
     public Token getTokenList(Segment text, int initialTokenType, int startOffset) {
+        text = stripTrailingNewlines(text);
         resetTokenList();
 
         try {

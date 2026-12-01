@@ -5178,6 +5178,7 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
 	 */
 	public Token getTokenList(Segment text, int initialTokenType, int startOffset) {
 
+		text = stripTrailingNewlines(text);
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
 

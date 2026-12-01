@@ -15,6 +15,8 @@ import javax.swing.text.Segment;
  */
 public abstract class TokenMakerBase implements TokenMaker {
 
+	private static final System.Logger LOGGER = System.getLogger(TokenMakerBase.class.getName());
+
 	/**
 	 * The first token in the returned linked list.
 	 */
@@ -50,6 +52,12 @@ public abstract class TokenMakerBase implements TokenMaker {
 	 * background.
 	 */
 	private int languageIndex;
+
+	/**
+	 * Whether {@link #stripTrailingNewlines(Segment)} has logged a warning
+	 * for this instance yet.
+	 */
+	private boolean loggedTrailingNewline;
 
 
 	/**
@@ -202,6 +210,43 @@ public abstract class TokenMakerBase implements TokenMaker {
 	 */
 	protected void setLanguageIndex(int languageIndex) {
 		this.languageIndex = Math.max(0, languageIndex);
+	}
+
+
+	/**
+	 * Returns text without any trailing newline characters.
+	 * {@link #getTokenList(Segment, int, int)} expects a single line of text
+	 * without its line terminator, which is what {@code RSyntaxDocument}
+	 * passes.  Implementations call this first, so a caller passing a line
+	 * that still ends in one or more newlines gets the same tokens as for the
+	 * line without them.  The first time this happens for an instance, a
+	 * warning is logged.  Newlines elsewhere in the text aren't removed;
+	 * such text isn't supported.
+	 *
+	 * @param text The text passed to {@code getTokenList()}.
+	 * @return {@code text} itself if it doesn't end with a newline, which is
+	 *         the usual case and allocates nothing.  Otherwise, a new segment
+	 *         over the same array, without the trailing newlines.
+	 */
+	protected Segment stripTrailingNewlines(Segment text) {
+
+		int count = text.count;
+		if (count == 0 || text.array[text.offset + count - 1] != '\n') {
+			return text;
+		}
+
+		do {
+			count--;
+		} while (count > 0 && text.array[text.offset + count - 1] == '\n');
+
+		if (!loggedTrailingNewline) {
+			loggedTrailingNewline = true;
+			LOGGER.log(System.Logger.Level.WARNING, () -> getClass().getName() +
+				".getTokenList() was passed text ending in a newline.  Trailing newlines " +
+				"are ignored; pass a single line of text without its line terminator.");
+		}
+
+		return new Segment(text.array, text.offset, count);
 	}
 
 

@@ -251,6 +251,7 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 	@Override
 	public Token getTokenList(Segment text, int startTokenType, final int startOffset) {
 
+		text = stripTrailingNewlines(text);
 		resetTokenList();
 
 		char[] array = text.array;

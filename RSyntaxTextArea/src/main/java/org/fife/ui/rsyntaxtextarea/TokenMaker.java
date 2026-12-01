@@ -88,7 +88,9 @@ public interface TokenMaker {
 	 * {@link TokenTypes#COMMENT_MULTILINE} for that line.  This is useful
 	 * for doing syntax highlighting.
 	 *
-	 * @param text The line of tokens to examine.
+	 * @param text The line of tokens to examine.  As with
+	 *        {@link #getTokenList(Segment, int, int)}, this should be a single
+	 *        line of text without its line terminator.
 	 * @param initialTokenType The token type to start with (i.e., the value
 	 *        of <code>getLastTokenTypeOnLine</code> for the line before
 	 *        <code>text</code>).
@@ -178,8 +180,14 @@ public interface TokenMaker {
 	 * Returns the first token in the linked list of tokens generated
 	 * from <code>text</code>.  This method must be implemented by
 	 * subclasses so they can correctly implement syntax highlighting.
+	 * <p>
+	 * <code>text</code> should be a single line of text, without its line
+	 * terminator, as {@link RSyntaxDocument} passes it.  Implementations
+	 * extending {@link TokenMakerBase} ignore any trailing newlines, but text
+	 * containing newlines elsewhere isn't supported, and may cause an
+	 * {@code Error} to be thrown.
 	 *
-	 * @param text The text from which to get tokens.
+	 * @param text The line of text from which to get tokens.
 	 * @param initialTokenType The token type we should start with.
 	 * @param startOffset The offset into the document at which
 	 *        <code>text</code> starts.

@@ -24691,6 +24691,7 @@ public class PHPTokenMaker extends AbstractMarkupTokenMaker {
 	@Override
 	public Token getTokenList(Segment text, int initialTokenType, int startOffset) {
 
+		text = stripTrailingNewlines(text);
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
 		phpInState = YYINITIAL; // Shouldn't be necessary
