@@ -953,7 +953,7 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(getJsPrevTokenType(), token.getType(), "Wrong type for " + token);
+		assertNextLineType(getJsPrevTokenType(), code, getJsPrevTokenType());
 	}
 
 
@@ -1162,7 +1162,7 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(getJsPrevTokenType(), token.getType());
+		assertNextLineType(getJsPrevTokenType(), code, getJsPrevTokenType());
 	}
 
 

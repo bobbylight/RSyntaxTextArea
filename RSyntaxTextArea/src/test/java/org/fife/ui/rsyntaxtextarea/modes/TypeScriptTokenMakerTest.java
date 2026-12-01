@@ -726,7 +726,7 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(TS_PREV_TOKEN_TYPE, token.getType());
+		assertNextLineType(TS_PREV_TOKEN_TYPE, code, TS_PREV_TOKEN_TYPE);
 
 	}
 
@@ -940,7 +940,7 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(TS_PREV_TOKEN_TYPE, token.getType());
+		assertNextLineType(TS_PREV_TOKEN_TYPE, code, TS_PREV_TOKEN_TYPE);
 
 	}
 

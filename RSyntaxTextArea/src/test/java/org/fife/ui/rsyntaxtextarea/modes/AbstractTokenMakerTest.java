@@ -230,7 +230,16 @@ abstract class AbstractTokenMakerTest {
 	}
 
 
-	private void assertNextLineType(int initialTokenType, String code, int expectedNextLineType) {
+	/**
+	 * Verifies the token type the line after a line of code starts in, i.e.
+	 * the value of {@link TokenMaker#getLastTokenTypeOnLine(Segment, int)}
+	 * that {@code RSyntaxDocument} stores for the line.
+	 *
+	 * @param initialTokenType The token type the line starts in.
+	 * @param code The line of code, with no trailing newline.
+	 * @param expectedNextLineType The token type the next line should start in.
+	 */
+	protected void assertNextLineType(int initialTokenType, String code, int expectedNextLineType) {
 		int nextLineType = createTokenMaker().getLastTokenTypeOnLine(
 			createSegment(code), initialTokenType);
 		Assertions.assertEquals(expectedNextLineType, nextLineType,

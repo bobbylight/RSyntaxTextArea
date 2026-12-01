@@ -294,7 +294,7 @@ class MxmlTokenMakerTest extends AbstractJFlexTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(MxmlTokenMaker.INTERNAL_IN_AS, token.getType());
+		assertNextLineType(MxmlTokenMaker.INTERNAL_IN_AS, code, MxmlTokenMaker.INTERNAL_IN_AS);
 
 	}
 
@@ -408,7 +408,7 @@ class MxmlTokenMakerTest extends AbstractJFlexTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(MxmlTokenMaker.INTERNAL_IN_AS, token.getType());
+		assertNextLineType(MxmlTokenMaker.INTERNAL_IN_AS, code, MxmlTokenMaker.INTERNAL_IN_AS);
 
 	}
 
