@@ -36,6 +36,22 @@ class CsvTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testCommon_getClosestStandardTokenTypeForInternalType() {
+
+		TokenMaker tm = createTokenMaker();
+
+		// Strings in even and odd columns
+		Assertions.assertEquals(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+			tm.getClosestStandardTokenTypeForInternalType(CsvTokenMaker.INTERNAL_STRING));
+		Assertions.assertEquals(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+			tm.getClosestStandardTokenTypeForInternalType(CsvTokenMaker.INTERNAL_STRING | 1));
+
+		Assertions.assertEquals(TokenTypes.IDENTIFIER,
+			tm.getClosestStandardTokenTypeForInternalType(TokenTypes.IDENTIFIER));
+	}
+
+
+	@Test
 	@Override
 	public void testCommon_getMarkOccurrencesOfTokenType() {
 		TokenMaker tm = createTokenMaker();
