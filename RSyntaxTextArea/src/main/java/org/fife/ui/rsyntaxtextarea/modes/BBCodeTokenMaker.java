@@ -63,9 +63,9 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
    */
   private static final String ZZ_CMAP_PACKED =
     "\11\0\1\1\1\2\1\0\1\1\23\0\1\1\16\0\1\27\15\0"+
-    "\1\30\35\0\1\3\1\0\1\4\4\0\1\5\1\13\1\26\1\12"+
-    "\1\0\1\23\1\0\1\6\2\0\1\15\1\22\1\17\1\14\1\0"+
-    "\1\21\1\16\1\10\1\20\1\7\1\25\2\0\1\24\1\11\uff85\0";
+    "\1\30\35\0\1\26\1\0\1\3\4\0\1\4\1\12\1\25\1\11"+
+    "\1\0\1\22\1\0\1\5\2\0\1\14\1\21\1\16\1\13\1\0"+
+    "\1\20\1\15\1\7\1\17\1\6\1\24\2\0\1\23\1\10\uff85\0";
 
   /**
    * Translates characters to character classes
@@ -78,11 +78,11 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\2\0\1\1\1\2\1\3\1\4\1\5\1\6\1\7"+
-    "\4\10\6\5\1\11\1\12\1\4\23\5";
+    "\2\0\1\1\1\2\1\3\1\4\1\5\4\6\6\4"+
+    "\1\7\1\10\1\11\1\3\23\4";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[41];
+    int [] result = new int[40];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -107,15 +107,14 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_ROWMAP = zzUnpackRowMap();
 
   private static final String ZZ_ROWMAP_PACKED_0 =
-    "\0\0\0\31\0\62\0\113\0\144\0\175\0\226\0\144"+
-    "\0\144\0\226\0\257\0\310\0\341\0\372\0\u0113\0\u012c"+
-    "\0\u0145\0\u015e\0\u0177\0\u0190\0\144\0\144\0\u01a9\0\u01c2"+
-    "\0\u01db\0\u01f4\0\u020d\0\u0226\0\u023f\0\u0258\0\u0271\0\u028a"+
-    "\0\u02a3\0\u02bc\0\u02d5\0\u02ee\0\u0307\0\u0320\0\u0339\0\u0352"+
-    "\0\u036b";
+    "\0\0\0\31\0\62\0\113\0\144\0\175\0\226\0\175"+
+    "\0\257\0\310\0\341\0\372\0\u0113\0\u012c\0\u0145\0\u015e"+
+    "\0\u0177\0\226\0\u0190\0\226\0\226\0\u01a9\0\u01c2\0\u01db"+
+    "\0\u01f4\0\u020d\0\u0226\0\u023f\0\u0258\0\u0271\0\u028a\0\u02a3"+
+    "\0\u02bc\0\u02d5\0\u02ee\0\u0307\0\u0320\0\u0339\0\u0352\0\u036b";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[41];
+    int [] result = new int[40];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -138,33 +137,33 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_TRANS = zzUnpackTrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\1\3\1\4\1\5\1\6\25\3\1\7\1\4\1\0"+
-    "\1\10\1\11\1\12\1\13\1\14\1\15\2\7\1\16"+
-    "\1\17\1\20\3\7\1\21\1\7\1\22\1\23\2\7"+
-    "\1\24\1\25\1\3\3\0\25\3\1\0\1\4\107\0"+
-    "\1\26\1\0\1\7\4\0\22\7\2\0\1\7\4\0"+
-    "\15\7\1\27\4\7\2\0\1\7\4\0\10\7\1\12"+
-    "\1\17\10\7\2\0\1\7\4\0\1\7\1\30\20\7"+
-    "\2\0\1\7\4\0\5\7\1\31\1\7\1\32\12\7"+
-    "\2\0\1\7\4\0\10\7\1\12\11\7\2\0\1\7"+
-    "\4\0\1\7\1\12\20\7\2\0\1\7\4\0\2\7"+
-    "\1\33\17\7\2\0\1\7\4\0\20\7\1\34\1\7"+
-    "\2\0\1\7\4\0\7\7\1\35\12\7\6\0\1\11"+
-    "\24\0\1\7\4\0\16\7\1\12\3\7\2\0\1\7"+
-    "\4\0\4\7\1\36\15\7\2\0\1\7\4\0\12\7"+
-    "\1\37\7\7\2\0\1\7\4\0\10\7\1\40\11\7"+
-    "\2\0\1\7\4\0\7\7\1\41\12\7\2\0\1\7"+
-    "\4\0\1\7\1\42\20\7\2\0\1\7\4\0\2\7"+
-    "\1\43\17\7\2\0\1\7\4\0\5\7\1\12\14\7"+
-    "\2\0\1\7\4\0\13\7\1\44\6\7\2\0\1\7"+
-    "\4\0\7\7\1\45\12\7\2\0\1\7\4\0\13\7"+
-    "\1\36\6\7\2\0\1\7\4\0\21\7\1\46\2\0"+
-    "\1\7\4\0\13\7\1\47\6\7\2\0\1\7\4\0"+
-    "\5\7\1\45\14\7\2\0\1\7\4\0\11\7\1\12"+
-    "\10\7\2\0\1\7\4\0\5\7\1\50\14\7\2\0"+
-    "\1\7\4\0\2\7\1\51\17\7\2\0\1\7\4\0"+
-    "\7\7\1\12\12\7\2\0\1\7\4\0\1\36\21\7"+
-    "\2\0";
+    "\1\3\1\4\1\0\23\3\1\5\2\3\1\6\1\4"+
+    "\1\0\1\7\1\10\1\11\1\12\1\13\2\6\1\14"+
+    "\1\15\1\16\3\6\1\17\1\6\1\20\1\21\2\6"+
+    "\1\22\1\23\1\24\1\3\2\0\23\3\1\0\2\3"+
+    "\1\0\1\4\56\0\1\25\1\0\1\6\3\0\22\6"+
+    "\34\0\1\6\3\0\15\6\1\26\4\6\3\0\1\6"+
+    "\3\0\10\6\1\10\1\15\10\6\3\0\1\6\3\0"+
+    "\1\6\1\27\20\6\3\0\1\6\3\0\5\6\1\30"+
+    "\1\6\1\31\12\6\3\0\1\6\3\0\10\6\1\10"+
+    "\11\6\3\0\1\6\3\0\1\6\1\10\20\6\3\0"+
+    "\1\6\3\0\2\6\1\32\17\6\3\0\1\6\3\0"+
+    "\20\6\1\33\1\6\3\0\1\6\3\0\7\6\1\34"+
+    "\12\6\6\0\1\7\25\0\1\6\3\0\16\6\1\10"+
+    "\3\6\3\0\1\6\3\0\4\6\1\35\15\6\3\0"+
+    "\1\6\3\0\12\6\1\36\7\6\3\0\1\6\3\0"+
+    "\10\6\1\37\11\6\3\0\1\6\3\0\7\6\1\40"+
+    "\12\6\3\0\1\6\3\0\1\6\1\41\20\6\3\0"+
+    "\1\6\3\0\2\6\1\42\17\6\3\0\1\6\3\0"+
+    "\5\6\1\10\14\6\3\0\1\6\3\0\13\6\1\43"+
+    "\6\6\3\0\1\6\3\0\7\6\1\44\12\6\3\0"+
+    "\1\6\3\0\13\6\1\35\6\6\3\0\1\6\3\0"+
+    "\21\6\1\45\3\0\1\6\3\0\13\6\1\46\6\6"+
+    "\3\0\1\6\3\0\5\6\1\44\14\6\3\0\1\6"+
+    "\3\0\11\6\1\10\10\6\3\0\1\6\3\0\5\6"+
+    "\1\47\14\6\3\0\1\6\3\0\2\6\1\50\17\6"+
+    "\3\0\1\6\3\0\7\6\1\10\12\6\3\0\1\6"+
+    "\3\0\1\35\21\6\3\0";
 
   private static int [] zzUnpackTrans() {
     int [] result = new int[900];
@@ -205,10 +204,10 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\2\0\2\1\1\11\2\1\2\11\13\1\2\11\23\1";
+    "\2\0\4\1\1\11\12\1\1\11\1\1\2\11\23\1";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[41];
+    int [] result = new int[40];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -669,46 +668,42 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 9:
+        case 8:
           { addToken(TokenTypes.MARKUP_TAG_DELIMITER);
           }
-        case 11: break;
-        case 4:
+        case 10: break;
+        case 3:
           { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
           }
-        case 12: break;
-        case 7:
+        case 11: break;
+        case 5:
           { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
           }
-        case 13: break;
+        case 12: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 14: break;
-        case 3:
-          { addNullToken(); return firstToken;
-          }
-        case 15: break;
-        case 5:
+        case 13: break;
+        case 4:
           { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
           }
-        case 16: break;
-        case 6:
+        case 14: break;
+        case 7:
           { addToken(TokenTypes.IDENTIFIER); /* Unhandled chars, not likely */
           }
-        case 17: break;
+        case 15: break;
         case 2:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 18: break;
-        case 10:
+        case 16: break;
+        case 9:
           { addToken(TokenTypes.OPERATOR);
           }
-        case 19: break;
-        case 8:
+        case 17: break;
+        case 6:
           { addToken(TokenTypes.MARKUP_TAG_NAME);
           }
-        case 20: break;
+        case 18: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
@@ -716,11 +711,11 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
             case INTAG: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
             }
-            case 42: break;
+            case 41: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 43: break;
+            case 42: break;
             default:
             return null;
             }

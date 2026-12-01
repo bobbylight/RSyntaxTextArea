@@ -229,7 +229,6 @@ NonSeparator		= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\
 LongStringStart1	= ({stringprefix}?\'\'\')
 LongStringStart2	= ({stringprefix}?\"\"\")
 
-LineTerminator		= (\n)
 WhiteSpace		= ([ \t\f])
 
 LineComment		= ("#".*)
@@ -358,7 +357,6 @@ LineComment		= ("#".*)
     "False" |
     "None"                          { addToken(TokenTypes.LITERAL_BOOLEAN); }
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{identifier}					{ addToken(TokenTypes.IDENTIFIER); }
 

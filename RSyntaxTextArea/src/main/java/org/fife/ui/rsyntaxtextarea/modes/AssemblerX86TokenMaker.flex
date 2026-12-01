@@ -214,7 +214,6 @@ CharLiteral			= ({UnclosedCharLiteral}[\'])
 
 CommentBegin			= ([;])
 
-LineTerminator			= (\n)
 WhiteSpace			= ([ \t\f])
 
 Label				= (({Letter}|{Digit})+[\:])
@@ -996,7 +995,6 @@ Operator				= ("+"|"-"|"*"|"/"|"%"|"^"|"|"|"&"|"~"|"!"|"="|"<"|">")
 
 <YYINITIAL> {
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{WhiteSpace}+					{ addToken(TokenTypes.WHITESPACE); }
 

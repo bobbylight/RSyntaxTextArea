@@ -158,10 +158,10 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\1\0\2\1\1\2\1\3\14\1\1\0\1\4\2\0";
+    "\1\0\2\1\1\2\14\1\1\0\1\3\2\0";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[21];
+    int [] result = new int[20];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -186,12 +186,12 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ROWMAP = zzUnpackRowMap();
 
   private static final String ZZ_ROWMAP_PACKED_0 =
-    "\0\0\0\22\0\44\0\22\0\66\0\110\0\132\0\154"+
-    "\0\176\0\220\0\242\0\264\0\306\0\330\0\352\0\374"+
-    "\0\u010e\0\u0120\0\u0132\0\u0144\0\u0132";
+    "\0\0\0\22\0\44\0\66\0\110\0\132\0\154\0\176"+
+    "\0\220\0\242\0\264\0\306\0\330\0\352\0\374\0\u010e"+
+    "\0\u0120\0\u0132\0\u0144\0\u0132";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[21];
+    int [] result = new int[20];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -214,22 +214,22 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_TRANS = zzUnpackTrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\1\2\1\3\1\4\1\5\3\2\1\6\3\3\1\7"+
-    "\3\3\1\2\1\10\1\2\23\0\1\3\5\0\10\3"+
-    "\1\0\1\3\4\0\1\5\17\0\1\3\5\0\1\3"+
-    "\1\11\6\3\1\0\1\3\2\0\1\3\5\0\1\3"+
-    "\1\12\3\3\1\13\2\3\1\0\1\3\2\0\1\3"+
-    "\5\0\10\3\1\0\1\14\2\0\1\3\5\0\1\3"+
-    "\1\15\6\3\1\0\1\3\2\0\1\3\5\0\2\3"+
-    "\1\16\5\3\1\0\1\3\2\0\1\3\5\0\6\3"+
-    "\1\17\1\3\1\0\1\3\2\0\1\3\5\0\10\3"+
-    "\1\0\1\20\2\0\1\3\5\0\2\3\1\21\5\3"+
-    "\1\0\1\3\2\0\1\3\5\0\10\3\1\22\1\3"+
-    "\2\0\1\3\5\0\7\3\1\16\1\0\1\3\2\0"+
-    "\1\3\5\0\10\3\1\0\1\3\1\23\1\0\1\3"+
-    "\5\0\3\3\1\16\4\3\1\22\1\3\6\0\1\24"+
-    "\15\0\1\23\2\0\1\25\12\23\1\25\1\23\1\25"+
-    "\5\0\1\23\14\0";
+    "\1\2\1\3\1\0\1\4\3\2\1\5\3\3\1\6"+
+    "\3\3\1\2\1\7\1\2\23\0\1\3\5\0\10\3"+
+    "\1\0\1\3\4\0\1\4\17\0\1\3\5\0\1\3"+
+    "\1\10\6\3\1\0\1\3\2\0\1\3\5\0\1\3"+
+    "\1\11\3\3\1\12\2\3\1\0\1\3\2\0\1\3"+
+    "\5\0\10\3\1\0\1\13\2\0\1\3\5\0\1\3"+
+    "\1\14\6\3\1\0\1\3\2\0\1\3\5\0\2\3"+
+    "\1\15\5\3\1\0\1\3\2\0\1\3\5\0\6\3"+
+    "\1\16\1\3\1\0\1\3\2\0\1\3\5\0\10\3"+
+    "\1\0\1\17\2\0\1\3\5\0\2\3\1\20\5\3"+
+    "\1\0\1\3\2\0\1\3\5\0\10\3\1\21\1\3"+
+    "\2\0\1\3\5\0\7\3\1\15\1\0\1\3\2\0"+
+    "\1\3\5\0\10\3\1\0\1\3\1\22\1\0\1\3"+
+    "\5\0\3\3\1\15\4\3\1\21\1\3\6\0\1\23"+
+    "\15\0\1\22\2\0\1\24\12\22\1\24\1\22\1\24"+
+    "\5\0\1\22\14\0";
 
   private static int [] zzUnpackTrans() {
     int [] result = new int[342];
@@ -270,10 +270,10 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\1\0\1\11\1\1\1\11\15\1\1\0\1\1\2\0";
+    "\1\0\1\11\16\1\1\0\1\1\2\0";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[21];
+    int [] result = new int[20];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -687,22 +687,18 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 4:
+        case 3:
           { addToken(TokenTypes.IDENTIFIER, true);
           }
-        case 5: break;
-        case 2:
-          { addNullToken(); return firstToken;
-          }
-        case 6: break;
+        case 4: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER, false);
           }
-        case 7: break;
-        case 3:
+        case 5: break;
+        case 2:
           { addToken(TokenTypes.WHITESPACE, false);
           }
-        case 8: break;
+        case 6: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
@@ -710,7 +706,7 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 22: break;
+            case 21: break;
             default:
             return null;
             }

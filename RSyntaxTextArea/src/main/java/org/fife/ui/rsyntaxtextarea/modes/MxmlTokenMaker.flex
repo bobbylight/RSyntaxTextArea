@@ -387,7 +387,6 @@ NameStartChar		= ({Letter}|[\:])
 NameChar			= ({NameStartChar}|[\-\.]|{Digit})
 TagName				= ({NameStartChar}{NameChar}*)
 Whitespace			= ([ \t\f])
-LineTerminator			= ([\n])
 Identifier			= ([^ \t\n<&]+)
 EntityReference				= ([&][^; \t]*[;]?)
 InTagIdentifier		= ([^ \t\n\"\'=\/>]+)
@@ -490,7 +489,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 								}
 	"<"							{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
 	"</"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 	{Identifier}					{ addToken(TokenTypes.IDENTIFIER); }
 	{EntityReference}					{ addToken(TokenTypes.MARKUP_ENTITY_REFERENCE); }
 	{Whitespace}+					{ addToken(TokenTypes.WHITESPACE); }
@@ -503,13 +501,11 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	[hwf]						{}
 	"-->"						{ yybegin(YYINITIAL); addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT); }
 	"-"							{}
-	{LineTerminator} |
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); return firstToken; }
 }
 
 <PI> {
 	[^\n\?]+						{}
-	{LineTerminator}				{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken; }
 	"?>"							{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); }
 	"?"							{}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken; }
@@ -517,7 +513,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 
 <DTD> {
 	[^\n>]+					{}
-	{LineTerminator}			{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken; }
 	">"						{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.MARKUP_DTD); }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken; }
 }
@@ -740,7 +735,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	/* Booleans. */
 	{AS_BooleanLiteral}			{ addToken(TokenTypes.LITERAL_BOOLEAN); }
 
-	{LineTerminator}				{ addEndToken(INTERNAL_IN_AS); return firstToken; }
 
 	{AS_Identifier}					{ addToken(TokenTypes.IDENTIFIER); }
 
@@ -789,7 +783,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos; }
 	[hwf]					{}
 
-	\n						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_AS_MLC); return firstToken; }
 	{AS_MLCEnd}				{ yybegin(AS); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*						{}
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_AS_MLC); return firstToken; }
@@ -801,7 +794,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	[^hwf\n]+				{}
 	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; }
 	[hwf]					{}
-	\n |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_AS); return firstToken; }
 
 }

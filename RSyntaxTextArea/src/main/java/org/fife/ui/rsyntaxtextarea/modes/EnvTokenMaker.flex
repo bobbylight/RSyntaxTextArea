@@ -245,7 +245,6 @@ URL							= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?
 	{Key}						{ addToken(TokenTypes.VARIABLE); }
 	"="							{ addToken(TokenTypes.OPERATOR); start = zzMarkedPos; yybegin(VALUE); }
 	"#"							{ start = zzMarkedPos-1; yybegin(EOL_COMMENT); }
-	\n |
 	<<EOF>>						{ addNullToken(); return firstToken; }
 
 	/* Catch any other (unhandled) characters and flag them as identifiers. */
@@ -261,7 +260,6 @@ URL							= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?
 	{FloatLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_FLOAT); }
 	{IntegerLiteral}			{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
 	{UnquotedValue}				{ addToken(TokenTypes.IDENTIFIER); }
-	\n |
 	<<EOF>>						{ addNullToken(); return firstToken; }
 }
 
@@ -269,7 +267,6 @@ URL							= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?
 	[^\n\\\"]+					{}
 	\\.?						{ /* Skip escaped chars (double quote). */ }
 	\"							{ yybegin(VALUE); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
-	\n |
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 }
 
@@ -277,7 +274,6 @@ URL							= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?
 	[^\n\\\']+					{}
 	\\.?						{ /* Skip escaped chars (single quote). */ }
 	\'							{ yybegin(VALUE); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); }
-	\n |
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 }
 
@@ -285,6 +281,5 @@ URL							= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?
 	[^hwf\n]+					{}
 	{URL}						{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; }
 	[hwf]						{}
-	\n |
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken; }
 }

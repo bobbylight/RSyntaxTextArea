@@ -385,7 +385,6 @@ NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\
 IdentifierStart                     = ([:jletter:])
 IdentifierPart						= ([:jletterdigit:]|("\\"{EscapedSourceCharacter}))
 
-LineTerminator				= (\n)
 WhiteSpace				= ([ \t\f])
 
 CharLiteral				= ([\']({AnyCharacterButApostropheOrBackSlash}|{Escape})[\'])
@@ -533,7 +532,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	/* Booleans. */
 	{BooleanLiteral}			{ addToken(TokenTypes.LITERAL_BOOLEAN); }
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{Identifier}					{ addToken(TokenTypes.IDENTIFIER); }
 
@@ -699,7 +697,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 
 	{MLCEnd}					{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*						{}
-	\n |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }
 }
 
@@ -717,7 +714,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
                                 }
 	[hwf]						{}
 
-	\n							{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); return firstToken; }
 	{MLCEnd}					{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION); }
 	\*							{}
 	<<EOF>>						{ yybegin(YYINITIAL); addToken(start,zzEndRead, TokenTypes.COMMENT_DOCUMENTATION); return firstToken; }

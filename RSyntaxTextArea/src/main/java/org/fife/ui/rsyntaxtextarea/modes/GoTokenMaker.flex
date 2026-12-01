@@ -228,7 +228,6 @@ UnclosedStringLiteral		= ([\"]([\\].|[^\\\"])*[^\"]?)
 ErrorStringLiteral			= ({UnclosedStringLiteral}[\"])
 
 
-LineTerminator		= \n
 WhiteSpace		= [ \t\f]
 
 MLCBegin			= "/*"
@@ -378,7 +377,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
     /* Boolean literals */
     ("true"|"false"|"nil")      { addToken(TokenTypes.LITERAL_BOOLEAN); }
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{Identifier}					{ addToken(TokenTypes.IDENTIFIER); }
 
@@ -480,7 +478,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	{URL}						{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos; }
 	[hwf]						{}
 
-	\n							{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }
 	{MLCEnd}						{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*							{}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }
@@ -492,6 +489,5 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	[^hwf\n]+				{}
 	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; }
 	[hwf]					{}
-	\n						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken; }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken; }
 }

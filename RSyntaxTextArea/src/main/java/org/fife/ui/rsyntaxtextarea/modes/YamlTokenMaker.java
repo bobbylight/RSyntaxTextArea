@@ -81,14 +81,13 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\1\0\1\1\1\2\1\3\1\4\1\5\1\6\1\1"+
-    "\1\7\1\10\1\11\1\0\1\2\2\4\1\12\1\0"+
-    "\1\2\1\13\1\2\1\4\1\14\1\4\1\0\1\13"+
-    "\1\2\1\4\1\0\1\2\1\4\1\0\1\2\1\4"+
-    "\1\0";
+    "\1\0\1\1\1\2\1\3\1\4\1\5\1\1\1\6"+
+    "\1\7\1\10\1\0\1\2\2\3\1\11\1\0\1\2"+
+    "\1\12\1\2\1\3\1\13\1\3\1\0\1\12\1\2"+
+    "\1\3\1\0\1\2\1\3\1\0\1\2\1\3\1\0";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[34];
+    int [] result = new int[33];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -113,14 +112,14 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ROWMAP = zzUnpackRowMap();
 
   private static final String ZZ_ROWMAP_PACKED_0 =
-    "\0\0\0\16\0\34\0\52\0\70\0\52\0\52\0\52"+
-    "\0\106\0\124\0\52\0\142\0\160\0\176\0\214\0\52"+
-    "\0\232\0\250\0\142\0\266\0\304\0\52\0\322\0\340"+
-    "\0\52\0\356\0\374\0\u010a\0\u0118\0\u0126\0\u0134\0\u0142"+
-    "\0\u0150\0\u015e";
+    "\0\0\0\16\0\34\0\52\0\70\0\70\0\70\0\106"+
+    "\0\124\0\70\0\142\0\160\0\176\0\214\0\70\0\232"+
+    "\0\250\0\142\0\266\0\304\0\70\0\322\0\340\0\70"+
+    "\0\356\0\374\0\u010a\0\u0118\0\u0126\0\u0134\0\u0142\0\u0150"+
+    "\0\u015e";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[34];
+    int [] result = new int[33];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -143,22 +142,22 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_TRANS = zzUnpackTrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\3\2\1\3\1\4\3\2\1\5\1\6\1\7\1\10"+
-    "\1\11\1\12\3\2\2\0\3\2\6\0\3\3\1\13"+
-    "\1\14\1\15\10\3\16\0\4\5\1\16\1\17\2\5"+
-    "\1\20\5\5\4\11\1\0\11\11\15\0\1\12\3\14"+
-    "\1\13\1\14\1\21\10\14\2\22\1\3\1\23\1\0"+
-    "\1\3\1\24\2\3\5\22\5\16\1\25\2\16\1\26"+
-    "\7\16\2\5\1\0\1\5\1\27\2\5\5\16\2\0"+
-    "\2\14\1\0\1\14\1\30\2\14\5\0\3\22\1\31"+
-    "\1\0\12\22\2\32\1\31\1\0\11\22\4\16\1\0"+
-    "\12\16\2\33\2\16\1\25\2\16\1\26\5\16\1\0"+
-    "\2\34\13\0\1\22\2\35\1\31\1\0\11\22\1\16"+
-    "\2\36\2\16\1\25\2\16\1\26\5\16\1\0\2\37"+
-    "\13\0\1\22\2\40\1\31\1\0\11\22\1\16\2\41"+
-    "\2\16\1\25\2\16\1\26\5\16\1\0\2\42\13\0"+
-    "\1\22\2\3\1\31\1\0\11\22\1\16\2\5\2\16"+
-    "\1\25\2\16\1\26\5\16\1\0\2\14\13\0";
+    "\3\2\1\3\1\0\3\2\1\4\1\5\1\6\1\7"+
+    "\1\10\1\11\3\2\2\0\3\2\6\0\3\3\1\12"+
+    "\1\13\1\14\10\3\4\4\1\15\1\16\2\4\1\17"+
+    "\5\4\16\0\4\10\1\0\11\10\15\0\1\11\3\13"+
+    "\1\12\1\13\1\20\10\13\2\21\1\3\1\22\1\0"+
+    "\1\3\1\23\2\3\5\21\5\15\1\24\2\15\1\25"+
+    "\7\15\2\4\1\0\1\4\1\26\2\4\5\15\2\0"+
+    "\2\13\1\0\1\13\1\27\2\13\5\0\3\21\1\30"+
+    "\1\0\12\21\2\31\1\30\1\0\11\21\4\15\1\0"+
+    "\12\15\2\32\2\15\1\24\2\15\1\25\5\15\1\0"+
+    "\2\33\13\0\1\21\2\34\1\30\1\0\11\21\1\15"+
+    "\2\35\2\15\1\24\2\15\1\25\5\15\1\0\2\36"+
+    "\13\0\1\21\2\37\1\30\1\0\11\21\1\15\2\40"+
+    "\2\15\1\24\2\15\1\25\5\15\1\0\2\41\13\0"+
+    "\1\21\2\3\1\30\1\0\11\21\1\15\2\4\2\15"+
+    "\1\24\2\15\1\25\5\15\1\0\2\13\13\0";
 
   private static int [] zzUnpackTrans() {
     int [] result = new int[364];
@@ -199,12 +198,12 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\1\0\2\1\1\11\1\1\3\11\2\1\1\11\1\0"+
-    "\3\1\1\11\1\0\4\1\1\11\1\1\1\0\1\11"+
-    "\2\1\1\0\2\1\1\0\2\1\1\0";
+    "\1\0\3\1\3\11\2\1\1\11\1\0\3\1\1\11"+
+    "\1\0\4\1\1\11\1\1\1\0\1\11\2\1\1\0"+
+    "\2\1\1\0\2\1\1\0";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[34];
+    int [] result = new int[33];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -620,51 +619,47 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
         case 2:
           { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
           }
-        case 13: break;
-        case 4:
+        case 12: break;
+        case 3:
           { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
           }
-        case 14: break;
-        case 10:
+        case 13: break;
+        case 9:
           { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
-        case 15: break;
-        case 12:
+        case 14: break;
+        case 11:
           { addToken(TokenTypes.ERROR_STRING_DOUBLE);
           }
-        case 16: break;
-        case 9:
+        case 15: break;
+        case 8:
           { addToken(TokenTypes.LITERAL_CHAR);
           }
-        case 17: break;
-        case 11:
+        case 16: break;
+        case 10:
           { addToken(TokenTypes.ERROR_CHAR);
           }
-        case 18: break;
-        case 7:
+        case 17: break;
+        case 6:
           { addToken(TokenTypes.COMMENT_EOL);
           }
-        case 19: break;
+        case 18: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 20: break;
-        case 3:
-          { addNullToken(); return firstToken;
-          }
-        case 21: break;
-        case 8:
+        case 19: break;
+        case 7:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 22: break;
-        case 6:
+        case 20: break;
+        case 5:
           { addToken(TokenTypes.SEPARATOR);
           }
-        case 23: break;
-        case 5:
+        case 21: break;
+        case 4:
           { addToken(TokenTypes.OPERATOR);
           }
-        case 24: break;
+        case 22: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
@@ -672,7 +667,7 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 35: break;
+            case 34: break;
             default:
             return null;
             }

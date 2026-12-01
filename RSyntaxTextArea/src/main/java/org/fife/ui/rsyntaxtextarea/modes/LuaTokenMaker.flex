@@ -204,7 +204,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 Letter					= [A-Za-z_]
 Digit					= [0-9]
 
-LineTerminator				= (\n)
 WhiteSpace				= ([ \t\f])
 
 UnclosedCharLiteral			= ([\']([^\'\n]|"\\'")*)
@@ -303,7 +302,6 @@ Identifier				= ({Letter}({Letter}|{Digit})*)
 
 <YYINITIAL> {
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{WhiteSpace}+					{ addToken(TokenTypes.WHITESPACE); }
 
@@ -342,7 +340,6 @@ Identifier				= ({Letter}({Letter}|{Digit})*)
 
 <MLC> {
 	[^\n\]]+					{}
-	\n						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }
 	{LongStringEnd}			{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\]						{}
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }
@@ -351,7 +348,6 @@ Identifier				= ({Letter}({Letter}|{Digit})*)
 
 <LONGSTRING> {
 	[^\n\]]+					{}
-	\n						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 	{LongStringEnd}			{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
 	\]						{}
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
@@ -360,6 +356,5 @@ Identifier				= ({Letter}({Letter}|{Digit})*)
 
 <LINECOMMENT> {
 	[^\n]+					{}
-	\n						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); return firstToken; }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); return firstToken; }
 }

@@ -229,7 +229,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 %}
 
-LineTerminator		= ([\n])
 Letter			= ([A-Za-z_])
 Digit			= ([0-9])
 Whitespace		= ([ \t]+)
@@ -591,7 +590,6 @@ MLCEnd			= ("*/")
 
 <YYINITIAL> {
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	/* Comments. */
 	/* Do comments before operators as "*" can signify a line comment as */
@@ -647,7 +645,6 @@ MLCEnd			= ("*/")
 <STRING> {
 
 	[^\n\"]+						{}
-	{LineTerminator}				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 	{StringBoundary}				{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 
@@ -656,7 +653,6 @@ MLCEnd			= ("*/")
 <CHAR> {
 
 	[^\n\']+						{}
-	{LineTerminator}				{ yybegin(YYINITIAL); addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 	{CharBoundary}					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 
@@ -665,7 +661,6 @@ MLCEnd			= ("*/")
 <MLC> {
 
 	[^\n\*]+						{}
-	{LineTerminator}				{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }
 	{MLCEnd}						{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*							{}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }

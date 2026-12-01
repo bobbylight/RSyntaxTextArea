@@ -304,7 +304,6 @@ NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\
 IdentifierStart					= ({Letter}|"_")
 IdentifierPart						= ({IdentifierStart}|{Digit})
 
-LineTerminator				= (\n)
 WhiteSpace				= ([ \t\f])
 
 LineCommentBegin			= "#"
@@ -590,7 +589,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 
 <YYINITIAL> {
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 	{Identifier}					{ addToken(TokenTypes.IDENTIFIER); }
 	{WhiteSpace}+					{ addToken(TokenTypes.WHITESPACE); }
 	{Variable}					{ addToken(TokenTypes.VARIABLE); }
@@ -689,7 +687,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 	{Variable}			{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addToken(temp,zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos; }
 	{VariableStart}		{}
 	\"					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 }
 
@@ -698,7 +695,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 	[^\n\\\']+			{}
 	\\.?					{ /* Skip escaped single quotes only, but this should still work. */ }
 	\'					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 }
 
@@ -709,7 +705,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 	{Variable}			{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.LITERAL_BACKQUOTE); addToken(temp,zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos; }
 	{VariableStart}		{}
 	\`					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_BACKQUOTE); }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_BACKQUOTE); return firstToken; }
 }
 
@@ -729,7 +724,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 	\\.?					{ /* Skip escaped chars. */ }
 	{Variable}			{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addToken(temp,zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos; }
 	{VariableStart}		{}
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOF_UNQUOTED); return firstToken; }
 }
 
@@ -744,7 +738,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 	"EOF"				{ if (start==zzStartRead) { addToken(TokenTypes.PREPROCESSOR); addNullToken(); return firstToken; } }
 	[^\n\\]+				{}
 	\\.?					{ /* Skip escaped chars. */ }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOF_SINGLE_QUOTED); return firstToken; }
 }
 
@@ -764,7 +757,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 	\\.?					{ /* Skip escaped chars. */ }
 	{Variable}			{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addToken(temp,zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos; }
 	{VariableStart}		{}
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOT_UNQUOTED); return firstToken; }
 }
 
@@ -778,7 +770,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 	/* EOT and any other chars.                                         */
 	"EOT"				{ if (start==zzStartRead) { addToken(TokenTypes.PREPROCESSOR); addNullToken(); return firstToken; } }
 	[^\n\\]+				{}
-	\n					{ addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOT_SINGLE_QUOTED); return firstToken; }
 	\\.?					{ /* Skip escaped chars. */ }
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOT_SINGLE_QUOTED); return firstToken; }
 }
@@ -789,7 +780,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 	"=cut"				{ if (start==zzStartRead) { addToken(TokenTypes.COMMENT_DOCUMENTATION); yybegin(YYINITIAL); } }
 	{PodCommandsExceptCut}	{ if (start==zzStartRead) { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; } }
 	=					{}
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_POD); return firstToken; }
 }
 

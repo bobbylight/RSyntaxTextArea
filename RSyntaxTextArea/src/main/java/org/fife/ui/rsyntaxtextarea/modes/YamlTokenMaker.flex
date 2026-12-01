@@ -233,6 +233,5 @@ ErrorStringLiteral		= ({UnclosedStringLiteral}[\"])
 	{UnclosedStringLiteral}		{ addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken; }
 	{ErrorStringLiteral}		{ addToken(TokenTypes.ERROR_STRING_DOUBLE); }
 
-	\n |
 	<<EOF>>				{ addNullToken(); return firstToken; }
 }

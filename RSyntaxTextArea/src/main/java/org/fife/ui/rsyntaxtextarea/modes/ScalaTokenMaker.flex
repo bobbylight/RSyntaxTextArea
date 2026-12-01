@@ -254,7 +254,6 @@ LineCommentBegin			= ("//")
 /***** END SCALA-SPECIFIC CHANGES *********/
 
 Whitespace				= ([ \t\f]+)
-LineTerminator			= ([\n])
 Separator				= ([\(\)\{\}\[\]])
 
 URLGenDelim				= ([:\/\?#\[\]@])
@@ -316,7 +315,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	"with" |
 	"yield" 			{ addToken(TokenTypes.RESERVED_WORD); }
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{Id}						{ addToken(TokenTypes.IDENTIFIER); }
 
@@ -354,7 +352,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	\\.?						{ /* Skip escaped chars, handles case: '\"""'. */ }
 	\"\"\"					{ addToken(start,zzStartRead+2, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(YYINITIAL); }
 	\"						{}
-	\n |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 }
 
@@ -364,7 +361,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	[hwf]					{}
 	{MLCEnd}					{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*						{}
-	\n |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }
 }
 
@@ -372,6 +368,5 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	[^hwf\n]+				{}
 	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; }
 	[hwf]					{}
-	\n |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken; }
 }

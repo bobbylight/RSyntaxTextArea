@@ -206,7 +206,6 @@ Label					= ({Identifier}":")
 CurlyVarStart			= ("${")
 ParenVarStart			= ("$(")
 
-LineTerminator			= (\n)
 WhiteSpace				= ([ \t\f])
 
 UnclosedCharLiteral		= ([\']([^\'\n]|"\\'")*)
@@ -259,7 +258,6 @@ Operator				= ([\:\+\?]?"=")
 	"ifdef" |
 	"ifndef"					{ addToken(TokenTypes.RESERVED_WORD); }
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{Label}							{ addToken(TokenTypes.PREPROCESSOR); }
 	{Identifier}					{ addToken(TokenTypes.IDENTIFIER); }

@@ -239,7 +239,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 %}
 
 Whitespace			= ([ \t\f]+)
-LineTerminator		= ([\n])
 Identifier			= ([^ \t\f\n\[]+)
 InTagIdentifier		= ([^ \t\f\n\[\]\/\=]+)
 Tag					= ("b"|"i"|"u"|"s"|"size"|"color"|"center"|"quote"|"url"|"img"|"ul"|"li"|"ol"|"youtube"|"gvideo")
@@ -253,7 +252,6 @@ Tag					= ("b"|"i"|"u"|"s"|"size"|"color"|"center"|"quote"|"url"|"img"|"ul"|"li"
 	{Whitespace}			{ addToken(TokenTypes.WHITESPACE); }
 	"["						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
 	"[/"					{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
-	{LineTerminator}		{ addNullToken(); return firstToken; }
 	<<EOF>>					{ addNullToken(); return firstToken; }
 }
 
