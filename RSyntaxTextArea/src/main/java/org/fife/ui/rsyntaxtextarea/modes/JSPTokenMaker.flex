@@ -1161,6 +1161,8 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 								}
 
 	// ECMA 3+ keywords.
+	"async" |
+	"await" |
 	"break" |
 	"continue" |
 	"delete" |
@@ -1175,7 +1177,9 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	"var" |
 	"void" |
 	"while" |
-	"with"						{ addToken(TokenTypes.RESERVED_WORD); }
+	"with" |
+	"of" |
+	"yield"						{ addToken(TokenTypes.RESERVED_WORD); }
 	"return"					{ addToken(TokenTypes.RESERVED_WORD_2); }
 
 	//JavaScript 1.6

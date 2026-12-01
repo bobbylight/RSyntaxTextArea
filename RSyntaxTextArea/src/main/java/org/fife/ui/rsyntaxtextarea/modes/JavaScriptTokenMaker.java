@@ -1958,69 +1958,73 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
           { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
         case 98: break;
+        case 63:
+          { int temp=zzStartRead; if (start <= zzStartRead - 1) { addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); } addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos;
+          }
+        case 99: break;
         case 52:
           { start = zzMarkedPos-3; yybegin(JS_DOCCOMMENT);
           }
-        case 99: break;
+        case 100: break;
         case 28:
           { /* Skip valid '$' that is not part of template literal expression start */
           }
-        case 100: break;
+        case 101: break;
         case 70:
           { addToken(TokenTypes.MARKUP_CDATA_DELIMITER); start = zzMarkedPos; yybegin(E4X_CDATA);
           }
-        case 101: break;
+        case 102: break;
         case 65:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
-        case 102: break;
+        case 103: break;
         case 34:
           { start = zzMarkedPos-2; yybegin(JS_EOL_COMMENT);
           }
-        case 103: break;
+        case 104: break;
         case 31:
           { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
           }
-        case 104: break;
+        case 105: break;
         case 69:
           { addToken(TokenTypes.RESERVED_WORD_2);
           }
-        case 105: break;
+        case 106: break;
         case 43:
           { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION);
           }
-        case 106: break;
+        case 107: break;
         case 53:
           { if(isJavaScriptCompatible("1.7")){ addToken(TokenTypes.RESERVED_WORD);} else {addToken(TokenTypes.IDENTIFIER);}
           }
-        case 107: break;
+        case 108: break;
         case 19:
           { e4x_inInternalDtd = true;
           }
-        case 108: break;
+        case 109: break;
         case 26:
           { yybegin(E4X_INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
           }
-        case 109: break;
+        case 110: break;
         case 67:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos;
           }
-        case 110: break;
+        case 111: break;
         case 45:
           { int count = yylength();
 									addToken(zzStartRead,zzStartRead, TokenTypes.MARKUP_TAG_DELIMITER);
 									addToken(zzMarkedPos-(count-1), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
 									yybegin(E4X_INTAG);
           }
-        case 111: break;
+        case 112: break;
         case 66:
           { start = zzStartRead; e4x_prevState = zzLexicalState; yybegin(E4X_COMMENT);
           }
-        case 112: break;
+        case 113: break;
         case 59:
           { addToken(TokenTypes.LITERAL_BOOLEAN);
           }
-        case 113: break;
+        case 114: break;
         case 36:
           { int start = zzStartRead;
 										int operatorLen = yycharat(0)=='+' ? 2 : 1;
@@ -2039,7 +2043,7 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 										// Found e4x (or syntax error) but option not enabled;
 										// Scanning will continue at "<" as operator
           }
-        case 114: break;
+        case 115: break;
         case 27:
           { if (validJSString) {
 									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
@@ -2051,41 +2055,37 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 								}
 								return firstToken;
           }
-        case 115: break;
+        case 116: break;
         case 46:
           { start = zzMarkedPos-2; e4x_inInternalDtd = false; yybegin(E4X_DTD);
           }
-        case 116: break;
+        case 117: break;
         case 42:
           { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
           }
-        case 117: break;
+        case 118: break;
         case 24:
           { start = zzMarkedPos-1; yybegin(E4X_INATTR_DOUBLE);
           }
-        case 118: break;
+        case 119: break;
         case 15:
           { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(E4X_INTAG);
           }
-        case 119: break;
+        case 120: break;
         case 8:
           { start = zzMarkedPos-1; validJSString = true; yybegin(JS_STRING);
           }
-        case 120: break;
+        case 121: break;
         case 17:
           { yybegin(YYINITIAL, LANG_INDEX_DEFAULT); addToken(TokenTypes.IDENTIFIER);
           }
-        case 121: break;
+        case 122: break;
         case 40:
           { /* Invalid Unicode character \\uXXXX */ validJSString = false;
           }
-        case 122: break;
+        case 123: break;
         case 21:
           { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
-          }
-        case 123: break;
-        case 63:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos;
           }
         case 124: break;
         case 37:
