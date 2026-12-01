@@ -281,6 +281,27 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 	/**
+	 * Ends the current line in a CSS lexical state, so the next line starts
+	 * in that state.
+	 *
+	 * @param state The lexical state, such as <code>CSS_VALUE</code>.
+	 */
+	private void addEndTokenForCssState(int state) {
+		switch (state) {
+			case CSS_PROPERTY:
+				addEndToken(INTERNAL_CSS_PROPERTY);
+				break;
+			case CSS_VALUE:
+				addEndToken(INTERNAL_CSS_VALUE);
+				break;
+			default: // Should be CSS
+				addEndToken(INTERNAL_CSS);
+				break;
+		}
+	}
+
+
+	/**
 	 * Adds the token specified to the current linked list of tokens.
 	 *
 	 * @param tokenType The token's type.
@@ -1463,18 +1484,24 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR); validJSString = true; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
 	[^\n\\\"<]+			{}
 	"<"					{ /* Allowing "<?" and "<?php" to start PHP */ }
-	\\.?				{ /* Skip escaped chars. */ }
+	\\.				{ /* Skip escaped chars. */ }
+	\\					{ /* Line ending in '\' => the string continues on the next line. */
+							addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken; }
 	\"					{ addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(cssPrevState); }
-	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken; }
+	<<EOF>>				{ /* An unescaped line end ends the string, making it invalid. */
+							addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndTokenForCssState(cssPrevState); return firstToken; }
 }
 
 <CSS_CHAR_LITERAL> {
 	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR); validJSString = true; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
 	[^\n\\\'<]+			{}
 	"<"					{ /* Allowing "<?" and "<?php" to start PHP */ }
-	\\.?				{ /* Skip escaped chars. */ }
+	\\.				{ /* Skip escaped chars. */ }
+	\\					{ /* Line ending in '\' => the string continues on the next line. */
+							addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken; }
 	\'					{ addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState); }
-	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken; }
+	<<EOF>>				{ /* An unescaped line end ends the string, making it invalid. */
+							addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndTokenForCssState(cssPrevState); return firstToken; }
 }
 
 <CSS_C_STYLE_COMMENT> {
