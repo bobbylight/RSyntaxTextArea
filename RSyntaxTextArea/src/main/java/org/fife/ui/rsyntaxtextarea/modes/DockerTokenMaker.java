@@ -672,76 +672,76 @@ public class DockerTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 12:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
+        case 1:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 15: break;
-        case 10:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+        case 2:
+          { addToken(TokenTypes.WHITESPACE);
           }
         case 16: break;
-        case 11:
-          { /* Skip escaped chars. */
+        case 3:
+          { addToken(TokenTypes.SEPARATOR);
           }
         case 17: break;
-        case 13:
-          { /* Skip escaped single quotes only, but this should still work. */
+        case 4:
+          { addToken(TokenTypes.OPERATOR);
           }
         case 18: break;
         case 5:
           { start = zzMarkedPos-1; yybegin(STRING);
           }
         case 19: break;
-        case 1:
-          { addToken(TokenTypes.IDENTIFIER);
+        case 6:
+          { start = zzMarkedPos-1; yybegin(CHAR_LITERAL);
           }
         case 20: break;
-        case 8:
-          { addNullToken(); return firstToken;
-          }
-        case 21: break;
-        case 2:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 22: break;
         case 7:
           { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
           }
-        case 23: break;
-        case 3:
-          { addToken(TokenTypes.SEPARATOR);
+        case 21: break;
+        case 8:
+          { addNullToken(); return firstToken;
           }
-        case 24: break;
-        case 4:
-          { addToken(TokenTypes.OPERATOR);
-          }
-        case 25: break;
-        case 14:
-          { addToken(TokenTypes.RESERVED_WORD);
-          }
-        case 26: break;
+        case 22: break;
         case 9:
           {
           }
+        case 23: break;
+        case 10:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 24: break;
+        case 11:
+          { /* Skip escaped chars. */
+          }
+        case 25: break;
+        case 12:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
+          }
+        case 26: break;
+        case 13:
+          { /* Skip escaped single quotes only, but this should still work. */
+          }
         case 27: break;
-        case 6:
-          { start = zzMarkedPos-1; yybegin(CHAR_LITERAL);
+        case 14:
+          { addToken(TokenTypes.RESERVED_WORD);
           }
         case 28: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
+            case YYINITIAL: {
+              addNullToken(); return firstToken;
+            }
+            case 83: break;
             case STRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
             }
-            case 83: break;
+            case 84: break;
             case CHAR_LITERAL: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }
-            case 84: break;
-            case YYINITIAL: {
-              addNullToken(); return firstToken;
             }
             case 85: break;
             default:

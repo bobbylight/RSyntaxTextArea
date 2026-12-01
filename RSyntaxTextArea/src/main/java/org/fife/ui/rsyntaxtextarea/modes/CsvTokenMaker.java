@@ -646,47 +646,47 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 6:
-          { yybegin(YYINITIAL); addEvenOrOddColumnToken(start, zzStartRead);
-          }
-        case 8: break;
-        case 4:
-          { addNullToken(); return firstToken;
-          }
-        case 9: break;
-        case 7:
-          { addEvenOrOddColumnToken(start, zzEndRead);
-                                addEndToken(INTERNAL_STRING | evenOdd); return firstToken;
-          }
-        case 10: break;
         case 1:
           { addEvenOrOddColumnToken();
           }
-        case 11: break;
+        case 8: break;
         case 2:
           { start = zzMarkedPos - 1; yybegin(STRING);
           }
-        case 12: break;
+        case 9: break;
         case 3:
           { addToken(TokenTypes.OPERATOR);
                                 evenOdd = (evenOdd + 1) & 1;
           }
-        case 13: break;
+        case 10: break;
+        case 4:
+          { addNullToken(); return firstToken;
+          }
+        case 11: break;
         case 5:
           {
+          }
+        case 12: break;
+        case 6:
+          { yybegin(YYINITIAL); addEvenOrOddColumnToken(start, zzStartRead);
+          }
+        case 13: break;
+        case 7:
+          { addEvenOrOddColumnToken(start, zzEndRead);
+                                addEndToken(INTERNAL_STRING | evenOdd); return firstToken;
           }
         case 14: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
+            case YYINITIAL: {
+              addNullToken(); return firstToken;
+            }
+            case 11: break;
             case STRING: {
               addEvenOrOddColumnToken(start, zzEndRead);
                                 addEndToken(INTERNAL_STRING | evenOdd); return firstToken;
-            }
-            case 11: break;
-            case YYINITIAL: {
-              addNullToken(); return firstToken;
             }
             case 12: break;
             default:

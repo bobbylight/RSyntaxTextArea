@@ -733,84 +733,84 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 8:
-          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG_START);
-          }
-        case 15: break;
-        case 9:
-          { int temp = zzMarkedPos; addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT); start = temp; yybegin(prevState);
-          }
-        case 16: break;
-        case 5:
-          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(YYINITIAL);
-          }
-        case 17: break;
-        case 11:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos;
-          }
-        case 18: break;
-        case 14:
-          { addToken(TokenTypes.MARKUP_TAG_NAME); yybegin(INTAG_ATTLIST);
-          }
-        case 19: break;
-        case 13:
-          { addToken(TokenTypes.MARKUP_TAG_NAME); yybegin(INTAG_ELEMENT);
-          }
-        case 20: break;
-        case 10:
-          { start = zzStartRead; prevState = zzLexicalState; yybegin(COMMENT);
-          }
-        case 21: break;
-        case 7:
-          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
-          }
-        case 22: break;
-        case 12:
-          { addToken(TokenTypes.MARKUP_PROCESSING_INSTRUCTION);
-          }
-        case 23: break;
-        case 3:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 24: break;
-        case 6:
-          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
-          }
-        case 25: break;
         case 1:
           { /* Not really valid */ addToken(TokenTypes.IDENTIFIER);
           }
-        case 26: break;
+        case 15: break;
         case 2:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 27: break;
+        case 16: break;
+        case 3:
+          { addToken(TokenTypes.IDENTIFIER);
+          }
+        case 17: break;
         case 4:
           {
+          }
+        case 18: break;
+        case 5:
+          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(YYINITIAL);
+          }
+        case 19: break;
+        case 6:
+          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
+          }
+        case 20: break;
+        case 7:
+          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
+          }
+        case 21: break;
+        case 8:
+          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG_START);
+          }
+        case 22: break;
+        case 9:
+          { int temp = zzMarkedPos; addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT); start = temp; yybegin(prevState);
+          }
+        case 23: break;
+        case 10:
+          { start = zzStartRead; prevState = zzLexicalState; yybegin(COMMENT);
+          }
+        case 24: break;
+        case 11:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos;
+          }
+        case 25: break;
+        case 12:
+          { addToken(TokenTypes.MARKUP_PROCESSING_INSTRUCTION);
+          }
+        case 26: break;
+        case 13:
+          { addToken(TokenTypes.MARKUP_TAG_NAME); yybegin(INTAG_ELEMENT);
+          }
+        case 27: break;
+        case 14:
+          { addToken(TokenTypes.MARKUP_TAG_NAME); yybegin(INTAG_ATTLIST);
           }
         case 28: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case INTAG_START: {
-              addEndToken(INTERNAL_INTAG_START); return firstToken;
-            }
-            case 70: break;
-            case INTAG_ELEMENT: {
-              addEndToken(INTERNAL_INTAG_ELEMENT); return firstToken;
-            }
-            case 71: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 72: break;
-            case INTAG_ATTLIST: {
-              addEndToken(INTERNAL_INTAG_ATTLIST); return firstToken;
-            }
-            case 73: break;
+            case 70: break;
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_COMMENT - prevState); return firstToken;
+            }
+            case 71: break;
+            case INTAG_START: {
+              addEndToken(INTERNAL_INTAG_START); return firstToken;
+            }
+            case 72: break;
+            case INTAG_ELEMENT: {
+              addEndToken(INTERNAL_INTAG_ELEMENT); return firstToken;
+            }
+            case 73: break;
+            case INTAG_ATTLIST: {
+              addEndToken(INTERNAL_INTAG_ATTLIST); return firstToken;
             }
             case 74: break;
             default:

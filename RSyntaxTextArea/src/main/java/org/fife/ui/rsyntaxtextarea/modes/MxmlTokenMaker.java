@@ -2398,117 +2398,94 @@ public class MxmlTokenMaker extends AbstractMarkupTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 28:
-          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+        case 1:
+          {
           }
         case 52: break;
-        case 22:
-          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-          }
-        case 53: break;
-        case 30:
-          { addToken(TokenTypes.LITERAL_CHAR);
-          }
-        case 54: break;
-        case 18:
-          { addToken(TokenTypes.ERROR_IDENTIFIER);
-          }
-        case 55: break;
-        case 21:
-          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
-          }
-        case 56: break;
-        case 15:
-          { start = zzMarkedPos-1; yybegin(INATTR_SINGLE_SCRIPT);
-          }
-        case 57: break;
-        case 9:
-          { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
-          }
-        case 58: break;
-        case 5:
-          { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
-          }
-        case 59: break;
-        case 47:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 60: break;
-        case 24:
-          { start = zzMarkedPos-2; yybegin(DTD);
-          }
-        case 61: break;
-        case 45:
-          { addToken(TokenTypes.COMMENT_MULTILINE);
-          }
-        case 62: break;
-        case 29:
-          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
-          }
-        case 63: break;
-        case 20:
-          { addToken(TokenTypes.SEPARATOR);
-          }
-        case 64: break;
         case 2:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 65: break;
-        case 36:
-          { int count = yylength();
-									addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-									addToken(zzMarkedPos-(count-2), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
-									yybegin(INTAG);
-          }
-        case 66: break;
-        case 44:
-          { addToken(TokenTypes.ERROR_CHAR);
-          }
-        case 67: break;
-        case 19:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
-          }
-        case 68: break;
-        case 40:
-          { addToken(TokenTypes.ERROR_STRING_DOUBLE);
-          }
-        case 69: break;
-        case 49:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
-          }
-        case 70: break;
-        case 17:
-          { yybegin(INTAG_SCRIPT); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
-          }
-        case 71: break;
-        case 50:
-          { addToken(TokenTypes.MARKUP_CDATA_DELIMITER); start = zzMarkedPos; yybegin(CDATA);
-          }
-        case 72: break;
-        case 6:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.MARKUP_DTD);
-          }
-        case 73: break;
-        case 27:
-          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
-          }
-        case 74: break;
-        case 25:
-          { start = zzMarkedPos-2; yybegin(PI);
-          }
-        case 75: break;
-        case 37:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT);
-          }
-        case 76: break;
-        case 11:
-          { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE);
-          }
-        case 77: break;
+        case 53: break;
         case 3:
           { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
           }
-        case 78: break;
+        case 54: break;
+        case 4:
+          { addToken(TokenTypes.WHITESPACE);
+          }
+        case 55: break;
+        case 5:
+          { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
+          }
+        case 56: break;
+        case 6:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.MARKUP_DTD);
+          }
+        case 57: break;
+        case 7:
+          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
+          }
+        case 58: break;
+        case 8:
+          { addToken(TokenTypes.OPERATOR);
+          }
+        case 59: break;
+        case 9:
+          { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+          }
+        case 60: break;
+        case 10:
+          { start = zzMarkedPos-1; yybegin(INATTR_SINGLE);
+          }
+        case 61: break;
+        case 11:
+          { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE);
+          }
+        case 62: break;
+        case 12:
+          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); /* Not valid but we'll still accept it */
+          }
+        case 63: break;
+        case 13:
+          { yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
+          }
+        case 64: break;
+        case 14:
+          { yybegin(AS); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+          }
+        case 65: break;
+        case 15:
+          { start = zzMarkedPos-1; yybegin(INATTR_SINGLE_SCRIPT);
+          }
+        case 66: break;
+        case 16:
+          { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE_SCRIPT);
+          }
+        case 67: break;
+        case 17:
+          { yybegin(INTAG_SCRIPT); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
+          }
+        case 68: break;
+        case 18:
+          { addToken(TokenTypes.ERROR_IDENTIFIER);
+          }
+        case 69: break;
+        case 19:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+          }
+        case 70: break;
+        case 20:
+          { addToken(TokenTypes.SEPARATOR);
+          }
+        case 71: break;
+        case 21:
+          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
+          }
+        case 72: break;
+        case 22:
+          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+          }
+        case 73: break;
         case 23:
           { int count = yylength();
 									String tag = yytext(); // Get before addToken calls
@@ -2521,83 +2498,118 @@ public class MxmlTokenMaker extends AbstractMarkupTokenMaker {
 										yybegin(INTAG);
 									}
           }
-        case 79: break;
-        case 38:
-          { int temp=zzStartRead; yybegin(YYINITIAL); addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); addToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_CDATA_DELIMITER);
+        case 74: break;
+        case 24:
+          { start = zzMarkedPos-2; yybegin(DTD);
           }
-        case 80: break;
+        case 75: break;
+        case 25:
+          { start = zzMarkedPos-2; yybegin(PI);
+          }
+        case 76: break;
         case 26:
           { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION);
           }
+        case 77: break;
+        case 27:
+          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
+          }
+        case 78: break;
+        case 28:
+          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+          }
+        case 79: break;
+        case 29:
+          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
+          }
+        case 80: break;
+        case 30:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
         case 81: break;
-        case 16:
-          { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE_SCRIPT);
-          }
-        case 82: break;
-        case 34:
-          { start = zzMarkedPos-2; yybegin(AS_MLC);
-          }
-        case 83: break;
-        case 43:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos;
-          }
-        case 84: break;
-        case 46:
-          { addToken(TokenTypes.LITERAL_BOOLEAN);
-          }
-        case 85: break;
-        case 10:
-          { start = zzMarkedPos-1; yybegin(INATTR_SINGLE);
-          }
-        case 86: break;
-        case 13:
-          { yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
-          }
-        case 87: break;
-        case 7:
-          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
-          }
-        case 88: break;
-        case 33:
-          { start = zzMarkedPos-2; yybegin(AS_EOL_COMMENT);
-          }
-        case 89: break;
-        case 42:
-          { start = zzMarkedPos-4; yybegin(COMMENT);
-          }
-        case 90: break;
-        case 4:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 91: break;
         case 31:
           { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
-        case 92: break;
-        case 39:
-          { addToken(TokenTypes.MARKUP_CDATA_DELIMITER);
-          }
-        case 93: break;
+        case 82: break;
         case 32:
           { addToken(TokenTypes.RESERVED_WORD);
           }
-        case 94: break;
-        case 12:
-          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); /* Not valid but we'll still accept it */
+        case 83: break;
+        case 33:
+          { start = zzMarkedPos-2; yybegin(AS_EOL_COMMENT);
           }
-        case 95: break;
+        case 84: break;
+        case 34:
+          { start = zzMarkedPos-2; yybegin(AS_MLC);
+          }
+        case 85: break;
         case 35:
           { yybegin(AS); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
           }
-        case 96: break;
-        case 14:
-          { yybegin(AS); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+        case 86: break;
+        case 36:
+          { int count = yylength();
+									addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
+									addToken(zzMarkedPos-(count-2), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
+									yybegin(INTAG);
           }
-        case 97: break;
+        case 87: break;
+        case 37:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT);
+          }
+        case 88: break;
+        case 38:
+          { int temp=zzStartRead; yybegin(YYINITIAL); addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); addToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_CDATA_DELIMITER);
+          }
+        case 89: break;
+        case 39:
+          { addToken(TokenTypes.MARKUP_CDATA_DELIMITER);
+          }
+        case 90: break;
+        case 40:
+          { addToken(TokenTypes.ERROR_STRING_DOUBLE);
+          }
+        case 91: break;
         case 41:
           { addToken(TokenTypes.DATA_TYPE);
           }
+        case 92: break;
+        case 42:
+          { start = zzMarkedPos-4; yybegin(COMMENT);
+          }
+        case 93: break;
+        case 43:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos;
+          }
+        case 94: break;
+        case 44:
+          { addToken(TokenTypes.ERROR_CHAR);
+          }
+        case 95: break;
+        case 45:
+          { addToken(TokenTypes.COMMENT_MULTILINE);
+          }
+        case 96: break;
+        case 46:
+          { addToken(TokenTypes.LITERAL_BOOLEAN);
+          }
+        case 97: break;
+        case 47:
+          { addToken(TokenTypes.FUNCTION);
+          }
         case 98: break;
+        case 48:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
+          }
+        case 99: break;
+        case 49:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
+          }
+        case 100: break;
+        case 50:
+          { addToken(TokenTypes.MARKUP_CDATA_DELIMITER); start = zzMarkedPos; yybegin(CDATA);
+          }
+        case 101: break;
         case 51:
           { int origStart = zzStartRead;
 								  String text = yytext();
@@ -2614,77 +2626,65 @@ public class MxmlTokenMaker extends AbstractMarkupTokenMaker {
 								  }
 								  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
           }
-        case 99: break;
-        case 8:
-          { addToken(TokenTypes.OPERATOR);
-          }
-        case 100: break;
-        case 48:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
-          }
-        case 101: break;
-        case 1:
-          {
-          }
         case 102: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case AS_EOL_COMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_AS); return firstToken;
-            }
-            case 618: break;
-            case AS_MLC: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_AS_MLC); return firstToken;
-            }
-            case 619: break;
-            case INTAG_SCRIPT: {
-              addToken(start,zzStartRead-1, INTERNAL_INTAG_SCRIPT); return firstToken;
-            }
-            case 620: break;
-            case INATTR_DOUBLE_SCRIPT: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_SCRIPT); return firstToken;
-            }
-            case 621: break;
-            case CDATA: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); return firstToken;
-            }
-            case 622: break;
-            case INATTR_SINGLE_SCRIPT: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_SCRIPT); return firstToken;
-            }
-            case 623: break;
-            case DTD: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken;
-            }
-            case 624: break;
-            case INATTR_SINGLE: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
-            }
-            case 625: break;
-            case INATTR_DOUBLE: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
-            }
-            case 626: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 627: break;
-            case AS: {
-              addEndToken(INTERNAL_IN_AS); return firstToken;
-            }
-            case 628: break;
-            case INTAG: {
-              addToken(start,zzStartRead-1, INTERNAL_INTAG); return firstToken;
-            }
-            case 629: break;
+            case 618: break;
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); return firstToken;
             }
-            case 630: break;
+            case 619: break;
             case PI: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken;
+            }
+            case 620: break;
+            case DTD: {
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken;
+            }
+            case 621: break;
+            case INTAG: {
+              addToken(start,zzStartRead-1, INTERNAL_INTAG); return firstToken;
+            }
+            case 622: break;
+            case INATTR_DOUBLE: {
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
+            }
+            case 623: break;
+            case INATTR_SINGLE: {
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
+            }
+            case 624: break;
+            case INTAG_SCRIPT: {
+              addToken(start,zzStartRead-1, INTERNAL_INTAG_SCRIPT); return firstToken;
+            }
+            case 625: break;
+            case INATTR_DOUBLE_SCRIPT: {
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_SCRIPT); return firstToken;
+            }
+            case 626: break;
+            case INATTR_SINGLE_SCRIPT: {
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_SCRIPT); return firstToken;
+            }
+            case 627: break;
+            case CDATA: {
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); return firstToken;
+            }
+            case 628: break;
+            case AS: {
+              addEndToken(INTERNAL_IN_AS); return firstToken;
+            }
+            case 629: break;
+            case AS_MLC: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_AS_MLC); return firstToken;
+            }
+            case 630: break;
+            case AS_EOL_COMMENT: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_AS); return firstToken;
             }
             case 631: break;
             default:

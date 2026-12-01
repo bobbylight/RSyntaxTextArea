@@ -1400,14 +1400,55 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 14:
-          { addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+        case 1:
+          {
           }
         case 42: break;
-        case 29:
-          { addToken(start,zzStartRead + 1, TokenTypes.OPERATOR); yybegin(YYINITIAL);
+        case 2:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 43: break;
+        case 3:
+          { start = zzMarkedPos - 1; yybegin(ITALIC2);
+          }
+        case 44: break;
+        case 4:
+          { addToken(TokenTypes.WHITESPACE);
+          }
+        case 45: break;
+        case 5:
+          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
+          }
+        case 46: break;
+        case 6:
+          { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
+          }
+        case 47: break;
+        case 7:
+          { // In almost all cases, '#' is the beginning of a heading
+                                    if (getNoTokensIdentifiedYet()) {
+                                        addToken(TokenTypes.RESERVED_WORD);
+                                    }
+                                    // If for some reason it isn't, highlight it as an identifier and continue on
+                                    else {
+                                        int count = yylength();
+                                        addToken(zzStartRead, zzStartRead, TokenTypes.IDENTIFIER);
+                                        zzMarkedPos -= (count - 1);
+                                    }
+          }
+        case 48: break;
+        case 8:
+          { start = zzMarkedPos - 1; yybegin(ITALIC1);
+          }
+        case 49: break;
+        case 9:
+          { addToken(TokenTypes.OPERATOR);
+          }
+        case 50: break;
+        case 10:
+          { start = zzMarkedPos - 1; yybegin(CODE);
+          }
+        case 51: break;
         case 11:
           { // In many cases, '>' is the beginning of a block quote
                                     if (TokenUtils.isBlankOrAllWhiteSpace(firstToken)) {
@@ -1420,41 +1461,66 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
                                         zzMarkedPos -= (count - 1);
                                     }
           }
-        case 44: break;
-        case 25:
-          { start = zzMarkedPos - 2; yybegin(BOLD1);
+        case 52: break;
+        case 12:
+          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
           }
-        case 45: break;
+        case 53: break;
+        case 13:
+          { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE);
+          }
+        case 54: break;
+        case 14:
+          { addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+          }
+        case 55: break;
+        case 15:
+          { start = zzMarkedPos-1; yybegin(INATTR_SINGLE);
+          }
+        case 56: break;
         case 16:
           { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
           }
-        case 46: break;
+        case 57: break;
+        case 17:
+          { /* A non-recognized HTML tag name */ yypushback(yylength()); yybegin(INTAG);
+          }
+        case 58: break;
+        case 18:
+          { /* Shouldn't happen */ yypushback(1); yybegin(INTAG);
+          }
+        case 59: break;
+        case 19:
+          { addToken(TokenTypes.MARKUP_TAG_NAME);
+          }
+        case 60: break;
+        case 20:
+          { yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
+          }
+        case 61: break;
+        case 21:
+          { addToken(start,zzStartRead, TokenTypes.DATA_TYPE); yybegin(YYINITIAL);
+          }
+        case 62: break;
+        case 22:
+          { addToken(start,zzStartRead, TokenTypes.PREPROCESSOR); yybegin(YYINITIAL);
+          }
+        case 63: break;
+        case 23:
+          { start = zzMarkedPos - 2; yybegin(BOLD2);
+          }
+        case 64: break;
         case 24:
           { int count = yylength();
 									addToken(zzStartRead,zzStartRead, TokenTypes.MARKUP_TAG_DELIMITER);
 									zzMarkedPos -= (count-1); //yypushback(count-1);
 									yybegin(INTAG_CHECK_TAG_NAME);
           }
-        case 47: break;
-        case 31:
-          { int count = yylength();
-									addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-									zzMarkedPos -= (count-2); //yypushback(count-2);
-									yybegin(INTAG_CHECK_TAG_NAME);
+        case 65: break;
+        case 25:
+          { start = zzMarkedPos - 2; yybegin(BOLD1);
           }
-        case 48: break;
-        case 6:
-          { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
-          }
-        case 49: break;
-        case 19:
-          { addToken(TokenTypes.MARKUP_TAG_NAME);
-          }
-        case 50: break;
-        case 10:
-          { start = zzMarkedPos - 1; yybegin(CODE);
-          }
-        case 51: break;
+        case 66: break;
         case 26:
           { // An unordered list item.  Trailing space is required
                                     if (TokenUtils.isBlankOrAllWhiteSpace(firstToken)) {
@@ -1469,27 +1535,30 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
                                         addToken(start + 1, start + 1, TokenTypes.WHITESPACE);
                                     }
           }
-        case 52: break;
-        case 18:
-          { /* Shouldn't happen */ yypushback(1); yybegin(INTAG);
+        case 67: break;
+        case 27:
+          { start = zzMarkedPos - 2; yybegin(STRIKETHROUGH);
           }
-        case 53: break;
-        case 41:
-          { addToken(TokenTypes.OPERATOR); /* Quick email address syntax */
+        case 68: break;
+        case 28:
+          { addToken(start,zzStartRead + 1, TokenTypes.RESERVED_WORD_2); yybegin(YYINITIAL);
           }
-        case 54: break;
-        case 2:
-          { addToken(TokenTypes.IDENTIFIER);
+        case 69: break;
+        case 29:
+          { addToken(start,zzStartRead + 1, TokenTypes.OPERATOR); yybegin(YYINITIAL);
           }
-        case 55: break;
-        case 3:
-          { start = zzMarkedPos - 1; yybegin(ITALIC2);
+        case 70: break;
+        case 30:
+          { start = zzMarkedPos - 3; yybegin(BOLDITALIC2);
           }
-        case 56: break;
-        case 40:
-          { addToken(TokenTypes.OPERATOR); /* Quick URL syntax */
+        case 71: break;
+        case 31:
+          { int count = yylength();
+									addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
+									zzMarkedPos -= (count-2); //yypushback(count-2);
+									yybegin(INTAG_CHECK_TAG_NAME);
           }
-        case 57: break;
+        case 72: break;
         case 32:
           { // An ordered list item.  Trailing space is required
                                     if (TokenUtils.isBlankOrAllWhiteSpace(firstToken)) {
@@ -1507,15 +1576,11 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
                                         addToken(start + length - 1, start + length - 1, TokenTypes.WHITESPACE);
                                     }
           }
-        case 58: break;
-        case 8:
-          { start = zzMarkedPos - 1; yybegin(ITALIC1);
+        case 73: break;
+        case 33:
+          { start = zzMarkedPos - 3; yybegin(BOLDITALIC1);
           }
-        case 59: break;
-        case 36:
-          { addToken(start,zzStartRead + 2, TokenTypes.FUNCTION); yybegin(YYINITIAL);
-          }
-        case 60: break;
+        case 74: break;
         case 34:
           { // An "hr" line must be "---" all by itself on a line
                                     boolean firstOnLine = getNoTokensIdentifiedYet();
@@ -1536,64 +1601,19 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
                                         zzMarkedPos = start + 3;
                                     }
           }
-        case 61: break;
-        case 13:
-          { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE);
-          }
-        case 62: break;
-        case 5:
-          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
-          }
-        case 63: break;
+        case 75: break;
         case 35:
           { start = zzMarkedPos - 3; yybegin(SYNTAX_HIGHLIGHTING);
           }
-        case 64: break;
-        case 30:
-          { start = zzMarkedPos - 3; yybegin(BOLDITALIC2);
+        case 76: break;
+        case 36:
+          { addToken(start,zzStartRead + 2, TokenTypes.FUNCTION); yybegin(YYINITIAL);
           }
-        case 65: break;
-        case 17:
-          { /* A non-recognized HTML tag name */ yypushback(yylength()); yybegin(INTAG);
-          }
-        case 66: break;
+        case 77: break;
         case 37:
           { addToken(start,zzStartRead + 2, TokenTypes.PREPROCESSOR); yybegin(YYINITIAL);
           }
-        case 67: break;
-        case 33:
-          { start = zzMarkedPos - 3; yybegin(BOLDITALIC1);
-          }
-        case 68: break;
-        case 15:
-          { start = zzMarkedPos-1; yybegin(INATTR_SINGLE);
-          }
-        case 69: break;
-        case 20:
-          { yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
-          }
-        case 70: break;
-        case 39:
-          { // Image or URL - alt or link text + URL, optional title
-                                    start = zzStartRead;
-                                    int count = yylength();
-                                    int rBracket = yytext().indexOf(']');
-                                    addToken(start, start + rBracket, TokenTypes.REGEX);
-                                    addToken(start + rBracket + 1, start + count - 1, TokenTypes.ANNOTATION);
-          }
-        case 71: break;
-        case 28:
-          { addToken(start,zzStartRead + 1, TokenTypes.RESERVED_WORD_2); yybegin(YYINITIAL);
-          }
-        case 72: break;
-        case 12:
-          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
-          }
-        case 73: break;
-        case 22:
-          { addToken(start,zzStartRead, TokenTypes.PREPROCESSOR); yybegin(YYINITIAL);
-          }
-        case 74: break;
+        case 78: break;
         case 38:
           { // A code block with a language specified
                                     start = zzStartRead;
@@ -1603,102 +1623,82 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
                                     start = zzMarkedPos;
                                     yybegin(SYNTAX_HIGHLIGHTING);
           }
-        case 75: break;
-        case 4:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 76: break;
-        case 21:
-          { addToken(start,zzStartRead, TokenTypes.DATA_TYPE); yybegin(YYINITIAL);
-          }
-        case 77: break;
-        case 7:
-          { // In almost all cases, '#' is the beginning of a heading
-                                    if (getNoTokensIdentifiedYet()) {
-                                        addToken(TokenTypes.RESERVED_WORD);
-                                    }
-                                    // If for some reason it isn't, highlight it as an identifier and continue on
-                                    else {
-                                        int count = yylength();
-                                        addToken(zzStartRead, zzStartRead, TokenTypes.IDENTIFIER);
-                                        zzMarkedPos -= (count - 1);
-                                    }
-          }
-        case 78: break;
-        case 9:
-          { addToken(TokenTypes.OPERATOR);
-          }
         case 79: break;
-        case 27:
-          { start = zzMarkedPos - 2; yybegin(STRIKETHROUGH);
+        case 39:
+          { // Image or URL - alt or link text + URL, optional title
+                                    start = zzStartRead;
+                                    int count = yylength();
+                                    int rBracket = yytext().indexOf(']');
+                                    addToken(start, start + rBracket, TokenTypes.REGEX);
+                                    addToken(start + rBracket + 1, start + count - 1, TokenTypes.ANNOTATION);
           }
         case 80: break;
-        case 23:
-          { start = zzMarkedPos - 2; yybegin(BOLD2);
+        case 40:
+          { addToken(TokenTypes.OPERATOR); /* Quick URL syntax */
           }
         case 81: break;
-        case 1:
-          {
+        case 41:
+          { addToken(TokenTypes.OPERATOR); /* Quick email address syntax */
           }
         case 82: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case CODE: {
-              addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_IN_CODE); return firstToken;
-            }
-            case 342: break;
-            case INTAG_CHECK_TAG_NAME: {
-              addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }
-            case 343: break;
-            case STRIKETHROUGH: {
-              addToken(start,zzStartRead-1, TokenTypes.OPERATOR); addEndToken(INTERNAL_IN_STRIKETHROUGH); return firstToken;
-            }
-            case 344: break;
-            case BOLDITALIC2: {
-              addToken(start,zzStartRead-1, TokenTypes.FUNCTION); addEndToken(INTERNAL_IN_BOLDITALIC2); return firstToken;
-            }
-            case 345: break;
-            case BOLDITALIC1: {
-              addToken(start,zzStartRead-1, TokenTypes.FUNCTION); addEndToken(INTERNAL_IN_BOLDITALIC1); return firstToken;
-            }
-            case 346: break;
-            case ITALIC2: {
-              addToken(start,zzStartRead-1, TokenTypes.DATA_TYPE); addEndToken(INTERNAL_IN_ITALIC2); return firstToken;
-            }
-            case 347: break;
-            case ITALIC1: {
-              addToken(start,zzStartRead-1, TokenTypes.DATA_TYPE); addEndToken(INTERNAL_IN_ITALIC1); return firstToken;
-            }
-            case 348: break;
-            case BOLD2: {
-              addToken(start,zzStartRead-1, TokenTypes.RESERVED_WORD_2); addEndToken(INTERNAL_IN_BOLD2); return firstToken;
-            }
-            case 349: break;
-            case BOLD1: {
-              addToken(start,zzStartRead-1, TokenTypes.RESERVED_WORD_2); addEndToken(INTERNAL_IN_BOLD1); return firstToken;
-            }
-            case 350: break;
-            case SYNTAX_HIGHLIGHTING: {
-              addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_IN_SYNTAX_HIGHLIGHTING); return firstToken;
-            }
-            case 351: break;
-            case INATTR_SINGLE: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
-            }
-            case 352: break;
-            case INATTR_DOUBLE: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
-            }
-            case 353: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 354: break;
+            case 342: break;
             case INTAG: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
+            }
+            case 343: break;
+            case INTAG_CHECK_TAG_NAME: {
+              addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
+            }
+            case 344: break;
+            case INATTR_DOUBLE: {
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
+            }
+            case 345: break;
+            case INATTR_SINGLE: {
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
+            }
+            case 346: break;
+            case BOLDITALIC1: {
+              addToken(start,zzStartRead-1, TokenTypes.FUNCTION); addEndToken(INTERNAL_IN_BOLDITALIC1); return firstToken;
+            }
+            case 347: break;
+            case BOLDITALIC2: {
+              addToken(start,zzStartRead-1, TokenTypes.FUNCTION); addEndToken(INTERNAL_IN_BOLDITALIC2); return firstToken;
+            }
+            case 348: break;
+            case BOLD1: {
+              addToken(start,zzStartRead-1, TokenTypes.RESERVED_WORD_2); addEndToken(INTERNAL_IN_BOLD1); return firstToken;
+            }
+            case 349: break;
+            case BOLD2: {
+              addToken(start,zzStartRead-1, TokenTypes.RESERVED_WORD_2); addEndToken(INTERNAL_IN_BOLD2); return firstToken;
+            }
+            case 350: break;
+            case ITALIC1: {
+              addToken(start,zzStartRead-1, TokenTypes.DATA_TYPE); addEndToken(INTERNAL_IN_ITALIC1); return firstToken;
+            }
+            case 351: break;
+            case ITALIC2: {
+              addToken(start,zzStartRead-1, TokenTypes.DATA_TYPE); addEndToken(INTERNAL_IN_ITALIC2); return firstToken;
+            }
+            case 352: break;
+            case STRIKETHROUGH: {
+              addToken(start,zzStartRead-1, TokenTypes.OPERATOR); addEndToken(INTERNAL_IN_STRIKETHROUGH); return firstToken;
+            }
+            case 353: break;
+            case CODE: {
+              addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_IN_CODE); return firstToken;
+            }
+            case 354: break;
+            case SYNTAX_HIGHLIGHTING: {
+              addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_IN_SYNTAX_HIGHLIGHTING); return firstToken;
             }
             case 355: break;
             default:

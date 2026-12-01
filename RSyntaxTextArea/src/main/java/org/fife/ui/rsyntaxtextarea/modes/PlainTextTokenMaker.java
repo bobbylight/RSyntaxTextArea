@@ -687,16 +687,16 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 3:
-          { addToken(TokenTypes.IDENTIFIER, true);
-          }
-        case 4: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER, false);
           }
-        case 5: break;
+        case 4: break;
         case 2:
           { addToken(TokenTypes.WHITESPACE, false);
+          }
+        case 5: break;
+        case 3:
+          { addToken(TokenTypes.IDENTIFIER, true);
           }
         case 6: break;
         default:

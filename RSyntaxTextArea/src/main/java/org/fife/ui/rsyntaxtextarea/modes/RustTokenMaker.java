@@ -1414,34 +1414,54 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 38:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_DOCUMENTATION); start = zzMarkedPos;
-          }
-        case 40: break;
-        case 15:
-          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
-          }
-        case 41: break;
-        case 29:
-          { addToken(TokenTypes.LITERAL_CHAR);
-          }
-        case 42: break;
-        case 23:
-          { /* Skip all escaped chars. */
-          }
-        case 43: break;
-        case 11:
-          { /* Skip all escape chars for now, even though this isn't right */
-          }
-        case 44: break;
         case 1:
           { addToken(TokenTypes.ERROR_IDENTIFIER);
           }
-        case 45: break;
+        case 40: break;
+        case 2:
+          { addToken(TokenTypes.IDENTIFIER);
+          }
+        case 41: break;
+        case 3:
+          { addToken(TokenTypes.RESERVED_WORD);
+          }
+        case 42: break;
+        case 4:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+          }
+        case 43: break;
         case 5:
           { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
           }
+        case 44: break;
+        case 6:
+          { start = zzMarkedPos-1; validString = true; yybegin(STRING);
+          }
+        case 45: break;
+        case 7:
+          { addToken(TokenTypes.WHITESPACE);
+          }
         case 46: break;
+        case 8:
+          { addToken(TokenTypes.OPERATOR);
+          }
+        case 47: break;
+        case 9:
+          { addToken(TokenTypes.SEPARATOR);
+          }
+        case 48: break;
+        case 10:
+          {
+          }
+        case 49: break;
+        case 11:
+          { /* Skip all escape chars for now, even though this isn't right */
+          }
+        case 50: break;
+        case 12:
+          { int type = validString ? TokenTypes.LITERAL_STRING_DOUBLE_QUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
+          }
+        case 51: break;
         case 13:
           { // As long as the token read is at least as long as the delimiter,
                                 // we have found our end token (too long implies just extra '#' signs for
@@ -1457,39 +1477,95 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
                                 // Otherwise, there weren't enough '#' signs, so we just ignore this content.
                                 // It is part of the literal
           }
-        case 47: break;
-        case 24:
-          { /* Invalid Unicode character \\uXXXX */ validString = false;
+        case 52: break;
+        case 14:
+          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
           }
-        case 48: break;
-        case 33:
-          { addToken(TokenTypes.COMMENT_MULTILINE);
+        case 53: break;
+        case 15:
+          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
           }
-        case 49: break;
+        case 54: break;
         case 16:
           { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
           }
-        case 50: break;
-        case 9:
-          { addToken(TokenTypes.SEPARATOR);
-          }
-        case 51: break;
-        case 2:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 52: break;
-        case 30:
-          { start = zzMarkedPos-3; yybegin(LINE_DOCCOMMENT);
-          }
-        case 53: break;
+        case 55: break;
         case 17:
           { addToken(TokenTypes.ERROR_CHAR);
           }
-        case 54: break;
-        case 4:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+        case 56: break;
+        case 18:
+          { addToken(TokenTypes.DATA_TYPE);
           }
-        case 55: break;
+        case 57: break;
+        case 19:
+          { start = zzMarkedPos-2; yybegin(EOL_COMMENT);
+          }
+        case 58: break;
+        case 20:
+          { start = zzMarkedPos-2; yybegin(MLC);
+          }
+        case 59: break;
+        case 21:
+          { start = zzMarkedPos-2; validString = true; yybegin(BYTE_STRING_LITERAL);
+          }
+        case 60: break;
+        case 22:
+          { start = zzMarkedPos - yylength(); validString = true; poundCount = yylength() - 2; delimiter = createDelimiter(poundCount, '#'); yybegin(RAW_STRING_LITERAL);
+          }
+        case 61: break;
+        case 23:
+          { /* Skip all escaped chars. */
+          }
+        case 62: break;
+        case 24:
+          { /* Invalid Unicode character \\uXXXX */ validString = false;
+          }
+        case 63: break;
+        case 25:
+          { /* Invalid latin-1 character \xXX */ validString = false;
+          }
+        case 64: break;
+        case 26:
+          { /* All Unicode chars, valid or not, are not allowed in byte strings \\uXXXX */ validString = false;
+          }
+        case 65: break;
+        case 27:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
+          }
+        case 66: break;
+        case 28:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION);
+          }
+        case 67: break;
+        case 29:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 68: break;
+        case 30:
+          { start = zzMarkedPos-3; yybegin(LINE_DOCCOMMENT);
+          }
+        case 69: break;
+        case 31:
+          { start = zzMarkedPos-3; yybegin(DOCCOMMENT);
+          }
+        case 70: break;
+        case 32:
+          { start = zzMarkedPos - yylength(); validString = true; poundCount = yylength() - 3; delimiter = createDelimiter(poundCount, '#'); yybegin(RAW_BYTE_STRING_LITERAL);
+          }
+        case 71: break;
+        case 33:
+          { addToken(TokenTypes.COMMENT_MULTILINE);
+          }
+        case 72: break;
+        case 34:
+          { addToken(TokenTypes.LITERAL_BOOLEAN);
+          }
+        case 73: break;
+        case 35:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
+          }
+        case 74: break;
         case 36:
           { int temp = zzStartRead;
                                     if (start <= zzStartRead - 1) {
@@ -1498,105 +1574,38 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
                                     addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_DOCUMENTATION);
                                     start = zzMarkedPos;
           }
-        case 56: break;
+        case 75: break;
         case 37:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
-        case 57: break;
-        case 14:
-          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
-          }
-        case 58: break;
-        case 39:
-          { addToken(TokenTypes.RESERVED_WORD_2);
-          }
-        case 59: break;
-        case 28:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION);
-          }
-        case 60: break;
-        case 20:
-          { start = zzMarkedPos-2; yybegin(MLC);
-          }
-        case 61: break;
-        case 6:
-          { start = zzMarkedPos-1; validString = true; yybegin(STRING);
-          }
-        case 62: break;
-        case 34:
-          { addToken(TokenTypes.LITERAL_BOOLEAN);
-          }
-        case 63: break;
-        case 27:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
-          }
-        case 64: break;
-        case 7:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 65: break;
-        case 31:
-          { start = zzMarkedPos-3; yybegin(DOCCOMMENT);
-          }
-        case 66: break;
-        case 12:
-          { int type = validString ? TokenTypes.LITERAL_STRING_DOUBLE_QUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
-          }
-        case 67: break;
-        case 21:
-          { start = zzMarkedPos-2; validString = true; yybegin(BYTE_STRING_LITERAL);
-          }
-        case 68: break;
-        case 3:
-          { addToken(TokenTypes.RESERVED_WORD);
-          }
-        case 69: break;
-        case 32:
-          { start = zzMarkedPos - yylength(); validString = true; poundCount = yylength() - 3; delimiter = createDelimiter(poundCount, '#'); yybegin(RAW_BYTE_STRING_LITERAL);
-          }
-        case 70: break;
-        case 26:
-          { /* All Unicode chars, valid or not, are not allowed in byte strings \\uXXXX */ validString = false;
-          }
-        case 71: break;
-        case 22:
-          { start = zzMarkedPos - yylength(); validString = true; poundCount = yylength() - 2; delimiter = createDelimiter(poundCount, '#'); yybegin(RAW_STRING_LITERAL);
-          }
-        case 72: break;
-        case 18:
-          { addToken(TokenTypes.DATA_TYPE);
-          }
-        case 73: break;
-        case 25:
-          { /* Invalid latin-1 character \xXX */ validString = false;
-          }
-        case 74: break;
-        case 8:
-          { addToken(TokenTypes.OPERATOR);
-          }
-        case 75: break;
-        case 35:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
-          }
         case 76: break;
-        case 19:
-          { start = zzMarkedPos-2; yybegin(EOL_COMMENT);
+        case 38:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_DOCUMENTATION); start = zzMarkedPos;
           }
         case 77: break;
-        case 10:
-          {
+        case 39:
+          { addToken(TokenTypes.RESERVED_WORD_2);
           }
         case 78: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case DOCCOMMENT: {
-              yybegin(YYINITIAL); addToken(start,zzEndRead, TokenTypes.COMMENT_DOCUMENTATION); return firstToken;
+            case YYINITIAL: {
+              addNullToken(); return firstToken;
             }
             case 291: break;
-            case EOL_COMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
+            case STRING: {
+              // Strings always continue to the next line
+                                if (validString) {
+                                    addToken(start, zzStartRead - 1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+                                    addEndToken(INTERNAL_IN_STRING_VALID);
+                                }
+                                else {
+                                    addToken(start, zzStartRead - 1, TokenTypes.ERROR_STRING_DOUBLE);
+                                    addEndToken(INTERNAL_IN_STRING_INVALID);
+                                }
+                                return firstToken;
             }
             case 292: break;
             case BYTE_STRING_LITERAL: {
@@ -1612,27 +1621,6 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
                                 return firstToken;
             }
             case 293: break;
-            case MLC: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }
-            case 294: break;
-            case STRING: {
-              // Strings always continue to the next line
-                                if (validString) {
-                                    addToken(start, zzStartRead - 1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-                                    addEndToken(INTERNAL_IN_STRING_VALID);
-                                }
-                                else {
-                                    addToken(start, zzStartRead - 1, TokenTypes.ERROR_STRING_DOUBLE);
-                                    addEndToken(INTERNAL_IN_STRING_INVALID);
-                                }
-                                return firstToken;
-            }
-            case 295: break;
-            case LINE_DOCCOMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addNullToken(); return firstToken;
-            }
-            case 296: break;
             case RAW_STRING_LITERAL: {
               // Strings always continue to the next line
                                 if (validString) {
@@ -1645,9 +1633,21 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
                                 }
                                 return firstToken;
             }
+            case 294: break;
+            case MLC: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
+            }
+            case 295: break;
+            case DOCCOMMENT: {
+              yybegin(YYINITIAL); addToken(start,zzEndRead, TokenTypes.COMMENT_DOCUMENTATION); return firstToken;
+            }
+            case 296: break;
+            case EOL_COMMENT: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
+            }
             case 297: break;
-            case YYINITIAL: {
-              addNullToken(); return firstToken;
+            case LINE_DOCCOMMENT: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addNullToken(); return firstToken;
             }
             case 298: break;
             default:

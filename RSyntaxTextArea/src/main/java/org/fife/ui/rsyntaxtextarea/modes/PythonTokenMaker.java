@@ -1018,84 +1018,84 @@ public class PythonTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
+        case 1:
+          { addToken(TokenTypes.ERROR_IDENTIFIER);
+          }
+        case 21: break;
+        case 2:
+          { addToken(TokenTypes.IDENTIFIER);
+          }
+        case 22: break;
         case 3:
           { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
-        case 21: break;
-        case 8:
-          { addToken(TokenTypes.SEPARATOR);
-          }
-        case 22: break;
-        case 10:
-          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
-          }
         case 23: break;
-        case 14:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 24: break;
-        case 11:
-          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
-          }
-        case 25: break;
-        case 17:
-          { addToken(TokenTypes.DATA_TYPE);
-          }
-        case 26: break;
-        case 20:
-          { addToken(TokenTypes.LITERAL_BOOLEAN);
-          }
-        case 27: break;
-        case 19:
-          { yybegin(YYINITIAL); addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 28: break;
-        case 6:
-          { addToken(TokenTypes.COMMENT_EOL);
-          }
-        case 29: break;
         case 4:
           { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
-        case 30: break;
+        case 24: break;
         case 5:
           { addToken(TokenTypes.OPERATOR);
+          }
+        case 25: break;
+        case 6:
+          { addToken(TokenTypes.COMMENT_EOL);
+          }
+        case 26: break;
+        case 7:
+          { addToken(TokenTypes.WHITESPACE);
+          }
+        case 27: break;
+        case 8:
+          { addToken(TokenTypes.SEPARATOR);
+          }
+        case 28: break;
+        case 9:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 29: break;
+        case 10:
+          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
+          }
+        case 30: break;
+        case 11:
+          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
           }
         case 31: break;
         case 12:
           { addToken(TokenTypes.ANNOTATION);
           }
         case 32: break;
-        case 7:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 33: break;
-        case 1:
-          { addToken(TokenTypes.ERROR_IDENTIFIER);
-          }
-        case 34: break;
-        case 9:
-          { addToken(TokenTypes.LITERAL_CHAR);
-          }
-        case 35: break;
         case 13:
           { addToken(TokenTypes.RESERVED_WORD);
           }
-        case 36: break;
-        case 16:
-          { yybegin(LONG_STRING_2); addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+        case 33: break;
+        case 14:
+          { addToken(TokenTypes.FUNCTION);
           }
-        case 37: break;
+        case 34: break;
         case 15:
           { yybegin(LONG_STRING_1); addToken(TokenTypes.LITERAL_CHAR);
           }
-        case 38: break;
-        case 2:
-          { addToken(TokenTypes.IDENTIFIER);
+        case 35: break;
+        case 16:
+          { yybegin(LONG_STRING_2); addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
-        case 39: break;
+        case 36: break;
+        case 17:
+          { addToken(TokenTypes.DATA_TYPE);
+          }
+        case 37: break;
         case 18:
           { yybegin(YYINITIAL); addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 38: break;
+        case 19:
+          { yybegin(YYINITIAL); addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 39: break;
+        case 20:
+          { addToken(TokenTypes.LITERAL_BOOLEAN);
           }
         case 40: break;
         default:
@@ -1106,16 +1106,16 @@ public class PythonTokenMaker extends AbstractJFlexTokenMaker {
               addNullToken(); return firstToken;
             }
             case 278: break;
-            case LONG_STRING_2: {
+            case LONG_STRING_1: {
               if (firstToken==null) {
-										addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+										addToken(TokenTypes.LITERAL_CHAR);
 									}
 									return firstToken;
             }
             case 279: break;
-            case LONG_STRING_1: {
+            case LONG_STRING_2: {
               if (firstToken==null) {
-										addToken(TokenTypes.LITERAL_CHAR);
+										addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
 									}
 									return firstToken;
             }

@@ -1012,72 +1012,72 @@ public class Assembler6502TokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 14:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
+        case 1:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 15: break;
-        case 9:
-          { addToken(TokenTypes.PREPROCESSOR);
+        case 2:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
         case 16: break;
-        case 4:
-          { addToken(TokenTypes.ERROR_CHAR); /*addNullToken(); return firstToken;*/
-          }
-        case 17: break;
         case 3:
           { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+          }
+        case 17: break;
+        case 4:
+          { addToken(TokenTypes.ERROR_CHAR); /*addNullToken(); return firstToken;*/
           }
         case 18: break;
         case 5:
           { start = zzMarkedPos-1; yybegin(EOL_COMMENT);
           }
         case 19: break;
-        case 10:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 20: break;
-        case 2:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
-          }
-        case 21: break;
-        case 12:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 22: break;
-        case 13:
-          { addToken(TokenTypes.VARIABLE);
-          }
-        case 23: break;
-        case 11:
-          { addToken(TokenTypes.LITERAL_CHAR);
-          }
-        case 24: break;
-        case 1:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 25: break;
         case 6:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 26: break;
+        case 20: break;
         case 7:
           { addToken(TokenTypes.OPERATOR);
           }
-        case 27: break;
+        case 21: break;
         case 8:
           {
+          }
+        case 22: break;
+        case 9:
+          { addToken(TokenTypes.PREPROCESSOR);
+          }
+        case 23: break;
+        case 10:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 24: break;
+        case 11:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 25: break;
+        case 12:
+          { addToken(TokenTypes.FUNCTION);
+          }
+        case 26: break;
+        case 13:
+          { addToken(TokenTypes.VARIABLE);
+          }
+        case 27: break;
+        case 14:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
         case 28: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case EOL_COMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }
-            case 149: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
+            }
+            case 149: break;
+            case EOL_COMMENT: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
             case 150: break;
             default:

@@ -1009,25 +1009,156 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 25:
-          { addEndToken(INTERNAL_CSS_VALUE); return firstToken;
+        case 1:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 44: break;
+        case 2:
+          { /*System.out.println("yyinitial: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
+          }
+        case 45: break;
+        case 3:
+          { addToken(highlightingLess ? TokenTypes.LITERAL_NUMBER_DECIMAL_INT : TokenTypes.IDENTIFIER);
+          }
+        case 46: break;
+        case 4:
+          { addToken(TokenTypes.DATA_TYPE);
+          }
+        case 47: break;
+        case 5:
+          { /* Unknown pseudo class */ addToken(TokenTypes.DATA_TYPE);
+          }
+        case 48: break;
+        case 6:
+          { addToken(TokenTypes.SEPARATOR);
+          }
+        case 49: break;
+        case 7:
+          { addToken(TokenTypes.WHITESPACE);
+          }
+        case 50: break;
+        case 8:
+          { addToken(TokenTypes.OPERATOR);
+          }
+        case 51: break;
+        case 9:
+          { addToken(TokenTypes.SEPARATOR); yybegin(CSS_PROPERTY);
+          }
+        case 52: break;
+        case 10:
+          { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING);
+          }
+        case 53: break;
+        case 11:
+          { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL);
+          }
+        case 54: break;
+        case 12:
+          { addToken(highlightingLess ? TokenTypes.SEPARATOR : TokenTypes.IDENTIFIER);
+          }
+        case 55: break;
+        case 13:
+          { addNullToken(); return firstToken;
+          }
+        case 56: break;
+        case 14:
+          { /*System.out.println("css_property: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
+          }
+        case 57: break;
+        case 15:
+          { addToken(TokenTypes.RESERVED_WORD);
+          }
+        case 58: break;
+        case 16:
+          { addToken(highlightingLess ? TokenTypes.RESERVED_WORD : TokenTypes.IDENTIFIER);
+          }
+        case 59: break;
+        case 17:
+          { addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE);
+          }
+        case 60: break;
+        case 18:
+          { addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */
+          }
+        case 61: break;
+        case 19:
+          { addToken(TokenTypes.SEPARATOR); yybegin(YYINITIAL);
+          }
+        case 62: break;
+        case 20:
+          { addEndToken(INTERNAL_CSS_PROPERTY); return firstToken;
+          }
+        case 63: break;
+        case 21:
+          { /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
+          }
+        case 64: break;
+        case 22:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+          }
+        case 65: break;
+        case 23:
+          { addToken(TokenTypes.OPERATOR); yybegin(CSS_PROPERTY);
+          }
+        case 66: break;
         case 24:
           { int temp = zzMarkedPos - 2;
 							  addToken(zzStartRead, temp, TokenTypes.FUNCTION);
 							  addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
 							  zzStartRead = zzCurrentPos = zzMarkedPos;
           }
-        case 45: break;
-        case 18:
-          { addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */
+        case 67: break;
+        case 25:
+          { addEndToken(INTERNAL_CSS_VALUE); return firstToken;
           }
-        case 46: break;
-        case 14:
-          { /*System.out.println("css_property: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
+        case 68: break;
+        case 26:
+          { /* End of a function */ addToken(TokenTypes.SEPARATOR);
           }
-        case 47: break;
+        case 69: break;
+        case 27:
+          {
+          }
+        case 70: break;
+        case 28:
+          { /* Skip escaped chars. */
+          }
+        case 71: break;
+        case 29:
+          { addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(cssPrevState);
+          }
+        case 72: break;
+        case 30:
+          { addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState);
+          }
+        case 73: break;
+        case 31:
+          { addToken(highlightingLess ? TokenTypes.VARIABLE : TokenTypes.REGEX);
+          }
+        case 74: break;
+        case 32:
+          { addToken(highlightingLess ? TokenTypes.ANNOTATION : TokenTypes.VARIABLE);
+          }
+        case 75: break;
+        case 33:
+          { start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT);
+          }
+        case 76: break;
+        case 34:
+          { if (highlightingLess) {
+									start = zzMarkedPos-2; yybegin(LESS_EOL_COMMENT);
+								}
+								else { // Highlight the "//" as an identifier and continue on
+									int temp = zzStartRead + 2;
+									addToken(zzStartRead, zzStartRead + 1, TokenTypes.IDENTIFIER);
+									zzStartRead = temp;
+								}
+          }
+        case 77: break;
+        case 35:
+          { addToken(highlightingLess ? TokenTypes.VARIABLE : TokenTypes.IDENTIFIER);
+          }
+        case 78: break;
         case 36:
           { if (highlightingLess) {
 									cssPrevState = zzLexicalState;
@@ -1039,123 +1170,7 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 									zzStartRead = temp;
 								}
           }
-        case 48: break;
-        case 43:
-          { addToken(TokenTypes.PREPROCESSOR);
-          }
-        case 49: break;
-        case 6:
-          { addToken(TokenTypes.SEPARATOR);
-          }
-        case 50: break;
-        case 32:
-          { addToken(highlightingLess ? TokenTypes.ANNOTATION : TokenTypes.VARIABLE);
-          }
-        case 51: break;
-        case 1:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 52: break;
-        case 34:
-          { if (highlightingLess) {
-									start = zzMarkedPos-2; yybegin(LESS_EOL_COMMENT);
-								}
-								else { // Highlight the "//" as an identifier and continue on
-									int temp = zzStartRead + 2;
-									addToken(zzStartRead, zzStartRead + 1, TokenTypes.IDENTIFIER);
-									zzStartRead = temp;
-								}
-          }
-        case 53: break;
-        case 33:
-          { start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT);
-          }
-        case 54: break;
-        case 19:
-          { addToken(TokenTypes.SEPARATOR); yybegin(YYINITIAL);
-          }
-        case 55: break;
-        case 22:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
-          }
-        case 56: break;
-        case 9:
-          { addToken(TokenTypes.SEPARATOR); yybegin(CSS_PROPERTY);
-          }
-        case 57: break;
-        case 10:
-          { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING);
-          }
-        case 58: break;
-        case 41:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
-          }
-        case 59: break;
-        case 29:
-          { addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(cssPrevState);
-          }
-        case 60: break;
-        case 23:
-          { addToken(TokenTypes.OPERATOR); yybegin(CSS_PROPERTY);
-          }
-        case 61: break;
-        case 26:
-          { /* End of a function */ addToken(TokenTypes.SEPARATOR);
-          }
-        case 62: break;
-        case 21:
-          { /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
-          }
-        case 63: break;
-        case 28:
-          { /* Skip escaped chars. */
-          }
-        case 64: break;
-        case 30:
-          { addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState);
-          }
-        case 65: break;
-        case 42:
-          { addToken(TokenTypes.REGEX);
-          }
-        case 66: break;
-        case 2:
-          { /*System.out.println("yyinitial: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
-          }
-        case 67: break;
-        case 20:
-          { addEndToken(INTERNAL_CSS_PROPERTY); return firstToken;
-          }
-        case 68: break;
-        case 12:
-          { addToken(highlightingLess ? TokenTypes.SEPARATOR : TokenTypes.IDENTIFIER);
-          }
-        case 69: break;
-        case 38:
-          { // This must be before {CSS_Value} since "//" is a valid CSS value
-								if (highlightingLess) {
-									cssPrevState = zzLexicalState;
-									start = zzMarkedPos-2; yybegin(LESS_EOL_COMMENT);
-								}
-								else { // Highlight the "//" as an identifier and continue on
-									int temp = zzStartRead + 2;
-									addToken(zzStartRead, zzStartRead + 1, TokenTypes.IDENTIFIER);
-									zzStartRead = temp;
-								}
-          }
-        case 70: break;
-        case 16:
-          { addToken(highlightingLess ? TokenTypes.RESERVED_WORD : TokenTypes.IDENTIFIER);
-          }
-        case 71: break;
-        case 17:
-          { addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE);
-          }
-        case 72: break;
-        case 3:
-          { addToken(highlightingLess ? TokenTypes.LITERAL_NUMBER_DECIMAL_INT : TokenTypes.IDENTIFIER);
-          }
-        case 73: break;
+        case 79: break;
         case 37:
           { if (highlightingLess) {
 										// Unfortunately, as we're sharing the CSS and Less
@@ -1168,63 +1183,68 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 										addToken(TokenTypes.IDENTIFIER);
 									}
           }
-        case 74: break;
-        case 7:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 75: break;
-        case 15:
-          { addToken(TokenTypes.RESERVED_WORD);
-          }
-        case 76: break;
-        case 11:
-          { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL);
-          }
-        case 77: break;
-        case 31:
-          { addToken(highlightingLess ? TokenTypes.VARIABLE : TokenTypes.REGEX);
-          }
-        case 78: break;
-        case 5:
-          { /* Unknown pseudo class */ addToken(TokenTypes.DATA_TYPE);
-          }
-        case 79: break;
-        case 13:
-          { addNullToken(); return firstToken;
-          }
         case 80: break;
-        case 4:
-          { addToken(TokenTypes.DATA_TYPE);
+        case 38:
+          { // This must be before {CSS_Value} since "//" is a valid CSS value
+								if (highlightingLess) {
+									cssPrevState = zzLexicalState;
+									start = zzMarkedPos-2; yybegin(LESS_EOL_COMMENT);
+								}
+								else { // Highlight the "//" as an identifier and continue on
+									int temp = zzStartRead + 2;
+									addToken(zzStartRead, zzStartRead + 1, TokenTypes.IDENTIFIER);
+									zzStartRead = temp;
+								}
           }
         case 81: break;
-        case 8:
-          { addToken(TokenTypes.OPERATOR);
-          }
-        case 82: break;
-        case 35:
-          { addToken(highlightingLess ? TokenTypes.VARIABLE : TokenTypes.IDENTIFIER);
-          }
-        case 83: break;
         case 39:
           { addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); yybegin(cssPrevState);
           }
-        case 84: break;
+        case 82: break;
         case 40:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
           }
+        case 83: break;
+        case 41:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
+          }
+        case 84: break;
+        case 42:
+          { addToken(TokenTypes.REGEX);
+          }
         case 85: break;
-        case 27:
-          {
+        case 43:
+          { addToken(TokenTypes.PREPROCESSOR);
           }
         case 86: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
+            case YYINITIAL: {
+              addNullToken(); return firstToken;
+            }
+            case 337: break;
+            case CSS_PROPERTY: {
+              addEndToken(INTERNAL_CSS_PROPERTY); return firstToken;
+            }
+            case 338: break;
+            case CSS_VALUE: {
+              addEndToken(INTERNAL_CSS_VALUE); return firstToken;
+            }
+            case 339: break;
+            case CSS_STRING: {
+              addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken;
+            }
+            case 340: break;
+            case CSS_CHAR_LITERAL: {
+              addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken;
+            }
+            case 341: break;
             case CSS_C_STYLE_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_CSS_MLC - cssPrevState); return firstToken;
             }
-            case 337: break;
+            case 342: break;
             case LESS_EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL);
 								switch (cssPrevState) {
@@ -1239,26 +1259,6 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 										break;
 								}
 								return firstToken;
-            }
-            case 338: break;
-            case YYINITIAL: {
-              addNullToken(); return firstToken;
-            }
-            case 339: break;
-            case CSS_STRING: {
-              addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken;
-            }
-            case 340: break;
-            case CSS_VALUE: {
-              addEndToken(INTERNAL_CSS_VALUE); return firstToken;
-            }
-            case 341: break;
-            case CSS_PROPERTY: {
-              addEndToken(INTERNAL_CSS_PROPERTY); return firstToken;
-            }
-            case 342: break;
-            case CSS_CHAR_LITERAL: {
-              addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken;
             }
             case 343: break;
             default:

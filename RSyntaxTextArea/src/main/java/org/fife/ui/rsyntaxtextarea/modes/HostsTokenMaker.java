@@ -621,32 +621,32 @@ public class HostsTokenMaker extends AbstractJFlexTokenMaker {
 								first = false;
           }
         case 6: break;
-        case 3:
-          { start = zzMarkedPos-1; yybegin(EOL_COMMENT);
-          }
-        case 7: break;
-        case 5:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
-          }
-        case 8: break;
         case 2:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 9: break;
+        case 7: break;
+        case 3:
+          { start = zzMarkedPos-1; yybegin(EOL_COMMENT);
+          }
+        case 8: break;
         case 4:
           {
+          }
+        case 9: break;
+        case 5:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
         case 10: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case EOL_COMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }
-            case 23: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
+            }
+            case 23: break;
+            case EOL_COMMENT: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
             case 24: break;
             default:

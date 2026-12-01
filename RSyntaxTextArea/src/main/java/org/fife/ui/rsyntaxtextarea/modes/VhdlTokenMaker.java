@@ -956,56 +956,56 @@ public class VhdlTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 12:
-          { addToken(TokenTypes.DATA_TYPE);
-          }
-        case 14: break;
-        case 11:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
-          }
-        case 15: break;
-        case 8:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 16: break;
-        case 13:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 17: break;
-        case 4:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT) ;
-          }
-        case 18: break;
-        case 9:
-          { addToken(TokenTypes.COMMENT_EOL);
-          }
-        case 19: break;
-        case 5:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 20: break;
-        case 2:
-          { addNullToken(); return firstToken;
-          }
-        case 21: break;
         case 1:
           { addToken(TokenTypes.ERROR_IDENTIFIER);
           }
-        case 22: break;
+        case 14: break;
+        case 2:
+          { addNullToken(); return firstToken;
+          }
+        case 15: break;
         case 3:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 23: break;
+        case 16: break;
+        case 4:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT) ;
+          }
+        case 17: break;
+        case 5:
+          { addToken(TokenTypes.IDENTIFIER);
+          }
+        case 18: break;
         case 6:
           { addToken(TokenTypes.SEPARATOR);
           }
-        case 24: break;
+        case 19: break;
         case 7:
           { addToken(TokenTypes.OPERATOR);
           }
-        case 25: break;
+        case 20: break;
+        case 8:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 21: break;
+        case 9:
+          { addToken(TokenTypes.COMMENT_EOL);
+          }
+        case 22: break;
         case 10:
           { addToken(TokenTypes.RESERVED_WORD);
+          }
+        case 23: break;
+        case 11:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+          }
+        case 24: break;
+        case 12:
+          { addToken(TokenTypes.DATA_TYPE);
+          }
+        case 25: break;
+        case 13:
+          { addToken(TokenTypes.FUNCTION);
           }
         case 26: break;
         default:

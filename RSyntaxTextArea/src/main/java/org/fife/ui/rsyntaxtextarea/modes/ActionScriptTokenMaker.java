@@ -1806,124 +1806,124 @@ public class ActionScriptTokenMaker extends AbstractJFlexCTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 26:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
+        case 1:
+          { addToken(TokenTypes.ERROR_IDENTIFIER);
           }
         case 27: break;
+        case 2:
+          { addToken(TokenTypes.IDENTIFIER);
+          }
+        case 28: break;
         case 3:
           { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
-        case 28: break;
-        case 8:
-          { addToken(TokenTypes.SEPARATOR);
-          }
         case 29: break;
-        case 17:
-          { start = zzMarkedPos-2; yybegin(MLC);
+        case 4:
+          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
           }
         case 30: break;
-        case 10:
-          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
-          }
-        case 31: break;
-        case 24:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 32: break;
-        case 11:
-          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
-          }
-        case 33: break;
-        case 20:
-          { addToken(TokenTypes.DATA_TYPE);
-          }
-        case 34: break;
-        case 23:
-          { addToken(TokenTypes.LITERAL_BOOLEAN);
-          }
-        case 35: break;
-        case 16:
-          { start = zzMarkedPos-2; yybegin(EOL_COMMENT);
-          }
-        case 36: break;
-        case 12:
-          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
-          }
-        case 37: break;
-        case 25:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
-          }
-        case 38: break;
-        case 15:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 39: break;
         case 5:
           { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
           }
-        case 40: break;
-        case 21:
-          { addToken(TokenTypes.ERROR_CHAR);
+        case 31: break;
+        case 6:
+          { addToken(TokenTypes.WHITESPACE);
           }
-        case 41: break;
-        case 19:
-          { addToken(TokenTypes.ERROR_STRING_DOUBLE);
-          }
-        case 42: break;
+        case 32: break;
         case 7:
           { addToken(TokenTypes.OPERATOR);
+          }
+        case 33: break;
+        case 8:
+          { addToken(TokenTypes.SEPARATOR);
+          }
+        case 34: break;
+        case 9:
+          {
+          }
+        case 35: break;
+        case 10:
+          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
+          }
+        case 36: break;
+        case 11:
+          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+          }
+        case 37: break;
+        case 12:
+          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
+          }
+        case 38: break;
+        case 13:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 39: break;
+        case 14:
+          { addToken(TokenTypes.RESERVED_WORD);
+          }
+        case 40: break;
+        case 15:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 41: break;
+        case 16:
+          { start = zzMarkedPos-2; yybegin(EOL_COMMENT);
+          }
+        case 42: break;
+        case 17:
+          { start = zzMarkedPos-2; yybegin(MLC);
           }
         case 43: break;
         case 18:
           { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
           }
         case 44: break;
-        case 6:
-          { addToken(TokenTypes.WHITESPACE);
+        case 19:
+          { addToken(TokenTypes.ERROR_STRING_DOUBLE);
           }
         case 45: break;
-        case 4:
-          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
+        case 20:
+          { addToken(TokenTypes.DATA_TYPE);
           }
         case 46: break;
-        case 1:
-          { addToken(TokenTypes.ERROR_IDENTIFIER);
+        case 21:
+          { addToken(TokenTypes.ERROR_CHAR);
           }
         case 47: break;
         case 22:
           { addToken(TokenTypes.COMMENT_MULTILINE);
           }
         case 48: break;
-        case 13:
-          { addToken(TokenTypes.LITERAL_CHAR);
+        case 23:
+          { addToken(TokenTypes.LITERAL_BOOLEAN);
           }
         case 49: break;
-        case 14:
-          { addToken(TokenTypes.RESERVED_WORD);
+        case 24:
+          { addToken(TokenTypes.FUNCTION);
           }
         case 50: break;
-        case 2:
-          { addToken(TokenTypes.IDENTIFIER);
+        case 25:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
           }
         case 51: break;
-        case 9:
-          {
+        case 26:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
         case 52: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case EOL_COMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }
-            case 526: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 527: break;
+            case 526: break;
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
+            }
+            case 527: break;
+            case EOL_COMMENT: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
             case 528: break;
             default:

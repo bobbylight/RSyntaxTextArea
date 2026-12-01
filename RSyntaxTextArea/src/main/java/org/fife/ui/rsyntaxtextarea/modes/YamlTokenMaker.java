@@ -616,48 +616,48 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 2:
-          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
-          }
-        case 12: break;
-        case 3:
-          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-          }
-        case 13: break;
-        case 9:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 14: break;
-        case 11:
-          { addToken(TokenTypes.ERROR_STRING_DOUBLE);
-          }
-        case 15: break;
-        case 8:
-          { addToken(TokenTypes.LITERAL_CHAR);
-          }
-        case 16: break;
-        case 10:
-          { addToken(TokenTypes.ERROR_CHAR);
-          }
-        case 17: break;
-        case 6:
-          { addToken(TokenTypes.COMMENT_EOL);
-          }
-        case 18: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 19: break;
-        case 7:
-          { addToken(TokenTypes.WHITESPACE);
+        case 12: break;
+        case 2:
+          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
           }
-        case 20: break;
+        case 13: break;
+        case 3:
+          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+          }
+        case 14: break;
+        case 4:
+          { addToken(TokenTypes.OPERATOR);
+          }
+        case 15: break;
         case 5:
           { addToken(TokenTypes.SEPARATOR);
           }
+        case 16: break;
+        case 6:
+          { addToken(TokenTypes.COMMENT_EOL);
+          }
+        case 17: break;
+        case 7:
+          { addToken(TokenTypes.WHITESPACE);
+          }
+        case 18: break;
+        case 8:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 19: break;
+        case 9:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 20: break;
+        case 10:
+          { addToken(TokenTypes.ERROR_CHAR);
+          }
         case 21: break;
-        case 4:
-          { addToken(TokenTypes.OPERATOR);
+        case 11:
+          { addToken(TokenTypes.ERROR_STRING_DOUBLE);
           }
         case 22: break;
         default:

@@ -895,16 +895,16 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 11:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
+        case 1:
+          {
           }
         case 14: break;
-        case 13:
-          { addToken(TokenTypes.LITERAL_BOOLEAN);
+        case 2:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 15: break;
-        case 10:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+        case 3:
+          { addToken(TokenTypes.WHITESPACE);
           }
         case 16: break;
         case 4:
@@ -922,14 +922,6 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
 							}
           }
         case 17: break;
-        case 7:
-          { start = zzMarkedPos-1; yybegin(STRING);
-          }
-        case 18: break;
-        case 6:
-          { addToken(zzStartRead,zzEndRead, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-          }
-        case 19: break;
         case 5:
           { // Since we change zzStartRead, we have the unfortunate
 							// side-effect of not being able to use the '^' operator.
@@ -944,41 +936,49 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
 								addToken(TokenTypes.IDENTIFIER);
 							}
           }
+        case 18: break;
+        case 6:
+          { addToken(zzStartRead,zzEndRead, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
+          }
+        case 19: break;
+        case 7:
+          { start = zzMarkedPos-1; yybegin(STRING);
+          }
         case 20: break;
         case 8:
           { start = zzMarkedPos-1; yybegin(CHAR);
           }
         case 21: break;
-        case 2:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 22: break;
-        case 3:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 23: break;
         case 9:
           { addToken(TokenTypes.OPERATOR);
+          }
+        case 22: break;
+        case 10:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 23: break;
+        case 11:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
           }
         case 24: break;
         case 12:
           { addToken(TokenTypes.RESERVED_WORD);
           }
         case 25: break;
-        case 1:
-          {
+        case 13:
+          { addToken(TokenTypes.LITERAL_BOOLEAN);
           }
         case 26: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case STRING: {
-              addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }
-            case 255: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
+            }
+            case 255: break;
+            case STRING: {
+              addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
             }
             case 256: break;
             case CHAR: {

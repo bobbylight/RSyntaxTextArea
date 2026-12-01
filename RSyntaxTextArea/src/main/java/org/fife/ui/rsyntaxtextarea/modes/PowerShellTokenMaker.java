@@ -1108,72 +1108,72 @@ public class PowerShellTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 14:
-          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+        case 1:
+          { addToken(TokenTypes.ERROR_IDENTIFIER);
           }
         case 18: break;
-        case 13:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
+        case 2:
+          { addNullToken(); return firstToken;
           }
         case 19: break;
-        case 15:
-          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
+        case 3:
+          { addToken(TokenTypes.WHITESPACE);
           }
         case 20: break;
-        case 11:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+        case 4:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 21: break;
         case 5:
           { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
         case 22: break;
-        case 16:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 23: break;
         case 6:
           { addToken(TokenTypes.COMMENT_EOL);
           }
-        case 24: break;
-        case 4:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 25: break;
-        case 2:
-          { addNullToken(); return firstToken;
-          }
-        case 26: break;
-        case 17:
-          { addToken(TokenTypes.RESERVED_WORD_2);
-          }
-        case 27: break;
-        case 10:
-          { start = zzMarkedPos-2; yybegin(BLOCK_COMMENT);
-          }
-        case 28: break;
-        case 1:
-          { addToken(TokenTypes.ERROR_IDENTIFIER);
-          }
-        case 29: break;
-        case 3:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 30: break;
-        case 8:
-          { addToken(TokenTypes.SEPARATOR);
-          }
-        case 31: break;
+        case 23: break;
         case 7:
           { addToken(TokenTypes.OPERATOR);
           }
-        case 32: break;
+        case 24: break;
+        case 8:
+          { addToken(TokenTypes.SEPARATOR);
+          }
+        case 25: break;
+        case 9:
+          {
+          }
+        case 26: break;
+        case 10:
+          { start = zzMarkedPos-2; yybegin(BLOCK_COMMENT);
+          }
+        case 27: break;
+        case 11:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 28: break;
         case 12:
           { addToken(TokenTypes.RESERVED_WORD);
           }
+        case 29: break;
+        case 13:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
+          }
+        case 30: break;
+        case 14:
+          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+          }
+        case 31: break;
+        case 15:
+          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
+          }
+        case 32: break;
+        case 16:
+          { addToken(TokenTypes.FUNCTION);
+          }
         case 33: break;
-        case 9:
-          {
+        case 17:
+          { addToken(TokenTypes.RESERVED_WORD_2);
           }
         case 34: break;
         default:

@@ -668,52 +668,52 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 8:
-          { addToken(TokenTypes.MARKUP_TAG_DELIMITER);
-          }
-        case 10: break;
-        case 3:
-          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
-          }
-        case 11: break;
-        case 5:
-          { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
-          }
-        case 12: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 13: break;
-        case 4:
-          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
-          }
-        case 14: break;
-        case 7:
-          { addToken(TokenTypes.IDENTIFIER); /* Unhandled chars, not likely */
-          }
-        case 15: break;
+        case 10: break;
         case 2:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 16: break;
-        case 9:
-          { addToken(TokenTypes.OPERATOR);
+        case 11: break;
+        case 3:
+          { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
           }
-        case 17: break;
+        case 12: break;
+        case 4:
+          { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
+          }
+        case 13: break;
+        case 5:
+          { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+          }
+        case 14: break;
         case 6:
           { addToken(TokenTypes.MARKUP_TAG_NAME);
+          }
+        case 15: break;
+        case 7:
+          { addToken(TokenTypes.IDENTIFIER); /* Unhandled chars, not likely */
+          }
+        case 16: break;
+        case 8:
+          { addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+          }
+        case 17: break;
+        case 9:
+          { addToken(TokenTypes.OPERATOR);
           }
         case 18: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case INTAG: {
-              addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }
-            case 41: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
+            }
+            case 41: break;
+            case INTAG: {
+              addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
             }
             case 42: break;
             default:

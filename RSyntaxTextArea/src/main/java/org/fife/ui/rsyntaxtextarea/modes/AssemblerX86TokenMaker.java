@@ -1845,60 +1845,60 @@ public class AssemblerX86TokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 9:
-          { addToken(TokenTypes.PREPROCESSOR);
+        case 1:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 15: break;
-        case 4:
-          { addToken(TokenTypes.ERROR_CHAR); /*addNullToken(); return firstToken;*/
+        case 2:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
         case 16: break;
         case 3:
           { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
           }
         case 17: break;
-        case 14:
-          { addToken(TokenTypes.DATA_TYPE);
+        case 4:
+          { addToken(TokenTypes.ERROR_CHAR); /*addNullToken(); return firstToken;*/
           }
         case 18: break;
-        case 11:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 19: break;
-        case 2:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
-          }
-        case 20: break;
-        case 8:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 21: break;
-        case 13:
-          { addToken(TokenTypes.VARIABLE);
-          }
-        case 22: break;
-        case 12:
-          { addToken(TokenTypes.LITERAL_CHAR);
-          }
-        case 23: break;
-        case 1:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 24: break;
-        case 6:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 25: break;
         case 5:
           { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
           }
-        case 26: break;
+        case 19: break;
+        case 6:
+          { addToken(TokenTypes.WHITESPACE);
+          }
+        case 20: break;
         case 7:
           { addToken(TokenTypes.OPERATOR);
           }
-        case 27: break;
+        case 21: break;
+        case 8:
+          { addToken(TokenTypes.FUNCTION);
+          }
+        case 22: break;
+        case 9:
+          { addToken(TokenTypes.PREPROCESSOR);
+          }
+        case 23: break;
         case 10:
           { addToken(TokenTypes.RESERVED_WORD);
+          }
+        case 24: break;
+        case 11:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 25: break;
+        case 12:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 26: break;
+        case 13:
+          { addToken(TokenTypes.VARIABLE);
+          }
+        case 27: break;
+        case 14:
+          { addToken(TokenTypes.DATA_TYPE);
           }
         case 28: break;
         default:

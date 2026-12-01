@@ -992,52 +992,52 @@ public class TclTokenMaker extends AbstractJFlexCTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 9:
-          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
-          }
-        case 14: break;
-        case 10:
-          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
-          }
-        case 15: break;
-        case 6:
-          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-          }
-        case 16: break;
-        case 11:
-          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
-          }
-        case 17: break;
-        case 12:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 18: break;
-        case 3:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
-          }
-        case 19: break;
-        case 2:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 20: break;
         case 1:
           { addToken(TokenTypes.ERROR_IDENTIFIER);
           }
-        case 21: break;
-        case 5:
-          { addToken(TokenTypes.WHITESPACE);
+        case 14: break;
+        case 2:
+          { addToken(TokenTypes.IDENTIFIER);
           }
-        case 22: break;
+        case 15: break;
+        case 3:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+          }
+        case 16: break;
         case 4:
           { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
           }
-        case 23: break;
+        case 17: break;
+        case 5:
+          { addToken(TokenTypes.WHITESPACE);
+          }
+        case 18: break;
+        case 6:
+          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+          }
+        case 19: break;
+        case 7:
+          { addToken(TokenTypes.OPERATOR);
+          }
+        case 20: break;
         case 8:
           { addToken(TokenTypes.SEPARATOR);
           }
+        case 21: break;
+        case 9:
+          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
+          }
+        case 22: break;
+        case 10:
+          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+          }
+        case 23: break;
+        case 11:
+          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
+          }
         case 24: break;
-        case 7:
-          { addToken(TokenTypes.OPERATOR);
+        case 12:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
         case 25: break;
         case 13:

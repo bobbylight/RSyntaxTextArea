@@ -648,46 +648,42 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 9:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
+        case 1:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 12: break;
-        case 8:
-          { int temp = zzStartRead;
-									addToken(temp, temp, TokenTypes.SEPARATOR);
-									addToken(temp + 1, temp + 1, TokenTypes.IDENTIFIER);
+        case 2:
+          { addToken(TokenTypes.WHITESPACE);
           }
         case 13: break;
         case 3:
           { start = zzMarkedPos-1; yybegin(EOL_COMMENT);
           }
         case 14: break;
-        case 7:
-          { addToken(TokenTypes.FUNCTION);
+        case 4:
+          { addToken(TokenTypes.SEPARATOR);
           }
         case 15: break;
-        case 1:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 16: break;
         case 5:
           { addNullToken(); return firstToken;
           }
+        case 16: break;
+        case 6:
+          {
+          }
         case 17: break;
-        case 11:
-          { int temp = zzStartRead;
-							addToken(temp, temp+5, TokenTypes.RESERVED_WORD);
-							addToken(temp+6, temp+6, TokenTypes.SEPARATOR);
-							addToken(temp+7, zzMarkedPos-2, TokenTypes.RESERVED_WORD);
-							addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
+        case 7:
+          { addToken(TokenTypes.FUNCTION);
           }
         case 18: break;
-        case 2:
-          { addToken(TokenTypes.WHITESPACE);
+        case 8:
+          { int temp = zzStartRead;
+									addToken(temp, temp, TokenTypes.SEPARATOR);
+									addToken(temp + 1, temp + 1, TokenTypes.IDENTIFIER);
           }
         case 19: break;
-        case 4:
-          { addToken(TokenTypes.SEPARATOR);
+        case 9:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
         case 20: break;
         case 10:
@@ -698,20 +694,24 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
 							addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
           }
         case 21: break;
-        case 6:
-          {
+        case 11:
+          { int temp = zzStartRead;
+							addToken(temp, temp+5, TokenTypes.RESERVED_WORD);
+							addToken(temp+6, temp+6, TokenTypes.SEPARATOR);
+							addToken(temp+7, zzMarkedPos-2, TokenTypes.RESERVED_WORD);
+							addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
           }
         case 22: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case EOL_COMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }
-            case 43: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
+            }
+            case 43: break;
+            case EOL_COMMENT: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
             case 44: break;
             default:

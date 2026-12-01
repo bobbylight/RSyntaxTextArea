@@ -596,36 +596,36 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 8:
-          { int temp=zzStartRead; addToken(start, zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addToken(temp, zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos;
+        case 1:
+          { addToken(TokenTypes.RESERVED_WORD);
           }
         case 9: break;
         case 2:
           { start = zzMarkedPos; addToken(TokenTypes.OPERATOR); yybegin(VALUE);
           }
         case 10: break;
-        case 6:
-          { addToken(start, zzMarkedPos-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); start = zzMarkedPos;
+        case 3:
+          { addToken(TokenTypes.WHITESPACE);
           }
         case 11: break;
         case 4:
           { addToken(TokenTypes.COMMENT_EOL);
           }
         case 12: break;
+        case 5:
+          {
+          }
+        case 13: break;
+        case 6:
+          { addToken(start, zzMarkedPos-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); start = zzMarkedPos;
+          }
+        case 14: break;
         case 7:
           { addToken(start, zzEndRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
           }
-        case 13: break;
-        case 3:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 14: break;
-        case 1:
-          { addToken(TokenTypes.RESERVED_WORD);
-          }
         case 15: break;
-        case 5:
-          {
+        case 8:
+          { int temp=zzStartRead; addToken(start, zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addToken(temp, zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos;
           }
         case 16: break;
         default:

@@ -841,80 +841,80 @@ public class LuaTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 11:
-          { start = zzMarkedPos-2; yybegin(LONGSTRING);
-          }
-        case 20: break;
-        case 6:
-          { addToken(TokenTypes.SEPARATOR);
-          }
-        case 21: break;
-        case 14:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 22: break;
-        case 2:
-          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
-          }
-        case 23: break;
-        case 19:
-          { addToken(TokenTypes.DATA_TYPE);
-          }
-        case 24: break;
-        case 17:
-          { start = zzMarkedPos-4; yybegin(MLC);
-          }
-        case 25: break;
-        case 18:
-          { addToken(TokenTypes.LITERAL_BOOLEAN);
-          }
-        case 26: break;
-        case 16:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 27: break;
-        case 10:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 28: break;
-        case 5:
-          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-          }
-        case 29: break;
-        case 7:
-          { addToken(TokenTypes.OPERATOR);
-          }
-        case 30: break;
-        case 3:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 31: break;
-        case 15:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
-          }
-        case 32: break;
-        case 4:
-          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
-          }
-        case 33: break;
-        case 9:
-          { addToken(TokenTypes.LITERAL_CHAR);
-          }
-        case 34: break;
-        case 13:
-          { addToken(TokenTypes.RESERVED_WORD);
-          }
-        case 35: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 36: break;
+        case 20: break;
+        case 2:
+          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+          }
+        case 21: break;
+        case 3:
+          { addToken(TokenTypes.WHITESPACE);
+          }
+        case 22: break;
+        case 4:
+          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
+          }
+        case 23: break;
+        case 5:
+          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+          }
+        case 24: break;
+        case 6:
+          { addToken(TokenTypes.SEPARATOR);
+          }
+        case 25: break;
+        case 7:
+          { addToken(TokenTypes.OPERATOR);
+          }
+        case 26: break;
+        case 8:
+          {
+          }
+        case 27: break;
+        case 9:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 28: break;
+        case 10:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 29: break;
+        case 11:
+          { start = zzMarkedPos-2; yybegin(LONGSTRING);
+          }
+        case 30: break;
         case 12:
           { start = zzMarkedPos-2; yybegin(LINECOMMENT);
           }
+        case 31: break;
+        case 13:
+          { addToken(TokenTypes.RESERVED_WORD);
+          }
+        case 32: break;
+        case 14:
+          { addToken(TokenTypes.FUNCTION);
+          }
+        case 33: break;
+        case 15:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
+          }
+        case 34: break;
+        case 16:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 35: break;
+        case 17:
+          { start = zzMarkedPos-4; yybegin(MLC);
+          }
+        case 36: break;
+        case 18:
+          { addToken(TokenTypes.LITERAL_BOOLEAN);
+          }
         case 37: break;
-        case 8:
-          {
+        case 19:
+          { addToken(TokenTypes.DATA_TYPE);
           }
         case 38: break;
         default:
@@ -925,16 +925,16 @@ public class LuaTokenMaker extends AbstractJFlexTokenMaker {
               addNullToken(); return firstToken;
             }
             case 200: break;
+            case MLC: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
+            }
+            case 201: break;
             case LONGSTRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
             }
-            case 201: break;
+            case 202: break;
             case LINECOMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); return firstToken;
-            }
-            case 202: break;
-            case MLC: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
             }
             case 203: break;
             default:

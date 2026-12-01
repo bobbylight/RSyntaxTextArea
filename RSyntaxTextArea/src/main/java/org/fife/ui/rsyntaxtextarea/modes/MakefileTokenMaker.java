@@ -714,26 +714,42 @@ public class MakefileTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 17:
-          { addToken(TokenTypes.LITERAL_BACKQUOTE);
+        case 1:
+          { addToken(TokenTypes.IDENTIFIER);
           }
         case 21: break;
         case 2:
           { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
         case 22: break;
-        case 19:
-          { varDepths.push(Boolean.FALSE);
+        case 3:
+          { addToken(TokenTypes.WHITESPACE);
           }
         case 23: break;
-        case 18:
-          { varDepths.push(Boolean.TRUE);
+        case 4:
+          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
           }
         case 24: break;
+        case 5:
+          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+          }
+        case 25: break;
+        case 6:
+          { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
+          }
+        case 26: break;
+        case 7:
+          { addToken(TokenTypes.OPERATOR);
+          }
+        case 27: break;
+        case 8:
+          {
+          }
+        case 28: break;
         case 9:
           { int temp1 = zzStartRead; int temp2 = zzMarkedPos; addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addToken(temp1, temp2-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
           }
-        case 25: break;
+        case 29: break;
         case 10:
           { if (!varDepths.empty() && Boolean.FALSE.equals(varDepths.peek())) {
 								varDepths.pop();
@@ -742,39 +758,7 @@ public class MakefileTokenMaker extends AbstractJFlexTokenMaker {
 								}
 							}
           }
-        case 26: break;
-        case 16:
-          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-          }
-        case 27: break;
-        case 5:
-          { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-          }
-        case 28: break;
-        case 7:
-          { addToken(TokenTypes.OPERATOR);
-          }
-        case 29: break;
-        case 13:
-          { if (varDepths==null) { varDepths = new Stack<>(); } else { varDepths.clear(); } varDepths.push(Boolean.TRUE); start = zzMarkedPos-2; yybegin(VAR);
-          }
         case 30: break;
-        case 3:
-          { addToken(TokenTypes.WHITESPACE);
-          }
-        case 31: break;
-        case 4:
-          { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
-          }
-        case 32: break;
-        case 12:
-          { addToken(TokenTypes.PREPROCESSOR);
-          }
-        case 33: break;
-        case 6:
-          { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-          }
-        case 34: break;
         case 11:
           { if (!varDepths.empty() && Boolean.TRUE.equals(varDepths.peek())) {
 								varDepths.pop();
@@ -783,37 +767,53 @@ public class MakefileTokenMaker extends AbstractJFlexTokenMaker {
 								}
 							}
           }
-        case 35: break;
-        case 15:
-          { addToken(TokenTypes.LITERAL_CHAR);
+        case 31: break;
+        case 12:
+          { addToken(TokenTypes.PREPROCESSOR);
           }
-        case 36: break;
-        case 20:
-          { addToken(TokenTypes.RESERVED_WORD);
+        case 32: break;
+        case 13:
+          { if (varDepths==null) { varDepths = new Stack<>(); } else { varDepths.clear(); } varDepths.push(Boolean.TRUE); start = zzMarkedPos-2; yybegin(VAR);
           }
-        case 37: break;
+        case 33: break;
         case 14:
           { if (varDepths==null) { varDepths = new Stack<>(); } else { varDepths.clear(); } varDepths.push(Boolean.FALSE); start = zzMarkedPos-2; yybegin(VAR);
           }
+        case 34: break;
+        case 15:
+          { addToken(TokenTypes.LITERAL_CHAR);
+          }
+        case 35: break;
+        case 16:
+          { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+          }
+        case 36: break;
+        case 17:
+          { addToken(TokenTypes.LITERAL_BACKQUOTE);
+          }
+        case 37: break;
+        case 18:
+          { varDepths.push(Boolean.TRUE);
+          }
         case 38: break;
-        case 1:
-          { addToken(TokenTypes.IDENTIFIER);
+        case 19:
+          { varDepths.push(Boolean.FALSE);
           }
         case 39: break;
-        case 8:
-          {
+        case 20:
+          { addToken(TokenTypes.RESERVED_WORD);
           }
         case 40: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case VAR: {
-              addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addNullToken(); return firstToken;
-            }
-            case 127: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
+            }
+            case 127: break;
+            case VAR: {
+              addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addNullToken(); return firstToken;
             }
             case 128: break;
             default:

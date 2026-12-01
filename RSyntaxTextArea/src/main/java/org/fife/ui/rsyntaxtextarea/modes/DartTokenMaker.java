@@ -1928,155 +1928,42 @@ public class DartTokenMaker extends AbstractJFlexCTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 17:
-          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+        case 1:
+          {
           }
         case 38: break;
-        case 23:
-          { /* Skip all escaped chars. */
-          }
-        case 39: break;
         case 2:
           { addToken(TokenTypes.ERROR_IDENTIFIER);
           }
-        case 40: break;
-        case 31:
-          { addToken(start,zzStartRead+2, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(YYINITIAL);
-          }
-        case 41: break;
-        case 13:
-          { int type = validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
-          }
-        case 42: break;
-        case 25:
-          { /* Invalid latin-1 character \xXX */ validJSString = false;
-          }
-        case 43: break;
-        case 29:
-          { addToken(TokenTypes.FUNCTION);
-          }
-        case 44: break;
-        case 12:
-          { /* Line ending in '\' => continue to next line. */
-								if (validJSString) {
-									addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
-									addEndToken(INTERNAL_IN_JS_CHAR_VALID);
-								}
-								else {
-									addToken(start,zzStartRead, TokenTypes.ERROR_CHAR);
-									addEndToken(INTERNAL_IN_JS_CHAR_INVALID);
-								}
-								return firstToken;
-          }
-        case 45: break;
-        case 33:
-          { addToken(TokenTypes.COMMENT_MULTILINE);
-          }
-        case 46: break;
-        case 18:
-          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
-          }
-        case 47: break;
-        case 7:
-          { addToken(TokenTypes.SEPARATOR);
-          }
-        case 48: break;
-        case 4:
-          { addToken(TokenTypes.IDENTIFIER);
-          }
-        case 49: break;
-        case 20:
-          { start = zzMarkedPos-2; yybegin(JS_MLC);
-          }
-        case 50: break;
-        case 32:
-          { addToken(start,zzStartRead+2, TokenTypes.LITERAL_CHAR); yybegin(YYINITIAL);
-          }
-        case 51: break;
-        case 5:
-          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
-          }
-        case 52: break;
-        case 30:
-          { start = zzMarkedPos-3; yybegin(DART_MULTILINE_STRING_DOUBLE);
-          }
-        case 53: break;
-        case 21:
-          { addToken(TokenTypes.ANNOTATION);
-          }
-        case 54: break;
-        case 36:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
-          }
-        case 55: break;
-        case 19:
-          { start = zzMarkedPos-2; yybegin(JS_EOL_COMMENT);
-          }
-        case 56: break;
-        case 16:
-          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
-          }
-        case 57: break;
-        case 14:
-          { /* Skip escaped chars, handles case: '\"""'. */
-          }
-        case 58: break;
-        case 37:
-          { addToken(TokenTypes.RESERVED_WORD_2);
-          }
-        case 59: break;
-        case 27:
-          { start = zzMarkedPos-3; yybegin(DART_MULTILINE_STRING_SINGLE);
-          }
-        case 60: break;
-        case 34:
-          { addToken(TokenTypes.LITERAL_BOOLEAN);
-          }
-        case 61: break;
-        case 26:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
-          }
-        case 62: break;
-        case 9:
-          { start = zzMarkedPos-1; validJSString = true; yybegin(JS_STRING);
-          }
-        case 63: break;
-        case 24:
-          { /* Invalid Unicode character \\uXXXX */ validJSString = false;
-          }
-        case 64: break;
-        case 15:
-          { /* Skip escaped chars, handles case: "\'''". */
-          }
-        case 65: break;
-        case 8:
-          { start = zzMarkedPos-1; validJSString = true; yybegin(JS_CHAR);
-          }
-        case 66: break;
+        case 39: break;
         case 3:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 67: break;
-        case 22:
-          { addToken(TokenTypes.RESERVED_WORD);
+        case 40: break;
+        case 4:
+          { addToken(TokenTypes.IDENTIFIER);
           }
-        case 68: break;
-        case 11:
-          { int type = validJSString ? TokenTypes.LITERAL_STRING_DOUBLE_QUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
+        case 41: break;
+        case 5:
+          { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
-        case 69: break;
-        case 28:
-          { addToken(TokenTypes.DATA_TYPE);
-          }
-        case 70: break;
+        case 42: break;
         case 6:
           { addToken(TokenTypes.OPERATOR);
           }
-        case 71: break;
-        case 35:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
+        case 43: break;
+        case 7:
+          { addToken(TokenTypes.SEPARATOR);
           }
-        case 72: break;
+        case 44: break;
+        case 8:
+          { start = zzMarkedPos-1; validJSString = true; yybegin(JS_CHAR);
+          }
+        case 45: break;
+        case 9:
+          { start = zzMarkedPos-1; validJSString = true; yybegin(JS_STRING);
+          }
+        case 46: break;
         case 10:
           { /* Line ending in '\' => continue to next line. */
 								if (validJSString) {
@@ -2089,37 +1976,150 @@ public class DartTokenMaker extends AbstractJFlexCTokenMaker {
 								}
 								return firstToken;
           }
+        case 47: break;
+        case 11:
+          { int type = validJSString ? TokenTypes.LITERAL_STRING_DOUBLE_QUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
+          }
+        case 48: break;
+        case 12:
+          { /* Line ending in '\' => continue to next line. */
+								if (validJSString) {
+									addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
+									addEndToken(INTERNAL_IN_JS_CHAR_VALID);
+								}
+								else {
+									addToken(start,zzStartRead, TokenTypes.ERROR_CHAR);
+									addEndToken(INTERNAL_IN_JS_CHAR_INVALID);
+								}
+								return firstToken;
+          }
+        case 49: break;
+        case 13:
+          { int type = validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
+          }
+        case 50: break;
+        case 14:
+          { /* Skip escaped chars, handles case: '\"""'. */
+          }
+        case 51: break;
+        case 15:
+          { /* Skip escaped chars, handles case: "\'''". */
+          }
+        case 52: break;
+        case 16:
+          { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
+          }
+        case 53: break;
+        case 17:
+          { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
+          }
+        case 54: break;
+        case 18:
+          { addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL);
+          }
+        case 55: break;
+        case 19:
+          { start = zzMarkedPos-2; yybegin(JS_EOL_COMMENT);
+          }
+        case 56: break;
+        case 20:
+          { start = zzMarkedPos-2; yybegin(JS_MLC);
+          }
+        case 57: break;
+        case 21:
+          { addToken(TokenTypes.ANNOTATION);
+          }
+        case 58: break;
+        case 22:
+          { addToken(TokenTypes.RESERVED_WORD);
+          }
+        case 59: break;
+        case 23:
+          { /* Skip all escaped chars. */
+          }
+        case 60: break;
+        case 24:
+          { /* Invalid Unicode character \\uXXXX */ validJSString = false;
+          }
+        case 61: break;
+        case 25:
+          { /* Invalid latin-1 character \xXX */ validJSString = false;
+          }
+        case 62: break;
+        case 26:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
+          }
+        case 63: break;
+        case 27:
+          { start = zzMarkedPos-3; yybegin(DART_MULTILINE_STRING_SINGLE);
+          }
+        case 64: break;
+        case 28:
+          { addToken(TokenTypes.DATA_TYPE);
+          }
+        case 65: break;
+        case 29:
+          { addToken(TokenTypes.FUNCTION);
+          }
+        case 66: break;
+        case 30:
+          { start = zzMarkedPos-3; yybegin(DART_MULTILINE_STRING_DOUBLE);
+          }
+        case 67: break;
+        case 31:
+          { addToken(start,zzStartRead+2, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(YYINITIAL);
+          }
+        case 68: break;
+        case 32:
+          { addToken(start,zzStartRead+2, TokenTypes.LITERAL_CHAR); yybegin(YYINITIAL);
+          }
+        case 69: break;
+        case 33:
+          { addToken(TokenTypes.COMMENT_MULTILINE);
+          }
+        case 70: break;
+        case 34:
+          { addToken(TokenTypes.LITERAL_BOOLEAN);
+          }
+        case 71: break;
+        case 35:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
+          }
+        case 72: break;
+        case 36:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
+          }
         case 73: break;
-        case 1:
-          {
+        case 37:
+          { addToken(TokenTypes.RESERVED_WORD_2);
           }
         case 74: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
             switch (zzLexicalState) {
-            case JS_STRING: {
-              addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-            }
-            case 610: break;
-            case JS_CHAR: {
-              addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
-            }
-            case 611: break;
-            case DART_MULTILINE_STRING_DOUBLE: {
-              addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }
-            case 612: break;
-            case JS_EOL_COMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }
-            case 613: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 614: break;
+            case 610: break;
+            case JS_STRING: {
+              addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+            }
+            case 611: break;
+            case JS_CHAR: {
+              addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
+            }
+            case 612: break;
             case JS_MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken;
+            }
+            case 613: break;
+            case JS_EOL_COMMENT: {
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
+            }
+            case 614: break;
+            case DART_MULTILINE_STRING_DOUBLE: {
+              addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
             }
             case 615: break;
             case DART_MULTILINE_STRING_SINGLE: {
