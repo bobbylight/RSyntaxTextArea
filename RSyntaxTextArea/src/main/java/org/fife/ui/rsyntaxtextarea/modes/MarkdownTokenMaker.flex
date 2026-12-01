@@ -391,7 +391,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 // HTML-specific stuff.
 Whitespace					= ([ \t\f]+)
-LineTerminator				= ([\n])
 Identifier					= ([^ \t\n<&*`_~][^ \t\n<&*`~]*)
 EntityReference					= ([&][^; \t]*[;]?)
 InTagIdentifier				= ([^ \t\n\"\'/=>]+)
@@ -553,7 +552,6 @@ EmailAddress            = ([^@]+@[^@]+\.[^@]+)
 								}
 	"<"							{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
 	"</"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
-	{LineTerminator}			{ addNullToken(); return firstToken; }
 	{Identifier}				{ addToken(TokenTypes.IDENTIFIER); } // Catches everything.
 	{EntityReference}			{ addToken(TokenTypes.MARKUP_ENTITY_REFERENCE); }
 	{Whitespace}				{ addToken(TokenTypes.WHITESPACE); }

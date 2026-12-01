@@ -55,9 +55,11 @@ abstract class AbstractJFlexTokenMakerTest extends AbstractTokenMakerTest {
 	public void testCommon_yycharat() {
 		TokenMaker tm = createTokenMaker();
 		if (tm instanceof AbstractJFlexTokenMaker) {
-			Segment segment = createSegment("foo\nbar");
+			// Like RSyntaxDocument's segments, the line ("foo") is part of a
+			// larger array
+			Segment segment = new Segment("foo\nbar".toCharArray(), 0, 3);
 			tm.getTokenList(segment, TokenTypes.NULL, 0);
-			// We always parse entire lines so the next token is empty
+			// We always parse entire lines, so this is the character after the line
 			Assertions.assertEquals('\n', ((AbstractJFlexTokenMaker)tm).yycharat(0));
 		}
 	}

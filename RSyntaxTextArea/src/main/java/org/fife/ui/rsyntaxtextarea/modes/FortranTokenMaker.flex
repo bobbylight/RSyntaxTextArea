@@ -204,7 +204,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 %}
 
-LineTerminator			= (\n)
 WhiteSpace			= ([ \t\f])
 
 Column1CommentBegin		= ([C\*])
@@ -400,7 +399,6 @@ Boolean				= (\.(true|false)\.)
 
 <YYINITIAL> {
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{WhiteSpace}+					{ addToken(TokenTypes.WHITESPACE); }
 
@@ -460,13 +458,11 @@ Boolean				= (\.(true|false)\.)
 <CHAR> {
 	[^\'\n]*						{}
 	\'							{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); }
-	\n							{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 }
 
 <STRING> {
 	[^\"\n]*						{}
 	\"							{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
-	\n							{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 }

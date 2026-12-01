@@ -264,7 +264,6 @@ WhiteSpace				= ([ \t\f])
 	[^\n\\\"]+			{}
 	\\.?				{ /* Skip escaped chars. */ }
 	\"					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 }
 
@@ -272,6 +271,5 @@ WhiteSpace				= ([ \t\f])
 	[^\n\\\']+			{}
 	\\.?					{ /* Skip escaped single quotes only, but this should still work. */ }
 	\'					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 }

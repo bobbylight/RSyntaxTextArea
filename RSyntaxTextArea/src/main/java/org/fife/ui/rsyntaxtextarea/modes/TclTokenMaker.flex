@@ -194,7 +194,6 @@ NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\
 IdentifierStart					= ({Letter}|"_"|"$")
 IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
 
-LineTerminator				= (\n)
 WhiteSpace				= ([ \t\f])
 
 UnclosedStringLiteral		= ([\"]([\\].|[^\\\"])*[^\"]?)
@@ -353,7 +352,6 @@ ErrorIdentifier			= ({NonSeparator}+)
 
 <YYINITIAL> {
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{Identifier}					{ addToken(TokenTypes.IDENTIFIER); }
 

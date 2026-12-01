@@ -277,7 +277,6 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 %}
 
 Whitespace			= ([ \t\f])
-LineTerminator			= ([\n])
 UnclosedString		= ([\"][^\"]*)
 UnclosedChar		= ([\'][^\']*)
 
@@ -302,7 +301,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	"<!"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG_START); }
 	"<"							{ addToken(TokenTypes.IDENTIFIER); }
 	{Whitespace}+				{ addToken(TokenTypes.WHITESPACE); }
-	{LineTerminator} |
 	<<EOF>>						{ addNullToken(); return firstToken; }
 }
 
@@ -312,7 +310,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	[hwf]						{}
 	"-->"						{ int temp = zzMarkedPos; addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT); start = temp; yybegin(prevState); }
 	"-"							{}
-	{LineTerminator} |
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_COMMENT - prevState); return firstToken; }
 }
 

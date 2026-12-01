@@ -85,12 +85,11 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
 
   private static final String ZZ_ACTION_PACKED_0 =
     "\2\0\2\1\1\2\1\3\1\1\1\4\1\5\4\6"+
-    "\1\7\1\10\1\11\2\10\4\0\2\10\4\0\2\10"+
-    "\2\0\1\12\1\0\1\10\3\0\1\10\1\13\2\0"+
-    "\1\14";
+    "\1\7\1\10\2\7\4\0\2\7\4\0\2\7\2\0"+
+    "\1\11\1\0\1\7\3\0\1\7\1\12\2\0\1\13";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[43];
+    int [] result = new int[42];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -116,14 +115,14 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
 
   private static final String ZZ_ROWMAP_PACKED_0 =
     "\0\0\0\33\0\66\0\121\0\66\0\66\0\154\0\66"+
-    "\0\66\0\207\0\242\0\275\0\330\0\66\0\363\0\66"+
-    "\0\u010e\0\u0129\0\u0144\0\u015f\0\u017a\0\u0195\0\u01b0\0\u01cb"+
-    "\0\u01e6\0\u0201\0\u021c\0\u0237\0\u0252\0\u026d\0\u0288\0\u02a3"+
-    "\0\u02be\0\u02d9\0\u02f4\0\u030f\0\u02be\0\u032a\0\u0345\0\66"+
-    "\0\u0360\0\u037b\0\66";
+    "\0\66\0\207\0\242\0\275\0\330\0\363\0\66\0\u010e"+
+    "\0\u0129\0\u0144\0\u015f\0\u017a\0\u0195\0\u01b0\0\u01cb\0\u01e6"+
+    "\0\u0201\0\u021c\0\u0237\0\u0252\0\u026d\0\u0288\0\u02a3\0\u02be"+
+    "\0\u02d9\0\u02f4\0\u030f\0\u02be\0\u032a\0\u0345\0\66\0\u0360"+
+    "\0\u037b\0\66";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[43];
+    int [] result = new int[42];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -148,34 +147,34 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
   private static final String ZZ_TRANS_PACKED_0 =
     "\1\3\2\4\1\5\1\6\3\3\10\4\1\3\1\4"+
     "\1\3\1\7\1\10\3\4\1\10\1\4\1\11\10\12"+
-    "\1\13\3\12\1\14\4\12\1\15\10\12\1\16\34\0"+
-    "\2\4\5\0\10\4\1\0\1\4\3\0\3\4\1\0"+
-    "\1\4\2\0\2\17\1\0\1\20\3\0\7\17\1\21"+
-    "\1\0\1\17\3\0\1\22\2\17\1\0\1\17\1\0"+
-    "\10\12\1\0\3\12\1\0\4\12\1\0\10\12\12\0"+
-    "\1\23\32\0\1\24\3\0\1\25\36\0\1\26\12\0"+
-    "\2\17\5\0\10\17\1\0\1\17\3\0\3\17\1\0"+
-    "\1\17\2\0\2\17\5\0\10\17\1\0\1\17\3\0"+
-    "\2\17\1\27\1\0\1\17\2\0\2\17\5\0\7\17"+
-    "\1\30\1\0\1\17\3\0\3\17\1\0\1\17\12\0"+
-    "\1\31\33\0\1\32\36\0\1\33\35\0\1\34\12\0"+
-    "\2\17\5\0\10\17\1\0\1\17\3\0\3\17\1\0"+
-    "\1\35\2\0\2\17\5\0\10\17\1\0\1\17\3\0"+
-    "\1\17\1\36\1\17\1\0\1\17\13\0\1\37\40\0"+
-    "\1\40\31\0\1\32\35\0\1\41\11\0\2\17\5\0"+
-    "\10\17\1\0\1\17\3\0\3\17\1\42\1\17\2\0"+
-    "\2\17\5\0\5\17\1\43\2\17\1\0\1\17\3\0"+
-    "\3\17\1\0\1\17\14\0\1\32\4\0\1\40\20\0"+
-    "\1\44\25\0\1\41\1\45\1\0\2\45\12\41\1\45"+
-    "\1\41\1\45\2\0\3\41\1\0\1\41\2\0\2\46"+
-    "\5\0\10\46\1\0\1\46\3\0\3\46\1\0\1\46"+
-    "\2\0\2\17\5\0\10\17\1\0\1\17\3\0\2\17"+
-    "\1\47\1\0\1\17\7\0\1\41\25\0\2\46\5\0"+
-    "\10\46\1\0\1\46\2\0\1\50\3\46\1\0\1\46"+
-    "\2\0\2\17\5\0\10\17\1\0\1\17\3\0\3\17"+
-    "\1\51\1\17\2\0\2\52\5\0\10\52\1\0\1\52"+
-    "\3\0\3\52\1\0\1\52\2\0\2\52\5\0\10\52"+
-    "\1\0\1\52\2\0\1\53\3\52\1\0\1\52\1\0";
+    "\1\13\3\12\1\14\4\12\1\15\10\12\35\0\2\4"+
+    "\5\0\10\4\1\0\1\4\3\0\3\4\1\0\1\4"+
+    "\2\0\2\16\1\0\1\17\3\0\7\16\1\20\1\0"+
+    "\1\16\3\0\1\21\2\16\1\0\1\16\1\0\10\12"+
+    "\1\0\3\12\1\0\4\12\1\0\10\12\12\0\1\22"+
+    "\32\0\1\23\3\0\1\24\36\0\1\25\12\0\2\16"+
+    "\5\0\10\16\1\0\1\16\3\0\3\16\1\0\1\16"+
+    "\2\0\2\16\5\0\10\16\1\0\1\16\3\0\2\16"+
+    "\1\26\1\0\1\16\2\0\2\16\5\0\7\16\1\27"+
+    "\1\0\1\16\3\0\3\16\1\0\1\16\12\0\1\30"+
+    "\33\0\1\31\36\0\1\32\35\0\1\33\12\0\2\16"+
+    "\5\0\10\16\1\0\1\16\3\0\3\16\1\0\1\34"+
+    "\2\0\2\16\5\0\10\16\1\0\1\16\3\0\1\16"+
+    "\1\35\1\16\1\0\1\16\13\0\1\36\40\0\1\37"+
+    "\31\0\1\31\35\0\1\40\11\0\2\16\5\0\10\16"+
+    "\1\0\1\16\3\0\3\16\1\41\1\16\2\0\2\16"+
+    "\5\0\5\16\1\42\2\16\1\0\1\16\3\0\3\16"+
+    "\1\0\1\16\14\0\1\31\4\0\1\37\20\0\1\43"+
+    "\25\0\1\40\1\44\1\0\2\44\12\40\1\44\1\40"+
+    "\1\44\2\0\3\40\1\0\1\40\2\0\2\45\5\0"+
+    "\10\45\1\0\1\45\3\0\3\45\1\0\1\45\2\0"+
+    "\2\16\5\0\10\16\1\0\1\16\3\0\2\16\1\46"+
+    "\1\0\1\16\7\0\1\40\25\0\2\45\5\0\10\45"+
+    "\1\0\1\45\2\0\1\47\3\45\1\0\1\45\2\0"+
+    "\2\16\5\0\10\16\1\0\1\16\3\0\3\16\1\50"+
+    "\1\16\2\0\2\51\5\0\10\51\1\0\1\51\3\0"+
+    "\3\51\1\0\1\51\2\0\2\51\5\0\10\51\1\0"+
+    "\1\51\2\0\1\52\3\51\1\0\1\51\1\0";
 
   private static int [] zzUnpackTrans() {
     int [] result = new int[918];
@@ -216,12 +215,12 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\2\0\1\11\1\1\2\11\1\1\2\11\4\1\1\11"+
-    "\1\1\1\11\2\1\4\0\2\1\4\0\2\1\2\0"+
-    "\1\1\1\0\1\1\3\0\1\1\1\11\2\0\1\11";
+    "\2\0\1\11\1\1\2\11\1\1\2\11\5\1\1\11"+
+    "\2\1\4\0\2\1\4\0\2\1\2\0\1\1\1\0"+
+    "\1\1\3\0\1\1\1\11\2\0\1\11";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[43];
+    int [] result = new int[42];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -649,64 +648,60 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 10:
+        case 9:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
-        case 13: break;
-        case 9:
+        case 12: break;
+        case 8:
           { int temp = zzStartRead;
 									addToken(temp, temp, TokenTypes.SEPARATOR);
 									addToken(temp + 1, temp + 1, TokenTypes.IDENTIFIER);
           }
-        case 14: break;
+        case 13: break;
         case 3:
           { start = zzMarkedPos-1; yybegin(EOL_COMMENT);
           }
-        case 15: break;
-        case 8:
+        case 14: break;
+        case 7:
           { addToken(TokenTypes.FUNCTION);
           }
-        case 16: break;
+        case 15: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 17: break;
+        case 16: break;
         case 5:
           { addNullToken(); return firstToken;
           }
-        case 18: break;
-        case 12:
+        case 17: break;
+        case 11:
           { int temp = zzStartRead;
 							addToken(temp, temp+5, TokenTypes.RESERVED_WORD);
 							addToken(temp+6, temp+6, TokenTypes.SEPARATOR);
 							addToken(temp+7, zzMarkedPos-2, TokenTypes.RESERVED_WORD);
 							addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
           }
-        case 19: break;
+        case 18: break;
         case 2:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 20: break;
+        case 19: break;
         case 4:
           { addToken(TokenTypes.SEPARATOR);
           }
-        case 21: break;
-        case 7:
-          { addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-          }
-        case 22: break;
-        case 11:
+        case 20: break;
+        case 10:
           { int temp = zzStartRead;
 							addToken(temp, temp+3, TokenTypes.RESERVED_WORD);
 							addToken(temp+4, temp+4, TokenTypes.SEPARATOR);
 							addToken(temp+5, zzMarkedPos-2, TokenTypes.RESERVED_WORD);
 							addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
           }
-        case 23: break;
+        case 21: break;
         case 6:
           {
           }
-        case 24: break;
+        case 22: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
@@ -714,11 +709,11 @@ public class LatexTokenMaker extends AbstractJFlexTokenMaker {
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-            case 44: break;
+            case 43: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 45: break;
+            case 44: break;
             default:
             return null;
             }

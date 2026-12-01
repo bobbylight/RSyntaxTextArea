@@ -68,9 +68,9 @@ public class XMLTokenMaker extends AbstractMarkupTokenMaker {
    * Translates characters to character classes
    */
   private static final String ZZ_CMAP_PACKED =
-    "\11\0\1\20\1\16\1\0\1\15\23\0\1\20\1\24\1\23\1\10"+
-    "\1\37\1\34\1\21\1\36\5\34\1\5\1\6\1\35\7\7\1\13"+
-    "\2\7\1\1\1\22\1\17\1\52\1\33\1\51\1\34\1\30\1\12"+
+    "\11\0\1\17\1\23\1\0\1\15\23\0\1\17\1\24\1\22\1\10"+
+    "\1\37\1\34\1\20\1\36\5\34\1\5\1\6\1\35\7\7\1\13"+
+    "\2\7\1\1\1\21\1\16\1\52\1\33\1\51\1\34\1\30\1\12"+
     "\1\26\1\27\17\2\1\31\6\2\1\25\1\0\1\32\1\0\1\3"+
     "\1\0\4\2\1\47\1\44\1\2\1\40\1\45\2\2\1\46\3\2"+
     "\1\42\2\2\1\43\1\41\2\2\1\50\1\11\2\2\3\0\1\34"+
@@ -89,15 +89,14 @@ public class XMLTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\5\0\2\1\1\0\2\2\1\3\1\4\1\5\1\6"+
-    "\2\1\1\7\4\1\1\10\2\1\1\11\1\1\1\12"+
-    "\1\13\1\14\2\15\1\16\1\17\1\20\1\21\1\22"+
-    "\1\1\1\23\3\1\1\24\1\25\1\4\1\26\1\6"+
-    "\5\0\1\27\5\0\1\30\1\31\5\0\1\32\1\0"+
-    "\1\33\4\0\1\34\1\35\11\0\1\36";
+    "\5\0\2\1\1\0\2\2\1\3\1\4\1\5\11\1"+
+    "\1\6\1\7\1\10\2\11\1\12\1\13\1\14\1\15"+
+    "\1\16\1\1\1\17\3\1\1\20\1\21\1\3\1\22"+
+    "\1\5\5\0\1\23\5\0\1\24\1\25\5\0\1\26"+
+    "\1\0\1\27\4\0\1\30\1\31\11\0\1\32";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[83];
+    int [] result = new int[79];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -124,18 +123,17 @@ public class XMLTokenMaker extends AbstractMarkupTokenMaker {
   private static final String ZZ_ROWMAP_PACKED_0 =
     "\0\0\0\53\0\126\0\201\0\254\0\327\0\u0102\0\u012d"+
     "\0\u0158\0\u0183\0\u01ae\0\u01d9\0\u0204\0\u022f\0\u025a\0\u0285"+
-    "\0\u01ae\0\u02b0\0\u02db\0\u0306\0\u0331\0\u01ae\0\u035c\0\u0387"+
-    "\0\u01ae\0\u03b2\0\u01ae\0\u01ae\0\u01ae\0\u03dd\0\u0408\0\u01ae"+
-    "\0\u01ae\0\u0433\0\u01ae\0\u01ae\0\u045e\0\u01ae\0\u0489\0\u04b4"+
-    "\0\u04df\0\u050a\0\u0535\0\u0560\0\u01ae\0\u01ae\0\u058b\0\u05b6"+
-    "\0\u05e1\0\u060c\0\u0637\0\u01ae\0\u0662\0\u068d\0\u06b8\0\u06e3"+
-    "\0\u070e\0\u0739\0\u01ae\0\u0764\0\u078f\0\u07ba\0\u07e5\0\u0810"+
-    "\0\u01ae\0\u083b\0\u01ae\0\u0866\0\u0891\0\u08bc\0\u08e7\0\u0912"+
-    "\0\u01ae\0\u093d\0\u0968\0\u0993\0\u09be\0\u0912\0\u09e9\0\u0a14"+
-    "\0\u0a3f\0\u0a6a\0\u01ae";
+    "\0\u02b0\0\u02db\0\u0306\0\u0331\0\u035c\0\u0387\0\u03b2\0\u03b2"+
+    "\0\u03b2\0\u03dd\0\u0408\0\u03b2\0\u03b2\0\u0433\0\u03b2\0\u03b2"+
+    "\0\u045e\0\u03b2\0\u0489\0\u04b4\0\u04df\0\u050a\0\u0535\0\u0560"+
+    "\0\u03b2\0\u03b2\0\u058b\0\u05b6\0\u05e1\0\u060c\0\u0637\0\u03b2"+
+    "\0\u0662\0\u068d\0\u06b8\0\u06e3\0\u070e\0\u0739\0\u03b2\0\u0764"+
+    "\0\u078f\0\u07ba\0\u07e5\0\u0810\0\u03b2\0\u083b\0\u03b2\0\u0866"+
+    "\0\u0891\0\u08bc\0\u08e7\0\u0912\0\u03b2\0\u093d\0\u0968\0\u0993"+
+    "\0\u09be\0\u0912\0\u09e9\0\u0a14\0\u0a3f\0\u0a6a\0\u03b2";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[83];
+    int [] result = new int[79];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -158,40 +156,41 @@ public class XMLTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_TRANS = zzUnpackTrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\15\11\1\12\1\13\1\14\1\15\1\16\31\11\5\17"+
-    "\1\20\10\17\1\21\21\17\1\22\3\17\1\23\3\17"+
-    "\1\24\2\17\16\25\1\26\32\25\1\27\1\25\16\30"+
-    "\1\31\1\32\5\30\1\33\4\30\1\34\1\35\17\30"+
-    "\15\36\1\37\1\0\1\36\1\15\2\36\1\40\7\36"+
-    "\1\41\1\36\1\42\1\43\13\36\1\44\23\45\1\46"+
-    "\27\45\36\47\1\46\14\47\32\50\1\51\20\50\16\11"+
-    "\4\0\46\11\1\12\2\0\1\15\1\0\31\11\54\0"+
-    "\4\52\4\0\2\52\11\0\1\53\1\0\4\52\3\0"+
-    "\1\54\2\0\11\52\1\55\16\0\1\15\2\0\1\15"+
-    "\32\0\20\16\1\0\1\16\1\56\30\16\5\17\1\0"+
-    "\10\17\1\0\21\17\1\0\3\17\1\0\3\17\1\0"+
-    "\2\17\5\0\1\57\106\0\1\60\52\0\1\61\3\0"+
-    "\1\62\55\0\1\63\2\0\16\25\1\0\32\25\1\0"+
-    "\1\25\33\0\1\64\17\0\16\30\2\0\5\30\1\0"+
-    "\4\30\2\0\17\30\24\0\1\65\26\0\16\36\1\0"+
-    "\1\36\1\0\2\36\1\0\7\36\1\0\1\36\2\0"+
-    "\13\36\1\0\15\36\1\37\1\0\1\36\1\15\2\36"+
-    "\1\0\7\36\1\0\1\36\2\0\13\36\34\0\1\41"+
-    "\17\0\23\45\1\0\27\45\36\47\1\0\14\47\32\50"+
-    "\1\0\20\50\32\0\1\66\21\0\7\52\1\67\4\52"+
-    "\11\0\4\52\6\0\11\52\7\0\1\70\17\0\1\71"+
-    "\26\0\4\72\4\0\2\72\13\0\4\72\6\0\11\72"+
-    "\35\0\1\73\60\0\1\74\53\0\1\75\56\0\1\76"+
-    "\54\0\1\77\7\0\1\100\100\0\1\101\30\0\1\102"+
-    "\46\0\1\103\73\0\1\104\25\0\7\72\1\105\4\72"+
-    "\11\0\4\72\6\0\11\72\44\0\1\106\11\0\1\107"+
-    "\120\0\1\75\11\0\1\110\51\0\1\111\57\0\1\112"+
-    "\67\0\1\113\34\0\1\114\42\0\1\107\41\0\1\75"+
-    "\44\0\1\115\16\0\1\116\1\110\1\116\1\0\2\116"+
-    "\1\110\1\116\3\110\5\0\2\116\1\0\2\116\4\110"+
-    "\1\116\1\0\1\116\1\110\1\116\12\110\2\116\13\0"+
-    "\1\52\67\0\1\117\34\0\1\120\75\0\1\110\46\0"+
-    "\1\121\34\0\1\72\67\0\1\122\47\0\1\123\25\0";
+    "\15\11\1\12\1\13\1\14\1\15\2\11\1\0\27\11"+
+    "\5\16\1\17\15\16\1\0\14\16\1\20\3\16\1\21"+
+    "\3\16\1\22\2\16\23\23\1\0\25\23\1\24\1\23"+
+    "\16\25\1\26\4\25\1\0\1\25\1\27\4\25\1\30"+
+    "\1\31\17\25\15\32\1\33\1\32\1\14\2\32\1\34"+
+    "\1\0\7\32\1\35\1\32\1\36\1\37\13\32\1\40"+
+    "\22\41\1\42\30\41\36\43\1\42\14\43\32\44\1\45"+
+    "\20\44\16\11\3\0\2\11\1\0\44\11\1\12\1\0"+
+    "\1\14\1\0\2\11\1\0\27\11\1\0\4\46\4\0"+
+    "\2\46\11\0\1\47\1\0\4\46\3\0\1\50\2\0"+
+    "\11\46\1\51\16\0\1\14\1\0\1\14\33\0\17\15"+
+    "\1\0\1\15\1\52\31\15\5\16\1\0\15\16\1\0"+
+    "\14\16\1\0\3\16\1\0\3\16\1\0\2\16\5\0"+
+    "\1\53\106\0\1\54\52\0\1\55\3\0\1\56\55\0"+
+    "\1\57\2\0\23\23\1\0\25\23\1\0\1\23\33\0"+
+    "\1\60\17\0\16\25\1\0\4\25\1\0\1\25\1\0"+
+    "\4\25\2\0\17\25\24\0\1\61\101\0\17\32\1\0"+
+    "\2\32\2\0\7\32\1\0\1\32\2\0\13\32\1\0"+
+    "\15\32\1\33\1\32\1\14\2\32\2\0\7\32\1\0"+
+    "\1\32\2\0\13\32\34\0\1\35\17\0\22\41\1\0"+
+    "\30\41\36\43\1\0\14\43\32\44\1\0\20\44\32\0"+
+    "\1\62\21\0\7\46\1\63\4\46\11\0\4\46\6\0"+
+    "\11\46\7\0\1\64\17\0\1\65\26\0\4\66\4\0"+
+    "\2\66\13\0\4\66\6\0\11\66\35\0\1\67\60\0"+
+    "\1\70\53\0\1\71\56\0\1\72\54\0\1\73\7\0"+
+    "\1\74\100\0\1\75\30\0\1\76\46\0\1\77\73\0"+
+    "\1\100\25\0\7\66\1\101\4\66\11\0\4\66\6\0"+
+    "\11\66\44\0\1\102\11\0\1\103\120\0\1\71\11\0"+
+    "\1\104\51\0\1\105\57\0\1\106\67\0\1\107\34\0"+
+    "\1\110\42\0\1\103\41\0\1\71\44\0\1\111\16\0"+
+    "\1\112\1\104\1\112\1\0\2\112\1\104\1\112\3\104"+
+    "\4\0\2\112\2\0\2\112\4\104\1\112\1\0\1\112"+
+    "\1\104\1\112\12\104\2\112\13\0\1\46\67\0\1\113"+
+    "\34\0\1\114\75\0\1\104\46\0\1\115\34\0\1\66"+
+    "\67\0\1\116\47\0\1\117\25\0";
 
   private static int [] zzUnpackTrans() {
     int [] result = new int[2709];
@@ -232,14 +231,13 @@ public class XMLTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\5\0\2\1\1\0\2\1\1\11\5\1\1\11\4\1"+
-    "\1\11\2\1\1\11\1\1\3\11\2\1\2\11\1\1"+
+    "\5\0\2\1\1\0\16\1\3\11\2\1\2\11\1\1"+
     "\2\11\1\1\1\11\6\1\2\11\5\0\1\11\5\0"+
     "\1\1\1\11\5\0\1\11\1\0\1\11\4\0\1\1"+
     "\1\11\11\0\1\11";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[83];
+    int [] result = new int[79];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -821,132 +819,116 @@ public class XMLTokenMaker extends AbstractMarkupTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 4:
+        case 3:
           { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
           }
-        case 31: break;
-        case 28:
+        case 27: break;
+        case 24:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos;
           }
-        case 32: break;
-        case 3:
-          { addNullToken(); return firstToken;
-          }
-        case 33: break;
-        case 11:
+        case 28: break;
+        case 7:
           { inInternalDtd = false;
           }
-        case 34: break;
-        case 6:
+        case 29: break;
+        case 5:
           { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
           }
-        case 35: break;
-        case 27:
+        case 30: break;
+        case 23:
           { start = zzStartRead; prevState = zzLexicalState; yybegin(COMMENT);
           }
-        case 36: break;
-        case 7:
-          { addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_XML_COMMENT - prevState); return firstToken;
-          }
-        case 37: break;
-        case 29:
+        case 31: break;
+        case 25:
           { int temp = zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); start = temp; prevState = zzLexicalState; yybegin(COMMENT);
           }
-        case 38: break;
-        case 9:
-          { addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); addEndToken(inInternalDtd ? INTERNAL_DTD_INTERNAL : INTERNAL_DTD); return firstToken;
-          }
-        case 39: break;
-        case 30:
+        case 32: break;
+        case 26:
           { addToken(TokenTypes.MARKUP_CDATA_DELIMITER); start = zzMarkedPos; yybegin(CDATA);
           }
-        case 40: break;
-        case 20:
+        case 33: break;
+        case 6:
+          { inInternalDtd = true;
+          }
+        case 34: break;
+        case 11:
+          { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+          }
+        case 35: break;
+        case 16:
           { int count = yylength();
 									addToken(zzStartRead,zzStartRead, TokenTypes.MARKUP_TAG_DELIMITER);
 									addToken(zzMarkedPos-(count-1), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
 									yybegin(INTAG);
           }
-        case 41: break;
-        case 10:
-          { inInternalDtd = true;
-          }
-        case 42: break;
-        case 15:
-          { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
-          }
-        case 43: break;
-        case 21:
+        case 36: break;
+        case 17:
           { start = zzMarkedPos-2; inInternalDtd = false; yybegin(DTD);
           }
-        case 44: break;
-        case 8:
-          { addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken;
-          }
-        case 45: break;
-        case 16:
+        case 37: break;
+        case 12:
           { addToken(TokenTypes.MARKUP_TAG_DELIMITER); /* Not valid but we'll still accept it */
           }
-        case 46: break;
-        case 22:
+        case 38: break;
+        case 18:
           { start = zzMarkedPos-2; yybegin(PI);
           }
-        case 47: break;
-        case 25:
+        case 39: break;
+        case 21:
           { int temp = zzMarkedPos; addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT); start = temp; yybegin(prevState);
           }
-        case 48: break;
-        case 14:
+        case 40: break;
+        case 10:
           { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE);
           }
-        case 49: break;
-        case 18:
+        case 41: break;
+        case 14:
           { addToken(TokenTypes.OPERATOR);
           }
-        case 50: break;
-        case 12:
+        case 42: break;
+        case 8:
           { if (!inInternalDtd) { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.MARKUP_DTD); }
           }
-        case 51: break;
-        case 17:
+        case 43: break;
+        case 13:
           { start = zzMarkedPos-1; yybegin(INATTR_SINGLE);
           }
-        case 52: break;
-        case 5:
+        case 44: break;
+        case 4:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 53: break;
-        case 24:
+        case 45: break;
+        case 20:
           { int count = yylength();
 									addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
 									addToken(zzMarkedPos-(count-2), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
 									yybegin(INTAG);
           }
-        case 54: break;
-        case 26:
+        case 46: break;
+        case 22:
           { int temp=zzStartRead; yybegin(YYINITIAL); addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); addToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_CDATA_DELIMITER);
           }
-        case 55: break;
-        case 23:
+        case 47: break;
+        case 19:
           { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION);
           }
-        case 56: break;
-        case 19:
+        case 48: break;
+        case 15:
           { yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
           }
-        case 57: break;
-        case 13:
+        case 49: break;
+        case 9:
           { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
           }
-        case 58: break;
+        case 50: break;
         case 2:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 59: break;
+        case 51: break;
         case 1:
           {
           }
-        case 60: break;
+        case 52: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
@@ -954,35 +936,35 @@ public class XMLTokenMaker extends AbstractMarkupTokenMaker {
             case INTAG: {
               addToken(start,zzStartRead-1, INTERNAL_INTAG); return firstToken;
             }
-            case 84: break;
+            case 80: break;
             case DTD: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); addEndToken(inInternalDtd ? INTERNAL_DTD_INTERNAL : INTERNAL_DTD); return firstToken;
             }
-            case 85: break;
+            case 81: break;
             case INATTR_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
             }
-            case 86: break;
+            case 82: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 87: break;
+            case 83: break;
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_XML_COMMENT - prevState); return firstToken;
             }
-            case 88: break;
+            case 84: break;
             case CDATA: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); return firstToken;
             }
-            case 89: break;
+            case 85: break;
             case INATTR_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
             }
-            case 90: break;
+            case 86: break;
             case PI: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken;
             }
-            case 91: break;
+            case 87: break;
             default:
             return null;
             }

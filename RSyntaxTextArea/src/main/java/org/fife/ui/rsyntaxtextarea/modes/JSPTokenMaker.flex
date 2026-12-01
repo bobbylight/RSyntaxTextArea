@@ -624,7 +624,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 // HTML-specific stuff.
 Whitespace					= ([ \t\f])
-LineTerminator				= ([\n])
 Identifier					= ([^ \t\n<&]+)
 EntityReference				= ([&][^; \t]*[;]?)
 InTagIdentifier				= ([^ \t\n\"\'/=>]+)
@@ -821,7 +820,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 								}
 	"<"							{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
 	"</"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
-	{LineTerminator}			{ addNullToken(); return firstToken; }
 	{Identifier}				{ addToken(TokenTypes.IDENTIFIER); } // Catches everything.
 	{EntityReference}			{ addToken(TokenTypes.MARKUP_ENTITY_REFERENCE); }
 	{Whitespace}+				{ addToken(TokenTypes.WHITESPACE); }
@@ -841,7 +839,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	[hwf]					{}
 	"-->"					{ yybegin(YYINITIAL); addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT); }
 	"-"						{}
-	{LineTerminator} |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); return firstToken; }
 }
 
@@ -851,13 +848,11 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	[hwf]					{}
 	"--%>"					{ yybegin(YYINITIAL); addToken(start,zzStartRead+3, TokenTypes.MARKUP_COMMENT); }
 	"-"						{}
-	{LineTerminator} |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_HIDDEN_COMMENT); return firstToken; }
 }
 
 <PI> {
 	[^\n\?]+					{}
-	{LineTerminator}			{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken; }
 	"?>"						{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); }
 	"?"						{}
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken; }
@@ -865,7 +860,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 <DTD> {
 	[^\n>]+					{}
-	{LineTerminator}			{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken; }
 	">"						{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.MARKUP_DTD); }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken; }
 }
@@ -1166,7 +1160,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	"isNaN" |
 	"isFinite"					{ addToken(TokenTypes.FUNCTION); }
 
-	{LineTerminator}				{ addEndToken(INTERNAL_IN_JS); return firstToken; }
 	{JS_Identifier}				{ addToken(TokenTypes.IDENTIFIER); }
 	{Whitespace}+					{ addToken(TokenTypes.WHITESPACE); }
 
@@ -1233,7 +1226,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 <JS_STRING> {
 	[^\n\\\"]+				{}
-	\n						{ addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndToken(INTERNAL_IN_JS); return firstToken; }
 	\\x{HexDigit}{2}		{}
 	\\x						{ /* Invalid latin-1 character \xXX */ validJSString = false; }
 	\\u{HexDigit}{4}		{}
@@ -1256,7 +1248,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 <JS_CHAR> {
 	[^\n\\\']+				{}
-	\n						{ addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndToken(INTERNAL_IN_JS); return firstToken; }
 	\\x{HexDigit}{2}		{}
 	\\x						{ /* Invalid latin-1 character \xXX */ validJSString = false; }
 	\\u{HexDigit}{4}		{}
@@ -1314,7 +1305,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 								}
 								return firstToken;
 							}
-	\n |
 	<<EOF>>					{
 								if (validJSString) {
 									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
@@ -1342,7 +1332,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 						}
 	{JS_TemplateLiteralExprStart} { varDepths.push(Boolean.TRUE); }
 	"$"					{}
-	\n |
 	<<EOF>>				{
 							// TODO: This isn't right.  The expression and its depth should continue to the next line.
 							addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID); return firstToken;
@@ -1363,7 +1352,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 							  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
 							}
 	"<"						{}
-	\n							{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken; }
 	{JS_MLCEnd}					{ yybegin(JAVASCRIPT); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*							{}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken; }
@@ -1383,7 +1371,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 							  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
 							}
 	"<"						{}
-	\n						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_JS); return firstToken; }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_JS); return firstToken; }
 
 }
@@ -1464,7 +1451,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	[^\n\\\"]+			{}
 	\\.?				{ /* Skip escaped chars. */ }
 	\"					{ addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(cssPrevState); }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken; }
 }
 
@@ -1472,7 +1458,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	[^\n\\\']+			{}
 	\\.?				{ /* Skip escaped chars. */ }
 	\'					{ addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState); }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken; }
 }
 
@@ -1482,7 +1467,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	[hwf]				{}
 	{CSS_MlcEnd}		{ addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); yybegin(cssPrevState); }
 	\*					{}
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_CSS_MLC - cssPrevState); return firstToken; }
 }
 
@@ -1867,7 +1851,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
     "ServiceConfigurationError" 		{ addToken(TokenTypes.FUNCTION); }
 
-	{LineTerminator}				{ addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken; }
 
 	{JIdentifier}					{ addToken(TokenTypes.IDENTIFIER); }
 
@@ -1921,7 +1904,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	[hwf]					{}
 	{MLCEnd}					{ yybegin(JAVA_EXPRESSION); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*						{}
-	\n |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JAVA_MLC - jspInState); return firstToken; }
 }
 
@@ -1956,7 +1938,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
                                     start = zzMarkedPos;
                                 }
 	"{"							{}
-	\n							{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JAVA_DOCCOMMENT - jspInState); return firstToken; }
 	"<"[/]?({Letter}[^\>]*)?">"	{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MARKUP); start = zzMarkedPos; }
 	\<							{}
 	{MLCEnd}					{ yybegin(JAVA_EXPRESSION); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION); }

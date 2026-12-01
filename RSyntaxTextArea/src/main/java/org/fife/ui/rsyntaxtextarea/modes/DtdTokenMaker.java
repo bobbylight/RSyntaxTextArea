@@ -68,13 +68,13 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
    * Translates characters to character classes
    */
   private static final String ZZ_CMAP_PACKED =
-    "\11\0\1\1\1\2\1\0\1\1\23\0\1\1\1\24\1\3\1\41"+
-    "\1\7\1\5\1\5\1\4\5\5\1\25\1\22\1\6\12\7\1\20"+
-    "\1\5\1\23\1\5\1\26\2\5\1\34\1\7\1\37\1\40\1\27"+
-    "\3\7\1\35\2\7\1\30\1\31\1\32\1\7\1\42\1\44\1\43"+
-    "\1\36\1\33\1\45\5\7\1\5\1\0\1\5\1\0\1\5\1\0"+
-    "\4\7\1\17\1\14\1\7\1\10\1\15\2\7\1\16\3\7\1\12"+
-    "\2\7\1\13\1\11\2\7\1\21\3\7\3\0\1\5\uff81\0";
+    "\11\0\1\1\1\25\1\0\1\1\23\0\1\1\1\23\1\2\1\41"+
+    "\1\6\1\4\1\4\1\3\5\4\1\24\1\21\1\5\12\6\1\17"+
+    "\1\4\1\22\1\4\1\26\2\4\1\34\1\6\1\37\1\40\1\27"+
+    "\3\6\1\35\2\6\1\30\1\31\1\32\1\6\1\42\1\44\1\43"+
+    "\1\36\1\33\1\45\5\6\1\4\1\0\1\4\1\0\1\4\1\0"+
+    "\4\6\1\16\1\13\1\6\1\7\1\14\2\6\1\15\3\6\1\11"+
+    "\2\6\1\12\1\10\2\6\1\20\3\6\3\0\1\4\uff81\0";
 
   /**
    * Translates characters to character classes
@@ -87,14 +87,14 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\5\0\1\1\1\2\1\3\1\4\1\5\4\4\1\3"+
-    "\1\6\2\3\2\7\2\10\2\7\1\11\5\0\2\3"+
-    "\1\10\3\7\5\0\1\12\2\3\3\7\1\13\2\0"+
-    "\1\14\2\3\3\7\2\0\2\3\1\15\2\7\2\3"+
-    "\2\7\1\16\1\17\1\7";
+    "\5\0\1\1\1\2\1\3\5\4\1\3\1\5\2\3"+
+    "\2\6\2\7\2\6\1\10\5\0\2\3\1\7\3\6"+
+    "\5\0\1\11\2\3\3\6\1\12\2\0\1\13\2\3"+
+    "\3\6\2\0\2\3\1\14\2\6\2\3\2\6\1\15"+
+    "\1\16\1\6";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[70];
+    int [] result = new int[69];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -120,17 +120,17 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
 
   private static final String ZZ_ROWMAP_PACKED_0 =
     "\0\0\0\46\0\114\0\162\0\230\0\276\0\344\0\u010a"+
-    "\0\u0130\0\u0156\0\u017c\0\u01a2\0\u01c8\0\u01ee\0\u0214\0\u0156"+
-    "\0\u023a\0\u0260\0\u0286\0\u02ac\0\u02d2\0\u02f8\0\u031e\0\u0344"+
-    "\0\u036a\0\u0390\0\u03b6\0\u03dc\0\u0402\0\u0428\0\u044e\0\u0474"+
-    "\0\u0156\0\u049a\0\u04c0\0\u04e6\0\u050c\0\u0532\0\u0558\0\u057e"+
-    "\0\u05a4\0\u0156\0\u05ca\0\u05f0\0\u0616\0\u063c\0\u0662\0\u0156"+
-    "\0\u0688\0\u06ae\0\u06d4\0\u06fa\0\u0720\0\u0746\0\u076c\0\u0792"+
-    "\0\u07b8\0\u06d4\0\u07de\0\u0804\0\u02ac\0\u082a\0\u0850\0\u0876"+
-    "\0\u089c\0\u08c2\0\u08e8\0\u0214\0\u0214\0\u090e";
+    "\0\u0130\0\u0156\0\u017c\0\u01a2\0\u01c8\0\u01ee\0\u0214\0\u023a"+
+    "\0\u0260\0\u0286\0\u02ac\0\u02d2\0\u02f8\0\u031e\0\u0344\0\u036a"+
+    "\0\u0390\0\u03b6\0\u03dc\0\u0402\0\u0428\0\u044e\0\u0474\0\u0214"+
+    "\0\u049a\0\u04c0\0\u04e6\0\u050c\0\u0532\0\u0558\0\u057e\0\u05a4"+
+    "\0\u0214\0\u05ca\0\u05f0\0\u0616\0\u063c\0\u0662\0\u0214\0\u0688"+
+    "\0\u06ae\0\u06d4\0\u06fa\0\u0720\0\u0746\0\u076c\0\u0792\0\u07b8"+
+    "\0\u06d4\0\u07de\0\u0804\0\u02ac\0\u082a\0\u0850\0\u0876\0\u089c"+
+    "\0\u08c2\0\u08e8\0\u01ee\0\u01ee\0\u090e";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[70];
+    int [] result = new int[69];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -153,50 +153,46 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_TRANS = zzUnpackTrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\1\6\1\7\21\6\1\10\22\6\2\11\1\12\5\11"+
-    "\1\13\3\11\1\14\4\11\1\15\3\11\1\16\20\11"+
-    "\1\17\1\7\24\17\1\20\1\21\4\17\1\22\11\17"+
-    "\1\23\1\7\24\23\1\20\17\23\1\24\1\7\1\24"+
-    "\1\25\1\26\21\24\1\20\10\24\1\27\1\24\1\30"+
-    "\4\24\1\6\1\0\21\6\1\0\22\6\1\0\1\7"+
-    "\70\0\1\31\21\0\2\11\1\0\5\11\1\0\3\11"+
-    "\1\0\4\11\1\0\3\11\1\0\20\11\57\0\1\32"+
-    "\45\0\1\33\3\0\1\34\51\0\1\35\51\0\1\36"+
-    "\20\0\1\17\1\0\24\17\1\0\20\17\1\0\24\17"+
-    "\1\0\1\17\1\37\16\17\1\0\24\17\1\0\4\17"+
-    "\1\40\12\17\1\23\1\0\24\23\1\0\17\23\1\24"+
-    "\1\0\1\24\2\0\21\24\1\0\17\24\3\25\1\41"+
-    "\42\25\4\26\1\41\41\26\1\24\1\0\1\24\2\0"+
-    "\21\24\1\0\11\24\1\42\6\24\1\0\1\24\2\0"+
-    "\21\24\1\0\6\24\1\43\5\24\1\44\2\24\25\0"+
-    "\1\45\31\0\1\46\46\0\1\47\51\0\1\50\50\0"+
-    "\1\51\52\0\1\52\17\0\1\17\1\0\24\17\1\0"+
-    "\1\53\17\17\1\0\24\17\1\0\4\17\1\54\12\17"+
-    "\1\24\1\0\1\24\2\0\21\24\1\0\5\24\1\55"+
-    "\12\24\1\0\1\24\2\0\21\24\1\0\2\24\1\56"+
-    "\15\24\1\0\1\24\2\0\21\24\1\0\1\57\16\24"+
-    "\25\0\1\60\32\0\1\61\53\0\1\62\44\0\1\47"+
-    "\50\0\1\63\23\0\1\17\1\0\24\17\1\0\2\17"+
-    "\1\64\15\17\1\0\24\17\1\0\1\17\1\65\15\17"+
-    "\1\24\1\0\1\24\2\0\21\24\1\0\4\24\1\66"+
-    "\13\24\1\0\1\24\2\0\21\24\1\0\13\24\1\67"+
-    "\4\24\1\0\1\24\2\0\21\24\1\0\15\24\1\70"+
-    "\1\24\13\0\1\47\4\0\1\62\33\0\1\71\43\0"+
-    "\2\72\12\63\1\72\1\63\1\72\1\0\2\72\1\0"+
-    "\12\63\1\72\4\63\1\17\1\0\24\17\1\0\1\73"+
-    "\17\17\1\0\24\17\1\0\6\17\1\74\10\17\1\24"+
-    "\1\0\1\24\2\0\21\24\1\0\5\24\1\75\12\24"+
-    "\1\0\1\24\2\0\21\24\1\0\1\24\1\76\16\24"+
-    "\1\0\1\24\2\0\21\24\1\0\16\24\1\77\6\0"+
-    "\1\63\37\0\1\17\1\0\24\17\1\0\3\17\1\100"+
-    "\14\17\1\0\24\17\1\0\7\17\1\101\7\17\1\24"+
-    "\1\0\1\24\2\0\21\24\1\0\6\24\1\102\11\24"+
-    "\1\0\1\24\2\0\21\24\1\0\6\24\1\103\10\24"+
-    "\1\17\1\0\24\17\1\0\4\17\1\104\13\17\1\0"+
-    "\24\17\1\0\4\17\1\105\12\17\1\24\1\0\1\24"+
-    "\2\0\21\24\1\0\1\106\17\24\1\0\1\24\2\0"+
-    "\21\24\1\0\14\24\1\102\3\24\1\0\1\24\2\0"+
-    "\21\24\1\0\11\24\1\75\5\24";
+    "\1\6\1\7\20\6\1\10\23\6\7\11\1\12\3\11"+
+    "\1\13\4\11\1\14\3\11\1\15\1\0\20\11\1\16"+
+    "\1\7\24\16\1\17\1\20\4\16\1\21\11\16\1\22"+
+    "\1\7\24\22\1\17\17\22\1\23\1\7\1\24\1\25"+
+    "\22\23\1\17\10\23\1\26\1\23\1\27\4\23\1\6"+
+    "\1\0\20\6\1\0\23\6\1\0\1\7\67\0\1\30"+
+    "\22\0\7\11\1\0\3\11\1\0\4\11\1\0\3\11"+
+    "\2\0\20\11\10\0\1\31\45\0\1\32\3\0\1\33"+
+    "\51\0\1\34\51\0\1\35\21\0\1\16\1\0\24\16"+
+    "\1\0\17\16\46\0\1\16\1\0\24\16\1\0\1\16"+
+    "\1\36\16\16\1\0\24\16\1\0\4\16\1\37\12\16"+
+    "\1\22\1\0\24\22\1\0\17\22\1\23\3\0\22\23"+
+    "\1\0\17\23\2\24\1\40\43\24\3\25\1\40\42\25"+
+    "\1\23\3\0\22\23\1\0\11\23\1\41\6\23\3\0"+
+    "\22\23\1\0\6\23\1\42\5\23\1\43\2\23\24\0"+
+    "\1\44\31\0\1\45\46\0\1\46\51\0\1\47\50\0"+
+    "\1\50\53\0\1\51\17\0\1\16\1\0\24\16\1\0"+
+    "\1\52\17\16\1\0\24\16\1\0\4\16\1\53\12\16"+
+    "\1\23\3\0\22\23\1\0\5\23\1\54\12\23\3\0"+
+    "\22\23\1\0\2\23\1\55\15\23\3\0\22\23\1\0"+
+    "\1\56\16\23\24\0\1\57\32\0\1\60\53\0\1\61"+
+    "\44\0\1\46\50\0\1\62\24\0\1\16\1\0\24\16"+
+    "\1\0\2\16\1\63\15\16\1\0\24\16\1\0\1\16"+
+    "\1\64\15\16\1\23\3\0\22\23\1\0\4\23\1\65"+
+    "\13\23\3\0\22\23\1\0\13\23\1\66\4\23\3\0"+
+    "\22\23\1\0\15\23\1\67\1\23\12\0\1\46\4\0"+
+    "\1\61\33\0\1\70\43\0\2\71\12\62\1\71\1\62"+
+    "\1\71\1\0\2\71\2\0\12\62\1\71\4\62\1\16"+
+    "\1\0\24\16\1\0\1\72\17\16\1\0\24\16\1\0"+
+    "\6\16\1\73\10\16\1\23\3\0\22\23\1\0\5\23"+
+    "\1\74\12\23\3\0\22\23\1\0\1\23\1\75\16\23"+
+    "\3\0\22\23\1\0\16\23\1\76\5\0\1\62\40\0"+
+    "\1\16\1\0\24\16\1\0\3\16\1\77\14\16\1\0"+
+    "\24\16\1\0\7\16\1\100\7\16\1\23\3\0\22\23"+
+    "\1\0\6\23\1\101\11\23\3\0\22\23\1\0\6\23"+
+    "\1\102\10\23\1\16\1\0\24\16\1\0\4\16\1\103"+
+    "\13\16\1\0\24\16\1\0\4\16\1\104\12\16\1\23"+
+    "\3\0\22\23\1\0\1\105\17\23\3\0\22\23\1\0"+
+    "\14\23\1\101\3\23\3\0\22\23\1\0\11\23\1\74"+
+    "\5\23";
 
   private static int [] zzUnpackTrans() {
     int [] result = new int[2356];
@@ -237,12 +233,11 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\5\0\4\1\1\11\5\1\1\11\11\1\5\0\2\1"+
-    "\1\11\3\1\5\0\1\11\5\1\1\11\2\0\6\1"+
-    "\2\0\14\1";
+    "\5\0\11\1\1\11\11\1\5\0\2\1\1\11\3\1"+
+    "\5\0\1\11\5\1\1\11\2\0\6\1\2\0\14\1";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[70];
+    int [] result = new int[69];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -738,66 +733,62 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 9:
+        case 8:
           { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG_START);
           }
-        case 16: break;
-        case 10:
+        case 15: break;
+        case 9:
           { int temp = zzMarkedPos; addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT); start = temp; yybegin(prevState);
           }
-        case 17: break;
-        case 6:
+        case 16: break;
+        case 5:
           { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(YYINITIAL);
           }
-        case 18: break;
-        case 5:
-          { addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_COMMENT - prevState); return firstToken;
-          }
-        case 19: break;
-        case 12:
+        case 17: break;
+        case 11:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos;
           }
-        case 20: break;
-        case 15:
+        case 18: break;
+        case 14:
           { addToken(TokenTypes.MARKUP_TAG_NAME); yybegin(INTAG_ATTLIST);
           }
-        case 21: break;
-        case 14:
+        case 19: break;
+        case 13:
           { addToken(TokenTypes.MARKUP_TAG_NAME); yybegin(INTAG_ELEMENT);
           }
-        case 22: break;
-        case 11:
+        case 20: break;
+        case 10:
           { start = zzStartRead; prevState = zzLexicalState; yybegin(COMMENT);
           }
-        case 23: break;
-        case 8:
+        case 21: break;
+        case 7:
           { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
           }
-        case 24: break;
-        case 13:
+        case 22: break;
+        case 12:
           { addToken(TokenTypes.MARKUP_PROCESSING_INSTRUCTION);
           }
-        case 25: break;
+        case 23: break;
         case 3:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 26: break;
-        case 7:
+        case 24: break;
+        case 6:
           { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
           }
-        case 27: break;
+        case 25: break;
         case 1:
           { /* Not really valid */ addToken(TokenTypes.IDENTIFIER);
           }
-        case 28: break;
+        case 26: break;
         case 2:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 29: break;
+        case 27: break;
         case 4:
           {
           }
-        case 30: break;
+        case 28: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
@@ -805,23 +796,23 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
             case INTAG_START: {
               addEndToken(INTERNAL_INTAG_START); return firstToken;
             }
-            case 71: break;
+            case 70: break;
             case INTAG_ELEMENT: {
               addEndToken(INTERNAL_INTAG_ELEMENT); return firstToken;
             }
-            case 72: break;
+            case 71: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 73: break;
+            case 72: break;
             case INTAG_ATTLIST: {
               addEndToken(INTERNAL_INTAG_ATTLIST); return firstToken;
             }
-            case 74: break;
+            case 73: break;
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_COMMENT - prevState); return firstToken;
             }
-            case 75: break;
+            case 74: break;
             default:
             return null;
             }

@@ -82,13 +82,13 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
 
   private static final String ZZ_ACTION_PACKED_0 =
     "\2\0\1\1\1\2\1\3\2\1\1\4\4\1\1\5"+
-    "\1\6\1\7\3\6\2\0\1\4\1\10\1\4\1\1"+
-    "\1\11\2\1\4\0\2\12\1\0\1\13\1\4\1\0"+
-    "\1\14\1\4\3\1\4\0\1\4\1\15\1\16\2\0"+
-    "\1\17\1\4\2\0\1\4";
+    "\4\6\2\0\1\4\1\7\1\4\1\1\1\10\2\1"+
+    "\4\0\2\11\1\0\1\12\1\4\1\0\1\13\1\4"+
+    "\3\1\4\0\1\4\1\14\1\15\2\0\1\16\1\4"+
+    "\2\0\1\4";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[56];
+    int [] result = new int[55];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -114,15 +114,15 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
 
   private static final String ZZ_ROWMAP_PACKED_0 =
     "\0\0\0\40\0\100\0\140\0\200\0\240\0\300\0\340"+
-    "\0\u0100\0\u0120\0\u0140\0\u0160\0\240\0\u0180\0\240\0\u01a0"+
-    "\0\u01c0\0\u01e0\0\u0200\0\u0220\0\u0240\0\u0260\0\u0280\0\u02a0"+
-    "\0\240\0\u02c0\0\u02e0\0\u0300\0\u0320\0\u0340\0\u0360\0\u0380"+
-    "\0\u03a0\0\u03a0\0\240\0\u03c0\0\u0260\0\240\0\u03e0\0\u0400"+
-    "\0\u0420\0\u0440\0\u0460\0\u0480\0\u04a0\0\u04c0\0\u04e0\0\100"+
-    "\0\100\0\u0500\0\u0520\0\u0540\0\u0560\0\u0580\0\u0540\0\u05a0";
+    "\0\u0100\0\u0120\0\u0140\0\u0160\0\240\0\u0180\0\u01a0\0\u01c0"+
+    "\0\u01e0\0\u0200\0\u0220\0\u0240\0\u0260\0\u0280\0\u02a0\0\240"+
+    "\0\u02c0\0\u02e0\0\u0300\0\u0320\0\u0340\0\u0360\0\u0380\0\u03a0"+
+    "\0\u03a0\0\240\0\u03c0\0\u0260\0\240\0\u03e0\0\u0400\0\u0420"+
+    "\0\u0440\0\u0460\0\u0480\0\u04a0\0\u04c0\0\u04e0\0\100\0\100"+
+    "\0\u0500\0\u0520\0\u0540\0\u0560\0\u0580\0\u0540\0\u05a0";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[56];
+    int [] result = new int[55];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -147,44 +147,44 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
   private static final String ZZ_TRANS_PACKED_0 =
     "\1\3\1\4\2\3\1\5\1\3\1\6\1\7\1\3"+
     "\1\10\2\3\1\11\1\3\1\12\3\3\1\13\2\3"+
-    "\1\14\3\3\1\15\1\6\1\15\4\3\10\16\1\17"+
-    "\14\16\1\20\6\16\1\21\2\16\1\22\1\3\1\0"+
+    "\1\14\3\3\1\15\1\6\1\15\4\3\10\16\1\0"+
+    "\14\16\1\17\6\16\1\20\2\16\1\21\1\3\1\0"+
     "\4\3\1\0\2\3\1\0\4\3\1\0\12\3\3\0"+
-    "\4\3\1\0\1\4\42\0\1\5\12\0\1\23\1\24"+
-    "\3\0\1\24\57\0\1\5\33\0\10\10\1\25\1\26"+
-    "\1\10\1\27\24\10\1\3\1\0\4\3\1\0\2\3"+
-    "\1\0\1\30\3\3\1\0\12\3\3\0\4\3\16\0"+
-    "\1\31\21\0\1\3\1\0\4\3\1\0\2\3\1\0"+
-    "\4\3\1\0\4\3\1\32\5\3\3\0\5\3\1\0"+
-    "\4\3\1\0\2\3\1\0\4\3\1\0\7\3\1\33"+
+    "\4\3\1\0\1\4\42\0\1\5\12\0\1\22\1\23"+
+    "\3\0\1\23\57\0\1\5\33\0\10\10\1\24\1\25"+
+    "\1\10\1\26\24\10\1\3\1\0\4\3\1\0\2\3"+
+    "\1\0\1\27\3\3\1\0\12\3\3\0\4\3\16\0"+
+    "\1\30\21\0\1\3\1\0\4\3\1\0\2\3\1\0"+
+    "\4\3\1\0\4\3\1\31\5\3\3\0\5\3\1\0"+
+    "\4\3\1\0\2\3\1\0\4\3\1\0\7\3\1\32"+
     "\2\3\3\0\4\3\10\16\1\0\14\16\1\0\6\16"+
-    "\1\0\2\16\23\0\1\34\13\0\1\35\23\0\1\36"+
-    "\54\0\1\37\4\0\1\40\37\0\1\41\2\0\1\42"+
-    "\11\0\1\42\16\0\11\25\1\43\1\25\1\44\24\25"+
-    "\1\0\1\45\30\0\1\46\5\0\10\25\1\0\1\10"+
-    "\1\47\4\10\3\25\2\10\1\25\1\10\12\25\1\3"+
+    "\1\0\2\16\23\0\1\33\13\0\1\34\23\0\1\35"+
+    "\54\0\1\36\4\0\1\37\37\0\1\40\2\0\1\41"+
+    "\11\0\1\41\16\0\11\24\1\42\1\24\1\43\24\24"+
+    "\1\0\1\44\30\0\1\45\5\0\10\24\1\0\1\10"+
+    "\1\46\4\10\3\24\2\10\1\24\1\10\12\24\1\3"+
     "\1\0\4\3\1\0\2\3\1\0\4\3\1\0\10\3"+
-    "\1\50\1\3\3\0\5\3\1\0\4\3\1\0\2\3"+
-    "\1\0\1\51\3\3\1\0\12\3\3\0\5\3\1\0"+
-    "\4\3\1\0\2\3\1\0\4\3\1\0\10\3\1\52"+
-    "\1\3\3\0\4\3\35\0\1\53\31\0\1\54\32\0"+
-    "\1\55\54\0\1\56\4\0\1\40\13\0\1\24\3\0"+
-    "\1\24\17\0\1\41\33\0\10\25\1\0\33\25\2\57"+
-    "\3\25\1\43\1\25\1\44\1\25\1\57\2\25\1\57"+
-    "\3\25\3\57\11\25\1\3\1\0\4\3\1\0\2\3"+
-    "\1\0\4\3\1\0\10\3\1\60\1\3\3\0\5\3"+
+    "\1\47\1\3\3\0\5\3\1\0\4\3\1\0\2\3"+
+    "\1\0\1\50\3\3\1\0\12\3\3\0\5\3\1\0"+
+    "\4\3\1\0\2\3\1\0\4\3\1\0\10\3\1\51"+
+    "\1\3\3\0\4\3\35\0\1\52\31\0\1\53\32\0"+
+    "\1\54\54\0\1\55\4\0\1\37\13\0\1\23\3\0"+
+    "\1\23\17\0\1\40\33\0\10\24\1\0\33\24\2\56"+
+    "\3\24\1\42\1\24\1\43\1\24\1\56\2\24\1\56"+
+    "\3\24\3\56\11\24\1\3\1\0\4\3\1\0\2\3"+
+    "\1\0\4\3\1\0\10\3\1\57\1\3\3\0\5\3"+
     "\1\0\4\3\1\0\2\3\1\0\4\3\1\0\5\3"+
-    "\1\61\4\3\3\0\5\3\1\0\4\3\1\0\2\3"+
-    "\1\0\4\3\1\0\11\3\1\51\3\0\4\3\32\0"+
-    "\1\62\31\0\1\53\50\0\1\63\21\0\1\64\20\0"+
-    "\4\25\2\65\3\25\1\43\1\25\1\44\1\25\1\65"+
-    "\2\25\1\65\3\25\3\65\11\25\16\0\1\66\51\0"+
-    "\1\53\1\0\1\62\7\0\1\64\1\67\2\64\2\67"+
-    "\2\0\1\64\1\0\3\64\1\67\1\64\1\67\7\64"+
-    "\1\0\2\67\4\64\4\25\2\70\3\25\1\43\1\25"+
-    "\1\44\1\25\1\70\2\25\1\70\3\25\3\70\11\25"+
-    "\16\0\1\64\21\0\4\25\2\10\3\25\1\43\1\25"+
-    "\1\44\1\25\1\10\2\25\1\10\3\25\3\10\11\25";
+    "\1\60\4\3\3\0\5\3\1\0\4\3\1\0\2\3"+
+    "\1\0\4\3\1\0\11\3\1\50\3\0\4\3\32\0"+
+    "\1\61\31\0\1\52\50\0\1\62\21\0\1\63\20\0"+
+    "\4\24\2\64\3\24\1\42\1\24\1\43\1\24\1\64"+
+    "\2\24\1\64\3\24\3\64\11\24\16\0\1\65\51\0"+
+    "\1\52\1\0\1\61\7\0\1\63\1\66\2\63\2\66"+
+    "\2\0\1\63\1\0\3\63\1\66\1\63\1\66\7\63"+
+    "\1\0\2\66\4\63\4\24\2\67\3\24\1\42\1\24"+
+    "\1\43\1\24\1\67\2\24\1\67\3\24\3\67\11\24"+
+    "\16\0\1\63\21\0\4\24\2\10\3\24\1\42\1\24"+
+    "\1\43\1\24\1\10\2\24\1\10\3\24\3\10\11\24";
 
   private static int [] zzUnpackTrans() {
     int [] result = new int[1472];
@@ -225,13 +225,13 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\2\0\3\1\1\11\6\1\1\11\1\1\1\11\3\1"+
-    "\2\0\1\1\1\3\2\1\1\11\2\1\4\0\2\1"+
-    "\1\0\1\11\1\1\1\0\1\15\4\1\4\0\3\1"+
-    "\2\0\2\1\2\0\1\1";
+    "\2\0\3\1\1\11\6\1\1\11\4\1\2\0\1\1"+
+    "\1\3\2\1\1\11\2\1\4\0\2\1\1\0\1\11"+
+    "\1\1\1\0\1\15\4\1\4\0\3\1\2\0\2\1"+
+    "\2\0\1\1";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[56];
+    int [] result = new int[55];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -703,15 +703,15 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
         zzMarkedPos = zzPushbackPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 15:
+        case 14:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
-        case 16: break;
-        case 10:
+        case 15: break;
+        case 9:
           { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
           }
-        case 17: break;
-        case 9:
+        case 16: break;
+        case 8:
           { if (highlightEolComments) {
 										start = zzMarkedPos-2; yybegin(EOL_COMMENT);
 									}
@@ -719,55 +719,51 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
 										addToken(TokenTypes.IDENTIFIER);
 									}
           }
-        case 18: break;
-        case 14:
+        case 17: break;
+        case 13:
           { addToken(TokenTypes.LITERAL_BOOLEAN);
           }
-        case 19: break;
+        case 18: break;
         case 4:
           { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
           }
-        case 20: break;
-        case 8:
+        case 19: break;
+        case 7:
           { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
-        case 21: break;
+        case 20: break;
         case 3:
           { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
           }
-        case 22: break;
-        case 11:
+        case 21: break;
+        case 10:
           { addToken(TokenTypes.ERROR_STRING_DOUBLE);
           }
-        case 23: break;
-        case 12:
+        case 22: break;
+        case 11:
           { addToken(TokenTypes.VARIABLE);
           }
-        case 24: break;
+        case 23: break;
         case 1:
           { addToken(TokenTypes.IDENTIFIER);
           }
-        case 25: break;
+        case 24: break;
         case 2:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 26: break;
+        case 25: break;
         case 5:
           { addToken(TokenTypes.SEPARATOR);
           }
-        case 27: break;
-        case 7:
-          { addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-          }
-        case 28: break;
-        case 13:
+        case 26: break;
+        case 12:
           { addToken(TokenTypes.RESERVED_WORD);
           }
-        case 29: break;
+        case 27: break;
         case 6:
           {
           }
-        case 30: break;
+        case 28: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
@@ -775,11 +771,11 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-            case 57: break;
+            case 56: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 58: break;
+            case 57: break;
             default:
             return null;
             }

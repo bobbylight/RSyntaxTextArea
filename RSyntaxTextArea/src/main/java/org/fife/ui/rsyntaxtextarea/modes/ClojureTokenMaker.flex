@@ -240,7 +240,6 @@ NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\
 
 BooleanLiteral						=("true"|"false")
 
-LineTerminator				= (\n)
 WhiteSpace				= ([ \t\f])
 
 IntegerHelper1				= (({NonzeroDigit}{Digit}*)|"0")
@@ -497,7 +496,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 "zero?" |
 "zipmap"      				{ addToken(TokenTypes.FUNCTION); }
 
-{LineTerminator}				{ addNullToken(); return firstToken; }
 
 {WhiteSpace}+					{ addToken(TokenTypes.WHITESPACE); }
 
@@ -538,7 +536,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	\\.?				{ /* Skip escaped chars. */ }
 	\"\"				{}
 	\"					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
-	\n |
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 }
 
@@ -546,7 +543,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	[^hwf\n]+				{}
 	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; }
 	[hwf]					{}
-	\n |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken; }
 
 }

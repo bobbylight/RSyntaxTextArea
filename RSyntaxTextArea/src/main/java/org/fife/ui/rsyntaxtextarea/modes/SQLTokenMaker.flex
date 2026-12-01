@@ -202,7 +202,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 %}
 
-LineTerminator		= ([\n])
 Letter			= ([A-Za-z])
 Digit			= ([0-9])
 Whitespace		= ([ \t]+)
@@ -394,7 +393,6 @@ MLCEnd			= "*/"
 	"TRIM" |
 	"UPPER"					{ addToken(TokenTypes.FUNCTION); }
 
-	{LineTerminator}				{ addNullToken(); return firstToken; }
 
 	{Identifier}					{ addToken(TokenTypes.IDENTIFIER); }
 	";"							{ addToken(TokenTypes.IDENTIFIER); }
@@ -431,7 +429,6 @@ MLCEnd			= "*/"
 <STRING> {
 
 	[^\n\"]+				{}
-	\n					{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 	"\"\""				{}
 	"\""					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
@@ -441,7 +438,6 @@ MLCEnd			= "*/"
 <CHAR> {
 
 	[^\n\']+				{}
-	\n					{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 	"\'\'"				{}
 	"\'"					{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); }
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
@@ -451,7 +447,6 @@ MLCEnd			= "*/"
 <MLC> {
 
 	[^\n\*]+				{}
-	\n					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }
 	{MLCEnd}				{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*					{}
 	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken; }

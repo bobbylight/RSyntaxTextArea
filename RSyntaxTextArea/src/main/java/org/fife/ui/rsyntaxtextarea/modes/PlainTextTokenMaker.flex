@@ -195,7 +195,6 @@ LetterOrDigit	= ([[:letter:][:digit:]])
 Identifier		= ({LetterOrDigit}+)
 Separator		= ([^[:letter:][:digit:] \t\n])
 WhiteSpace		= ([ \t]+)
-LineTerminator	= ([\n])
 
 URLGenDelim				= ([:\/\?#\[\]@])
 URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
@@ -212,6 +211,5 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	{Identifier}		{ addToken(TokenTypes.IDENTIFIER, false); }
 	{Separator}			{ addToken(TokenTypes.IDENTIFIER, false); }
 	{WhiteSpace}		{ addToken(TokenTypes.WHITESPACE, false); }
-	{LineTerminator} |
 	<<EOF>>				{ addNullToken(); return firstToken; }
 }

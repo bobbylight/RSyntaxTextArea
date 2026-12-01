@@ -229,7 +229,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 							}
 	{Whitespace}			{ addToken(TokenTypes.WHITESPACE); }
 	{LineCommentBegin}		{ start = zzMarkedPos-1; yybegin(EOL_COMMENT); }
-	\n |
 	<<EOF>>					{ addNullToken(); return firstToken; }
 }
 
@@ -237,6 +236,5 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	[^hwf\n]+				{}
 	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; }
 	[hwf]					{}
-	\n |
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken; }
 }
