@@ -672,6 +672,7 @@ public class Assembler6502TokenMaker extends AbstractJFlexTokenMaker {
 	 */
 	public Token getTokenList(Segment text, int initialTokenType, int startOffset) {
 
+		text = stripTrailingNewlines(text);
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
 

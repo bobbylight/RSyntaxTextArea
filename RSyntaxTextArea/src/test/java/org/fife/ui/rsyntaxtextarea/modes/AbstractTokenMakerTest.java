@@ -333,4 +333,35 @@ abstract class AbstractTokenMakerTest {
 			Assertions.assertTrue(tm.getShouldIndentNextLineAfter(token));
 		}
 	}
+
+
+	/**
+	 * Verifies that {@code getTokenList()} ignores trailing newlines, i.e. a
+	 * line gets the same tokens with or without them.
+	 */
+	@Test
+	void testCommon_getTokenList_trailingNewlinesIgnored() {
+		String[] lines = { "", "foo", "foo bar", "\"foo", "/* foo", "<foo" };
+		for (String line : lines) {
+			String expected = describeTokens(line);
+			Assertions.assertEquals(expected, describeTokens(line + "\n"), "Line: " + line);
+			Assertions.assertEquals(expected, describeTokens(line + "\n\n"), "Line: " + line);
+		}
+	}
+
+
+	/**
+	 * Returns a description of the paintable tokens in a line, and the token
+	 * type the next line starts in.
+	 */
+	private String describeTokens(String line) {
+		TokenMaker tm = createTokenMaker();
+		StringBuilder sb = new StringBuilder();
+		for (Token t = tm.getTokenList(createSegment(line), TokenTypes.NULL, 0);
+				t != null && t.isPaintable(); t = t.getNextToken()) {
+			sb.append(t.getType()).append(':').append(t.getLexeme()).append(' ');
+		}
+		int nextLineType = createTokenMaker().getLastTokenTypeOnLine(createSegment(line), TokenTypes.NULL);
+		return sb.append("| next line: ").append(nextLineType).toString();
+	}
 }
