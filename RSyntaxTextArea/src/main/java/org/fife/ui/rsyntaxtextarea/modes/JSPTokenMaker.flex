@@ -1418,7 +1418,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
 	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
 	.					{ /*System.out.println("CSS: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	"\n" |
 	<<EOF>>				{ addEndToken(INTERNAL_CSS); return firstToken; }
 }
 
@@ -1436,7 +1435,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
 	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
 	.					{ /*System.out.println("css_property: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	"\n" |
 	<<EOF>>				{ addEndToken(INTERNAL_CSS_PROPERTY); return firstToken; }
 }
 
@@ -1464,7 +1462,6 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
 	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
 	.					{ /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	"\n" |
 	<<EOF>>				{ addEndToken(INTERNAL_CSS_VALUE); return firstToken; }
 }
 

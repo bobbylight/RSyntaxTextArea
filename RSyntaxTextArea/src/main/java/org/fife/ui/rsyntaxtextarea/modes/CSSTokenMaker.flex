@@ -426,7 +426,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 								}
 							}
 	.						{ /*System.out.println("yyinitial: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	"\n" |
 	<<EOF>>					{ addNullToken(); return firstToken; }
 }
 
@@ -463,7 +462,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 								}
 							}
 	.						{ /*System.out.println("css_property: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	"\n" |
 	<<EOF>>					{ addEndToken(INTERNAL_CSS_PROPERTY); return firstToken; }
 }
 
@@ -498,7 +496,6 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	{WhiteSpace}			{ addToken(TokenTypes.WHITESPACE); }
 	{MlcStart}				{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
 	.						{ /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	"\n" |
 	<<EOF>>					{ addEndToken(INTERNAL_CSS_VALUE); return firstToken; }
 }
 

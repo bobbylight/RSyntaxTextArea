@@ -75,11 +75,10 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\2\0\1\1\1\2\1\3\1\4\1\5\1\6\1\7"+
-    "\1\5";
+    "\2\0\1\1\1\2\1\3\1\4\1\5\1\4";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[10];
+    int [] result = new int[8];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -104,11 +103,10 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ROWMAP = zzUnpackRowMap();
 
   private static final String ZZ_ROWMAP_PACKED_0 =
-    "\0\0\0\4\0\10\0\14\0\14\0\14\0\20\0\24"+
-    "\0\14\0\14";
+    "\0\0\0\4\0\10\0\14\0\14\0\20\0\24\0\14";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[10];
+    int [] result = new int[8];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -131,8 +129,8 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_TRANS = zzUnpackTrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\1\3\1\4\1\5\1\6\1\7\1\10\1\7\1\11"+
-    "\1\3\7\0\1\7\1\0\1\7\2\0\1\12\2\0";
+    "\1\3\1\4\1\5\1\0\1\6\1\7\1\6\1\0"+
+    "\1\3\7\0\1\6\1\0\1\6\2\0\1\10\2\0";
 
   private static int [] zzUnpackTrans() {
     int [] result = new int[24];
@@ -173,10 +171,10 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\2\0\1\1\3\11\2\1\2\11";
+    "\2\0\1\1\2\11\2\1\1\11";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[10];
+    int [] result = new int[8];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -646,36 +644,27 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
       zzMarkedPos = zzMarkedPosL;
 
       switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
-        case 6:
+        case 5:
           { yybegin(YYINITIAL); addEvenOrOddColumnToken(start, zzStartRead);
           }
-        case 8: break;
-        case 4:
-          { addNullToken(); return firstToken;
-          }
-        case 9: break;
-        case 7:
-          { addEvenOrOddColumnToken(start, zzEndRead);
-                                addEndToken(INTERNAL_STRING | evenOdd); return firstToken;
-          }
-        case 10: break;
+        case 6: break;
         case 1:
           { addEvenOrOddColumnToken();
           }
-        case 11: break;
+        case 7: break;
         case 2:
           { start = zzMarkedPos - 1; yybegin(STRING);
           }
-        case 12: break;
+        case 8: break;
         case 3:
           { addToken(TokenTypes.OPERATOR);
                                 evenOdd = (evenOdd + 1) & 1;
           }
-        case 13: break;
-        case 5:
+        case 9: break;
+        case 4:
           {
           }
-        case 14: break;
+        case 10: break;
         default:
           if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
             zzAtEOF = true;
@@ -684,11 +673,11 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
               addEvenOrOddColumnToken(start, zzEndRead);
                                 addEndToken(INTERNAL_STRING | evenOdd); return firstToken;
             }
-            case 11: break;
+            case 9: break;
             case YYINITIAL: {
               addNullToken(); return firstToken;
             }
-            case 12: break;
+            case 10: break;
             default:
             return null;
             }

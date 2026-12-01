@@ -252,7 +252,6 @@ WhiteSpace				= ([ \t\f])
 	"#".*			{ addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken; }
 
 	/* Ended with a line not in a string or comment. */
-	"\n" |
 	<<EOF>>						{ addNullToken(); return firstToken; }
 
 	/* Catch any other (unhandled) characters. */
