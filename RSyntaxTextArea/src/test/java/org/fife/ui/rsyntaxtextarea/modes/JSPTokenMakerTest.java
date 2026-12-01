@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * @author Robert Futrell
  * @version 1.0
  */
-class JSPTokenMakerTest extends AbstractJFlexTokenMakerTest {
+class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 	/**
 	 * The last token type on the previous line for this token maker to
@@ -116,6 +116,42 @@ class JSPTokenMakerTest extends AbstractJFlexTokenMakerTest {
 	@Override
 	protected TokenMaker createTokenMaker() {
 		return new JSPTokenMaker();
+	}
+
+
+	@Override
+	protected int getCssPrevTokenType() {
+		return CSS_PREV_TOKEN_TYPE;
+	}
+
+
+	@Override
+	protected int getCssPropertyPrevTokenType() {
+		return CSS_PROPERTY_PREV_TOKEN_TYPE;
+	}
+
+
+	@Override
+	protected int getCssValuePrevTokenType() {
+		return CSS_VALUE_PREV_TOKEN_TYPE;
+	}
+
+
+	@Override
+	protected int getHtmlInTagPrevTokenType() {
+		return HTML_INTAG_PREV_TOKEN_TYPE;
+	}
+
+
+	@Override
+	protected int getJsPrevTokenType() {
+		return JS_PREV_TOKEN_TYPE;
+	}
+
+
+	@Override
+	protected int getJsMlcPrevTokenType() {
+		return JS_MLC_PREV_TOKEN_TYPE;
 	}
 
 
