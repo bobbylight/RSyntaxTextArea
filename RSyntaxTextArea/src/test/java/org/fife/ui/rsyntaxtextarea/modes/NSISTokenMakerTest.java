@@ -107,9 +107,16 @@ class NSISTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testCharLiterals_continuedFromPriorLine_unclosed() {
-		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
-			TokenTypes.LITERAL_CHAR,
+		assertAllLinesEndInState(TokenTypes.ERROR_CHAR, TokenTypes.LITERAL_CHAR, TokenTypes.NULL,
 			"continued and still unterminated"
+		);
+	}
+
+
+	@Test
+	void testCharLiterals_unclosed() {
+		assertAllLinesEndInState(TokenTypes.ERROR_CHAR, TokenTypes.NULL, TokenTypes.NULL,
+			"'unterminated"
 		);
 	}
 
@@ -412,9 +419,16 @@ class NSISTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testStrings_continuedFromPriorLine_unterminated() {
-		assertAllTokensOfType(TokenTypes.ERROR_STRING_DOUBLE,
-			TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+		assertAllLinesEndInState(TokenTypes.ERROR_STRING_DOUBLE, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, TokenTypes.NULL,
 			"continued and still unterminated"
+		);
+	}
+
+
+	@Test
+	void testStrings_unterminated() {
+		assertAllLinesEndInState(TokenTypes.ERROR_STRING_DOUBLE, TokenTypes.NULL, TokenTypes.NULL,
+			"\"unterminated"
 		);
 	}
 }

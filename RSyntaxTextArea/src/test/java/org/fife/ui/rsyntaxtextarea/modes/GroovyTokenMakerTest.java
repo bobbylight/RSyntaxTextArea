@@ -767,14 +767,11 @@ class GroovyTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testStringLiterals_unterminated() {
-		String code = "\"unterminated";
-		Token t = createTokenMaker().getTokenList(createSegment(code), TokenTypes.NULL, 0);
-		Assertions.assertTrue(t.is(TokenTypes.ERROR_STRING_DOUBLE, code), "Unexpected token: " + t);
-
-		// The next line is lexed from scratch, not as a continuation of the string
-		int nextLineType = createTokenMaker().getLastTokenTypeOnLine(createSegment(code), TokenTypes.NULL);
-		t = createTokenMaker().getTokenList(createSegment("def"), nextLineType, 0);
-		Assertions.assertTrue(t.is(TokenTypes.RESERVED_WORD, "def"), "Unexpected token: " + t);
+		// Double-quoted strings can't span lines, so the next line starts fresh
+		assertAllLinesEndInState(TokenTypes.ERROR_STRING_DOUBLE, TokenTypes.NULL, TokenTypes.NULL,
+			"\"unterminated",
+			"\"unterminated with an escaped \\\" quote"
+		);
 	}
 
 

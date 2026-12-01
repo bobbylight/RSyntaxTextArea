@@ -2914,11 +2914,11 @@ public class NSISTokenMaker extends AbstractJFlexCTokenMaker {
             }
             case 1316: break;
             case STRING: {
-              addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); return firstToken;
+              addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
             case 1317: break;
             case CHAR_LITERAL: {
-              addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); return firstToken;
+              addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
             case 1318: break;
             case YYINITIAL: {
