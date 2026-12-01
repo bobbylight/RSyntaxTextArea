@@ -269,10 +269,6 @@ class JavaScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			Segment segment = createSegment(blockTag);
 			TokenMaker tm = createTokenMaker();
 			Token token = tm.getTokenList(segment, JS_DOC_COMMENT_PREV_TOKEN_TYPE, 0);
-			// Can sometimes produce empty tokens, if e.g. @foo is first token
-			// on a line. We could technically make that better, but it is not
-			// the common case
-			token = token.getNextToken();
 			Assertions.assertEquals(TokenTypes.COMMENT_KEYWORD, token.getType(), "Invalid block tag: " + blockTag);
 		}
 
@@ -280,14 +276,13 @@ class JavaScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
-	@Disabled("Fails because we create a (possibly) 0-length token before this - yuck!")
 	void testJS_DocComments_InlineTags() {
 		assertAllTokensOfType(TokenTypes.COMMENT_KEYWORD,
 			JS_DOC_COMMENT_PREV_TOKEN_TYPE,
-			"@link",
-			"@linkplain",
-			"@linkcode",
-			"@tutorial"
+			"{@link Foo}",
+			"{@linkplain Foo}",
+			"{@linkcode Foo}",
+			"{@tutorial Foo}"
 		);
 	}
 

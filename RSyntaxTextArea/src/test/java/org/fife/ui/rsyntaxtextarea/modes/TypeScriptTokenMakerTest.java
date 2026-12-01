@@ -11,7 +11,6 @@ import org.fife.ui.rsyntaxtextarea.TokenMaker;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 
@@ -260,10 +259,6 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			Segment segment = createSegment(blockTag);
 			TokenMaker tm = createTokenMaker();
 			Token token = tm.getTokenList(segment, TS_DOC_COMMENT_PREV_TOKEN_TYPE, 0);
-			// Can sometimes produce empty tokens, if e.g. @foo is first token
-			// on a line. We could technically make that better, but it is not
-			// the common case
-			token = token.getNextToken();
 			Assertions.assertEquals(TokenTypes.COMMENT_KEYWORD, token.getType(), "Invalid block tag: " + blockTag);
 		}
 
@@ -271,14 +266,13 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
-	@Disabled("Fails because we create a (possibly) 0-length token before this -  yuck!")
 	void testJS_DocComments_InlineTags() {
 		assertAllTokensOfType(TokenTypes.COMMENT_KEYWORD,
 			TS_DOC_COMMENT_PREV_TOKEN_TYPE,
-			"@link",
-			"@linkplain",
-			"@linkcode",
-			"@tutorial"
+			"{@link Foo}",
+			"{@linkplain Foo}",
+			"{@linkcode Foo}",
+			"{@tutorial Foo}"
 		);
 	}
 

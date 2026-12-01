@@ -663,6 +663,22 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 	/**
+	 * Overridden to accept letters, digits, underscores, and hyphens.
+	 */
+	@Override
+	public boolean isIdentifierChar(int languageIndex, char ch) {
+	    switch (languageIndex) {
+	        case LANG_INDEX_CSS:
+            case LANG_INDEX_DEFAULT:
+		        return Character.isLetterOrDigit(ch) || ch=='-' || ch=='.' || ch=='_';
+            case LANG_INDEX_JS:
+			default:
+                return super.isIdentifierChar(languageIndex, ch);
+	    }
+	}
+
+
+	/**
 	 * Sets whether markup close tags should be completed.  You might not want
 	 * this to be the case, since some tags in standard HTML aren't usually
 	 * closed.
@@ -1142,6 +1158,8 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 								}
 
 	// ECMA 3+ keywords.
+	"async" |
+	"await" |
 	"break" |
 	"continue" |
 	"delete" |
@@ -1156,7 +1174,9 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	"var" |
 	"void" |
 	"while" |
-	"with"						{ addToken(TokenTypes.RESERVED_WORD); }
+	"with" |
+	"of" |
+	"yield"						{ addToken(TokenTypes.RESERVED_WORD); }
 	"return"					{ addToken(TokenTypes.RESERVED_WORD_2); }
 
 	//JavaScript 1.6
@@ -1428,9 +1448,9 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	{URL}						{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_DOCUMENTATION); start = zzMarkedPos; }
 	[hwf]						{}
 
-	"@"{JS_BlockTag}			{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos; }
+	"@"{JS_BlockTag}			{ int temp=zzStartRead; if (start <= zzStartRead - 1) { addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); } addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos; }
 	"@"							{}
-	"{@"{JS_InlineTag}[^\}]*"}"	{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos; }
+	"{@"{JS_InlineTag}[^\}]*"}"	{ int temp=zzStartRead; if (start <= zzStartRead - 1) { addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); } addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos; }
 	"{"							{}
 	"<"[/]?({Letter}[^\>]*)?">"	{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MARKUP); start = zzMarkedPos; }
 	\<							{}
@@ -1492,6 +1512,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
 						}
 	{CSS_Property}		{ addToken(TokenTypes.RESERVED_WORD); }
+	"{"					{ addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */ }
 	"}"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS); }
 	":"					{ addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE); }
 	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
@@ -1509,7 +1530,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
 						}
 	{CSS_Value}			{ addToken(TokenTypes.IDENTIFIER); }
-	"!important"		{ addToken(TokenTypes.ANNOTATION); }
+	"!important"		{ addToken(TokenTypes.PREPROCESSOR); }
 	{CSS_Function}		{ int temp = zzMarkedPos - 2;
 						  addToken(zzStartRead, temp, TokenTypes.FUNCTION);
 						  addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);

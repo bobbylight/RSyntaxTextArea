@@ -5392,40 +5392,40 @@ public class GroovyTokenMaker extends AbstractJFlexCTokenMaker {
           { addToken(TokenTypes.ANNOTATION);
           }
         case 60: break;
+        case 39:
+          { int temp=zzStartRead; if (start <= zzStartRead - 1) { addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); } addToken(temp,zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos;
+          }
+        case 61: break;
         case 40:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos;
           }
-        case 61: break;
+        case 62: break;
         case 15:
           { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
           }
-        case 62: break;
+        case 63: break;
         case 11:
           { /* Skip escaped chars, handles case: '\"""'. */
           }
-        case 63: break;
+        case 64: break;
         case 41:
           { addToken(TokenTypes.RESERVED_WORD_2);
           }
-        case 64: break;
+        case 65: break;
         case 14:
           { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
-        case 65: break;
+        case 66: break;
         case 24:
           { yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION);
           }
-        case 66: break;
+        case 67: break;
         case 13:
           { /* Skip escaped chars. */
           }
-        case 67: break;
+        case 68: break;
         case 20:
           { start = zzMarkedPos-2; yybegin(MLC);
-          }
-        case 68: break;
-        case 39:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos;
           }
         case 69: break;
         case 36:

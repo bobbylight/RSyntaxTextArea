@@ -199,6 +199,32 @@ class GroovyTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testDocComments_BlockTags() {
+		assertAllTokensOfType(TokenTypes.VARIABLE,
+			TokenTypes.COMMENT_DOCUMENTATION,
+			"@author",
+			"@param",
+			"@return",
+			"@throws",
+			"@todo"
+		);
+	}
+
+
+	@Test
+	void testDocComments_InlineTags() {
+		assertAllTokensOfType(TokenTypes.VARIABLE,
+			TokenTypes.COMMENT_DOCUMENTATION,
+			"{@code Foo}",
+			"{@inheritDoc}",
+			"{@link Foo}",
+			"{@linkplain Foo}",
+			"{@value Foo}"
+		);
+	}
+
+
+	@Test
 	void testDocComments_URL() {
 
 		String[] docCommentLiterals = {
