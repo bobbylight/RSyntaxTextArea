@@ -150,9 +150,27 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testCss_chars_unterminated() {
+		// An unescaped line end ends a CSS string, making it invalid
+		assertAllLinesEndInState(TokenTypes.ERROR_CHAR, CSS_PREV_TOKEN_TYPE, CSS_PREV_TOKEN_TYPE,
+			"'Unterminated string"
+		);
+	}
+
+
+	@Test
+	void testCss_chars_continuedOnNextLine() {
+		// A line ending in '\\' continues the string on the next line
+		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, CSS_PREV_TOKEN_TYPE, CSS_CHAR_PREV_TOKEN_TYPE,
+			"'continued on the next line \\"
+		);
+	}
+
+
+	@Test
 	void testCss_char_continuingToAnotherLine() {
 		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, CSS_PREV_TOKEN_TYPE, CSS_CHAR_PREV_TOKEN_TYPE,
-			"'unterminated"
+			"'continued on the next line \\"
 		);
 	}
 
@@ -163,6 +181,17 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			CSS_CHAR_PREV_TOKEN_TYPE,
 			"world'",
 			"and \\'he\\' said so'"
+		);
+	}
+
+
+	@Test
+	void testCss_char_continuedFromPreviousLine_unterminatedOrContinued() {
+		assertAllLinesEndInState(TokenTypes.ERROR_CHAR, CSS_CHAR_PREV_TOKEN_TYPE, CSS_PREV_TOKEN_TYPE,
+			"continuation from a prior line"
+		);
+		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, CSS_CHAR_PREV_TOKEN_TYPE, CSS_CHAR_PREV_TOKEN_TYPE,
+			"still continued \\"
 		);
 	}
 
@@ -491,7 +520,7 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	@Test
 	void testCss_propertyBlock_value_charLiteral_continuingToAnotherLine() {
 		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, CSS_VALUE_PREV_TOKEN_TYPE, CSS_CHAR_PREV_TOKEN_TYPE - CSSTokenMaker.CSS_VALUE,
-			"'unterminated"
+			"'continued on the next line \\"
 		);
 	}
 
@@ -638,6 +667,18 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
 			CSS_VALUE_PREV_TOKEN_TYPE,
 			"\"foobar\""
+		);
+	}
+
+
+	@Test
+	void testCss_propertyBlock_value_unterminatedStrings() {
+		// The rest of the line after an unterminated string is still part of the property value
+		assertAllLinesEndInState(TokenTypes.ERROR_STRING_DOUBLE, CSS_VALUE_PREV_TOKEN_TYPE, CSS_VALUE_PREV_TOKEN_TYPE,
+			"\"unterminated"
+		);
+		assertAllLinesEndInState(TokenTypes.ERROR_CHAR, CSS_VALUE_PREV_TOKEN_TYPE, CSS_VALUE_PREV_TOKEN_TYPE,
+			"'unterminated"
 		);
 	}
 
@@ -791,8 +832,26 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
 			CSS_PREV_TOKEN_TYPE,
 			"\"Hello world\"",
-			"\"Hello \\\"world\\\"",
-			"\"Unterminated string"
+			"\"Hello \\\"world\\\"\""
+		);
+	}
+
+
+	@Test
+	void testCss_strings_unterminated() {
+		// An unescaped line end ends a CSS string, making it invalid
+		assertAllLinesEndInState(TokenTypes.ERROR_STRING_DOUBLE, CSS_PREV_TOKEN_TYPE, CSS_PREV_TOKEN_TYPE,
+			"\"Unterminated string",
+			"\"Hello \\\"world\\\""
+		);
+	}
+
+
+	@Test
+	void testCss_strings_continuedOnNextLine() {
+		// A line ending in '\\' continues the string on the next line
+		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, CSS_PREV_TOKEN_TYPE, CSS_STRING_PREV_TOKEN_TYPE,
+			"\"continued on the next line \\"
 		);
 	}
 
@@ -803,6 +862,17 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			CSS_STRING_PREV_TOKEN_TYPE,
 			"world\"",
 			"and \\\"he\\\" said so\""
+		);
+	}
+
+
+	@Test
+	void testCss_string_continuedFromPreviousLine_unterminatedOrContinued() {
+		assertAllLinesEndInState(TokenTypes.ERROR_STRING_DOUBLE, CSS_STRING_PREV_TOKEN_TYPE, CSS_PREV_TOKEN_TYPE,
+			"continuation from a prior line"
+		);
+		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, CSS_STRING_PREV_TOKEN_TYPE, CSS_STRING_PREV_TOKEN_TYPE,
+			"still continued \\"
 		);
 	}
 
