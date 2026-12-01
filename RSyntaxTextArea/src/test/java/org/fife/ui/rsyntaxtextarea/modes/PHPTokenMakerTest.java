@@ -617,7 +617,7 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(PHPTokenMaker.INTERNAL_IN_PHP, token.getType());
+		assertNextLineType(PHPTokenMaker.INTERNAL_IN_PHP, code, PHPTokenMaker.INTERNAL_IN_PHP);
 
 	}
 
@@ -1670,7 +1670,7 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(PHPTokenMaker.INTERNAL_IN_PHP, token.getType());
+		assertNextLineType(PHPTokenMaker.INTERNAL_IN_PHP, code, PHPTokenMaker.INTERNAL_IN_PHP);
 
 	}
 
@@ -1758,7 +1758,7 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(PHPTokenMaker.INTERNAL_IN_PHP, token.getType());
+		assertNextLineType(PHPTokenMaker.INTERNAL_IN_PHP, code, PHPTokenMaker.INTERNAL_IN_PHP);
 
 	}
 
@@ -1786,7 +1786,7 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(PHPTokenMaker.INTERNAL_IN_PHP, token.getType());
+		assertNextLineType(PHPTokenMaker.INTERNAL_IN_PHP, code, PHPTokenMaker.INTERNAL_IN_PHP);
 
 	}
 

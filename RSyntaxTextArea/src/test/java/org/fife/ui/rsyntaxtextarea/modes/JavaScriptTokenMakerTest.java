@@ -760,7 +760,7 @@ class JavaScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(JS_PREV_TOKEN_TYPE, token.getType());
+		assertNextLineType(JS_PREV_TOKEN_TYPE, code, JS_PREV_TOKEN_TYPE);
 
 	}
 
@@ -973,7 +973,7 @@ class JavaScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			token = token.getNextToken();
 		}
 
-		Assertions.assertEquals(JS_PREV_TOKEN_TYPE, token.getType());
+		assertNextLineType(JS_PREV_TOKEN_TYPE, code, JS_PREV_TOKEN_TYPE);
 
 	}
 
