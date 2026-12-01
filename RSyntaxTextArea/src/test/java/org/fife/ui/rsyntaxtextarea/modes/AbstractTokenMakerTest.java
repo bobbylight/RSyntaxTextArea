@@ -378,6 +378,70 @@ abstract class AbstractTokenMakerTest {
 
 
 	/**
+	 * Verifies that a JavaScript template literal's <code>${...}</code>
+	 * expression continues onto the following lines, including nested
+	 * expressions and expressions in invalid template literals (see #763).
+	 * For token makers that highlight JavaScript.
+	 *
+	 * @param jsTokenType The token type a line starts in when in JavaScript
+	 *        code.
+	 */
+	protected void assertTemplateLiteralExpressionsContinueAcrossLines(int jsTokenType) {
+
+		Assertions.assertEquals(String.join(" ", TokenTypes.VARIABLE + ": b}", TokenTypes.LITERAL_BACKQUOTE + ": done`"),
+			describeLastLine(jsTokenType, "`Hello ${a +", " b} done`"));
+
+		// The nesting depth carries over, so the first '}' doesn't end the expression
+		Assertions.assertEquals(String.join(" ", TokenTypes.VARIABLE + ":y}` }", TokenTypes.LITERAL_BACKQUOTE + ": end`"),
+			describeLastLine(jsTokenType, "`${ `${x +", "y}` } end`"));
+
+		// A template literal that was invalid before the expression stays invalid
+		Assertions.assertEquals(String.join(" ", TokenTypes.VARIABLE + ": b}", TokenTypes.ERROR_STRING_DOUBLE + ": rest`"),
+			describeLastLine(jsTokenType, "`\\x ${a +", " b} rest`"));
+
+		// An expression spanning more than two lines
+		Assertions.assertEquals(TokenTypes.VARIABLE + ":b +", describeLastLine(jsTokenType, "`${a +", "b +"));
+		Assertions.assertEquals(String.join(" ", TokenTypes.VARIABLE + ":c}", TokenTypes.LITERAL_BACKQUOTE + ":`"),
+			describeLastLine(jsTokenType, "`${a +", "b +", "c}`"));
+		Assertions.assertEquals(lastTokenType(jsTokenType, "`${a +"), lastTokenType(jsTokenType, "`${a +", "b +"));
+
+		// After the template literal ends, the next line is plain JavaScript again
+		Assertions.assertEquals(jsTokenType, lastTokenType(jsTokenType, "`Hello ${a +", " b} done`"));
+	}
+
+
+	/**
+	 * Tokenizes consecutive lines, each starting in the token type the
+	 * previous one ends in (as {@code RSyntaxDocument} does), and returns
+	 * the last line's visible tokens.
+	 */
+	private String describeLastLine(int initialTokenType, String... lines) {
+		int state = lastTokenType(initialTokenType, java.util.Arrays.copyOf(lines, lines.length - 1));
+		StringBuilder sb = new StringBuilder();
+		for (Token t = createTokenMaker().getTokenList(createSegment(lines[lines.length - 1]), state, 0);
+				t != null && t.isPaintable(); t = t.getNextToken()) {
+			if (!t.isWhitespace() && t.length() > 0) {
+				sb.append(sb.length() > 0 ? " " : "").append(t.getType()).append(':').append(t.getLexeme());
+			}
+		}
+		return sb.toString();
+	}
+
+
+	/**
+	 * Returns the token type the line after the given consecutive lines
+	 * starts in.
+	 */
+	private int lastTokenType(int initialTokenType, String... lines) {
+		int state = initialTokenType;
+		for (String line : lines) {
+			state = createTokenMaker().getLastTokenTypeOnLine(createSegment(line), state);
+		}
+		return state;
+	}
+
+
+	/**
 	 * Returns a description of the paintable tokens in a line, and the token
 	 * type the next line starts in.
 	 */

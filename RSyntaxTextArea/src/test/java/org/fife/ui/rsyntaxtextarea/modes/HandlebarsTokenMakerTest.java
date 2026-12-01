@@ -2156,9 +2156,9 @@ class HandlebarsTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 
 	@Test
-	void testJS_TemplateLiterals_invalid_unclosedExpression() {
+	void testJS_TemplateLiterals_unclosedExpression() {
 		assertEndOfLine(JS_PREV_TOKEN_TYPE, "`Hello ${unclosedName",
-			TokenTypes.VARIABLE, "${unclosedName", JS_INVALID_TEMPLATE_LITERAL_PREV_TOKEN_TYPE);
+			TokenTypes.VARIABLE, "${unclosedName", HandlebarsTokenMaker.INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID - 1);
 	}
 
 
