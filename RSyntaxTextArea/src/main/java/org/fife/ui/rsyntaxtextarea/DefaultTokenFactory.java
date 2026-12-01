@@ -84,9 +84,14 @@ class DefaultTokenFactory implements TokenFactory {
 	@Override
 	public TokenImpl createToken() {
 		TokenImpl token = tokenList[currentFreeToken];
+		// Reset everything a new TokenImpl starts with, so nothing is left
+		// over from this token's previous use
 		token.text = null;
+		token.textOffset = -1;
+		token.textCount = -1;
 		token.setType(TokenTypes.NULL);
 		token.setOffset(-1);
+		token.setHyperlink(false);
 		token.setNextToken(null);
 		currentFreeToken++;
 		if (currentFreeToken==size) {
