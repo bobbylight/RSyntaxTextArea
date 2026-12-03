@@ -4,6 +4,7 @@
  */
 package org.fife.ui.rsyntaxtextarea.modes;
 
+import java.util.Set;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.Token;
@@ -25,6 +26,14 @@ class DockerTokenMakerTest extends AbstractJFlexTokenMakerTest {
 	@Override
 	protected TokenMaker createTokenMaker() {
 		return new DockerTokenMaker();
+	}
+
+
+	@Override
+	protected Set<Integer> getStatesNotCarriedPastNextLine() {
+		// An unclosed string is the line's last token, but the next line
+		// doesn't start inside it
+		return Set.of(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, TokenTypes.LITERAL_CHAR);
 	}
 
 

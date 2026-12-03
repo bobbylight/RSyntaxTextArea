@@ -6,6 +6,7 @@ package org.fife.ui.rsyntaxtextarea.modes;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.Token;
@@ -175,6 +176,15 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 	 * @return The language index.
 	 */
 	protected abstract int getCssLanguageIndex();
+
+
+	@Override
+	protected Set<Integer> getStatesNotCarriedPastNextLine() {
+		// An unclosed "<![CDATA[", "<!DOCTYPE" or "<?...?>" is the line's last
+		// token, but the next line doesn't start inside it (multi-line DTDs
+		// aren't supported)
+		return Set.of(TokenTypes.MARKUP_DTD, TokenTypes.MARKUP_PROCESSING_INSTRUCTION);
+	}
 
 
 	/**

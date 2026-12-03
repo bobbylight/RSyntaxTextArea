@@ -4,6 +4,12 @@
  */
 package org.fife.ui.rsyntaxtextarea.modes;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.TreeMap;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.*;
@@ -392,6 +398,78 @@ abstract class AbstractTokenMakerTest {
 			}
 			Assertions.assertEquals(line, text.toString());
 		}
+	}
+
+
+	/**
+	 * Returns the states a line can end in that don't carry past the next
+	 * line.  Either the next line continues them but they end with it, such as
+	 * a string ending in a backslash, or the next line doesn't start in them
+	 * at all.  The default implementation returns an empty set.
+	 *
+	 * @return The states.
+	 * @see #testCommon_getTokenList_continuesEveryEndState()
+	 */
+	protected Set<Integer> getStatesNotCarriedPastNextLine() {
+		return Collections.emptySet();
+	}
+
+
+	/**
+	 * Verifies that each state a line can end in, such as inside a multi-line
+	 * comment or string, carries over to the next line.  This finds the states
+	 * by tokenizing lines that open the multi-line constructs of many
+	 * languages, then checks that a line starting in each one:
+	 * <ul>
+	 *   <li>is tokenized without errors, and its tokens cover the whole line;</li>
+	 *   <li>stays in that state, if the line is plain words that can't end it.
+	 *       This is skipped for the states
+	 *       {@link #getStatesNotCarriedPastNextLine()} returns.</li>
+	 * </ul>
+	 */
+	@Test
+	void testCommon_getTokenList_continuesEveryEndState() {
+
+		String[] openers = {
+			"/*", "/**", "\"", "'", "`", "\"\"\"", "'''", "\"\"\"x", "s = '''", "x = \"", "x = '",
+			"x = \"abc\\", "x = `a ${", "@\"", "$\"", "f\"", "r\"", "r#\"", "q{", "%{", "[[", "--[[", "#|", "{-", "(*", "(* x", "{",
+			"// comment \\", "#define X \\", "key=value\\", "=begin", "<<EOF", "<<-EOF",
+			"<a", "<a href=\"", "<a href='", "<!--", "<![CDATA[", "<!DOCTYPE x", "<?xml ",
+			"<script>", "<style>", "<style> a {", "<style> a { color:", "<?php /*", "<?php \"", "<% /*", "<%--",
+		};
+
+		// Each state a line can end in, and a line that ends in it
+		Map<Integer, String> endStates = new TreeMap<>();
+		for (String opener : openers) {
+			int state = createTokenMaker().getLastTokenTypeOnLine(createSegment(opener), TokenTypes.NULL);
+			if (state != TokenTypes.NULL) {
+				endStates.putIfAbsent(state, opener);
+			}
+		}
+
+		Set<Integer> notCarried = getStatesNotCarriedPastNextLine();
+		List<String> notStaying = new ArrayList<>();
+		for (Map.Entry<Integer, String> entry : endStates.entrySet()) {
+			int state = entry.getKey();
+			String context = "State " + state + ", after the line: " + entry.getValue();
+
+			for (String line : new String[] { "foo bar", "foo */ \" ' ` ]] |# -} *) } --> ?> %> bar" }) {
+				TokenMaker tm = createTokenMaker();
+				StringBuilder text = new StringBuilder();
+				for (Token t = tm.getTokenList(createSegment(line), state, 0); t != null && t.isPaintable();
+						t = t.getNextToken()) {
+					text.append(t.getLexeme());
+				}
+				Assertions.assertEquals(line, text.toString(), context);
+			}
+
+			int stateAfter = createTokenMaker().getLastTokenTypeOnLine(createSegment("foo bar"), state);
+			if (stateAfter != state && !notCarried.contains(state)) {
+				notStaying.add(context + " (\"foo bar\" ends in state " + stateAfter + ")");
+			}
+		}
+		Assertions.assertTrue(notStaying.isEmpty(),
+			"A line of plain words doesn't stay in these states: " + notStaying);
 	}
 
 
