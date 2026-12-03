@@ -473,7 +473,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 									zzStartRead = temp;
 								}
 							}
-	{CSS_Value}				{ addToken(TokenTypes.IDENTIFIER); }
+	{CSS_ValueChar}+				{ addToken(TokenTypes.IDENTIFIER); }
 	"!important"			{ addToken(TokenTypes.PREPROCESSOR); }
 	{CSS_Function}			{ int temp = zzMarkedPos - 2;
 							  addToken(zzStartRead, temp, TokenTypes.FUNCTION);

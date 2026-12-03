@@ -135,8 +135,8 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\1\1\1\0\1\1\1\2\1\3\1\4\1\5\1\6"+
-    "\1\7\1\10\1\6\1\5\1\10";
+    "\2\0\1\1\1\2\1\3\1\4\1\5\1\6\1\7"+
+    "\1\10\1\6\1\5\1\10";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[13];
@@ -242,7 +242,7 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\1\1\1\0\3\1\1\11\4\1\3\11";
+    "\2\0\3\1\1\11\4\1\3\11";
 
   private static int [] zzUnpackAttribute() {
     int [] result = new int[13];

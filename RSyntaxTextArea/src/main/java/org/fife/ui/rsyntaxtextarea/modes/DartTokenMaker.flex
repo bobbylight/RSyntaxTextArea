@@ -558,7 +558,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 }
 
 <DART_MULTILINE_STRING_DOUBLE> {
-	[^\"\\\n]*				{}
+	[^\"\\\n]+				{}
 	\\.?						{ /* Skip escaped chars, handles case: '\"""'. */ }
 	\"\"\"					{ addToken(start,zzStartRead+2, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(YYINITIAL); }
 	\"						{}
@@ -567,7 +567,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 
 
 <DART_MULTILINE_STRING_SINGLE> {
-	[^\'\\\n]*				{}
+	[^\'\\\n]+				{}
 	\\.?						{ /* Skip escaped chars, handles case: "\'''". */ }
 	\'\'\'					{ addToken(start,zzStartRead+2, TokenTypes.LITERAL_CHAR); yybegin(YYINITIAL); }
 	\'						{}

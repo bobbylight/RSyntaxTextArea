@@ -139,9 +139,9 @@ public class IniTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\1\1\4\0\1\1\1\2\1\3\1\4\1\5\1\6"+
-    "\1\7\1\10\1\11\1\12\1\13\1\7\1\14\1\15"+
-    "\1\16\1\6\1\17";
+    "\5\0\1\1\1\2\1\3\1\4\1\5\1\6\1\7"+
+    "\1\10\1\11\1\12\1\13\1\7\1\14\1\15\1\16"+
+    "\1\6\1\17";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[22];
@@ -250,8 +250,8 @@ public class IniTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\1\1\4\0\2\1\1\11\1\1\1\11\1\1\1\11"+
-    "\3\1\1\11\1\1\5\11";
+    "\5\0\2\1\1\11\1\1\1\11\1\1\1\11\3\1"+
+    "\1\11\1\1\5\11";
 
   private static int [] zzUnpackAttribute() {
     int [] result = new int[22];

@@ -201,7 +201,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 Letter							= [A-Za-z]
 Digit							= [0-9]
 IdentifierPart					= ({Letter}|{Digit}|[_\-\.])
-Identifier						= ({IdentifierPart}|{IdentifierPart}*)
+Identifier						= ({IdentifierPart}+)
 WhiteSpace				= ([ \t\f])
 
 %state STRING

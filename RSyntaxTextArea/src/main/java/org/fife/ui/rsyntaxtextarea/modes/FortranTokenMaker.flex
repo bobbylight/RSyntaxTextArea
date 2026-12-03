@@ -451,13 +451,13 @@ Boolean				= (\.(true|false)\.)
 }
 
 <CHAR> {
-	[^\'\n]*						{}
+	[^\'\n]+						{}
 	\'							{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken; }
 }
 
 <STRING> {
-	[^\"\n]*						{}
+	[^\"\n]+						{}
 	\"							{ yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 }

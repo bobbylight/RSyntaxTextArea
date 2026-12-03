@@ -156,21 +156,20 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\3\0\13\1\1\2\1\3\2\2\1\4\1\5\1\6"+
-    "\3\2\1\7\1\10\1\2\1\11\1\12\1\13\2\14"+
-    "\1\15\1\16\1\17\1\13\1\20\1\21\1\22\2\23"+
-    "\5\21\1\23\5\21\2\23\1\21\1\23\1\21\1\23"+
-    "\1\21\1\1\1\24\7\1\1\25\3\1\1\26\1\1"+
-    "\1\4\1\5\1\27\1\30\2\2\1\0\1\7\4\31"+
-    "\1\10\1\2\1\0\1\32\1\0\1\33\26\21\1\23"+
-    "\16\21\1\23\30\21\1\23\3\21\2\0\1\34\1\35"+
-    "\1\0\1\36\1\37\1\40\1\0\1\41\4\31\1\2"+
-    "\1\0\1\42\1\43\21\21\1\23\55\21\1\44\1\45"+
-    "\1\37\1\0\4\31\1\2\1\0\1\46\4\21\1\23"+
-    "\16\21\1\23\17\21\2\0\1\31\1\0\2\47\15\21"+
-    "\1\23\7\21\3\0\1\50\1\0\13\21\1\51\3\0"+
-    "\3\21\1\0\1\50\1\0\1\21\2\0\1\50\1\21"+
-    "\1\50";
+    "\16\0\1\1\1\2\2\1\1\3\1\4\1\5\3\1"+
+    "\1\6\1\7\1\1\1\10\1\11\1\12\2\13\1\14"+
+    "\1\15\1\16\1\12\1\17\1\20\1\21\2\22\5\20"+
+    "\1\22\5\20\2\22\1\20\1\22\1\20\1\22\1\20"+
+    "\1\23\1\24\7\23\1\25\3\23\1\26\1\23\1\3"+
+    "\1\4\1\27\1\30\2\1\1\0\1\6\4\31\1\7"+
+    "\1\1\1\0\1\32\1\0\1\33\26\20\1\22\16\20"+
+    "\1\22\30\20\1\22\3\20\2\0\1\34\1\35\1\0"+
+    "\1\36\1\37\1\40\1\0\1\41\4\31\1\1\1\0"+
+    "\1\42\1\43\21\20\1\22\55\20\1\44\1\45\1\37"+
+    "\1\0\4\31\1\1\1\0\1\46\4\20\1\22\16\20"+
+    "\1\22\17\20\2\0\1\31\1\0\2\47\15\20\1\22"+
+    "\7\20\3\0\1\50\1\0\13\20\1\51\3\0\3\20"+
+    "\1\0\1\50\1\0\1\20\2\0\1\50\1\20\1\50";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[344];
@@ -842,7 +841,7 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\3\0\35\1\2\11\1\1\2\11\1\1\1\11\25\1"+
+    "\16\0\22\1\2\11\1\1\2\11\1\1\1\11\25\1"+
     "\1\11\7\1\1\11\3\1\1\11\2\1\2\11\3\1"+
     "\1\0\7\1\1\0\1\1\1\0\1\11\102\1\2\0"+
     "\2\11\1\0\1\11\1\1\1\11\1\0\6\1\1\0"+
@@ -1566,21 +1565,16 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            {
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 42: break;
           case 2:
-            { addToken(TokenTypes.IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 43: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
-            }
-          // fall through
-          case 44: break;
-          case 4:
             { // In almost all cases, '#' is the beginning of a heading
                                     if (getNoTokensIdentifiedYet()) {
                                         addToken(TokenTypes.RESERVED_WORD);
@@ -1593,23 +1587,23 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
                                     }
             }
           // fall through
+          case 44: break;
+          case 4:
+            { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
+            }
+          // fall through
           case 45: break;
           case 5:
-            { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
+            { start = zzMarkedPos - 1; yybegin(ITALIC1);
             }
           // fall through
           case 46: break;
           case 6:
-            { start = zzMarkedPos - 1; yybegin(ITALIC1);
+            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
             }
           // fall through
           case 47: break;
           case 7:
-            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG);
-            }
-          // fall through
-          case 48: break;
-          case 8:
             { // In many cases, '>' is the beginning of a block quote
                                     if (TokenUtils.isBlankOrAllWhiteSpace(firstToken)) {
                                         addToken(TokenTypes.COMMENT_EOL);
@@ -1622,59 +1616,64 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
                                     }
             }
           // fall through
+          case 48: break;
+          case 8:
+            { start = zzMarkedPos - 1; yybegin(ITALIC2);
+            }
+          // fall through
           case 49: break;
           case 9:
-            { start = zzMarkedPos - 1; yybegin(ITALIC2);
+            { start = zzMarkedPos - 1; yybegin(CODE);
             }
           // fall through
           case 50: break;
           case 10:
-            { start = zzMarkedPos - 1; yybegin(CODE);
+            { addToken(TokenTypes.OPERATOR);
             }
           // fall through
           case 51: break;
           case 11:
-            { addToken(TokenTypes.OPERATOR);
+            { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
             }
           // fall through
           case 52: break;
           case 12:
-            { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
+            { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE);
             }
           // fall through
           case 53: break;
           case 13:
-            { start = zzMarkedPos-1; yybegin(INATTR_DOUBLE);
+            { start = zzMarkedPos-1; yybegin(INATTR_SINGLE);
             }
           // fall through
           case 54: break;
           case 14:
-            { start = zzMarkedPos-1; yybegin(INATTR_SINGLE);
+            { addToken(TokenTypes.MARKUP_TAG_DELIMITER);
             }
           // fall through
           case 55: break;
           case 15:
-            { addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+            { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
             }
           // fall through
           case 56: break;
           case 16:
-            { yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+            { /* A non-recognized HTML tag name */ yypushback(yylength()); yybegin(INTAG);
             }
           // fall through
           case 57: break;
           case 17:
-            { /* A non-recognized HTML tag name */ yypushback(yylength()); yybegin(INTAG);
+            { /* Shouldn't happen */ yypushback(1); yybegin(INTAG);
             }
           // fall through
           case 58: break;
           case 18:
-            { /* Shouldn't happen */ yypushback(1); yybegin(INTAG);
+            { addToken(TokenTypes.MARKUP_TAG_NAME);
             }
           // fall through
           case 59: break;
           case 19:
-            { addToken(TokenTypes.MARKUP_TAG_NAME);
+            {
             }
           // fall through
           case 60: break;

@@ -256,7 +256,7 @@ Unquote                     = (\(\~@\|\~\))
 DispatchStart               = ("#^"|"#^{")
 Dispatch 					= ({DispatchStart}[^\s\t\n;\"}]*([ \t\n;\"]|"}"))
 VarQuote                    = ("#'"[.]*[ \t\n;(\"])
-DefName 					= ([a-zA-Z0-9?!\-+*\./<>_]*)
+DefName 					= ([a-zA-Z0-9?!\-+*\./<>_]+)
 
 NonAssignmentOperator		= ("+"|"-"|"<="|"^"|"<"|"*"|">="|"%"|">"|"/"|"!="|"?"|">>"|"!"|"&"|"=="|":"|">>"|"~"|">>>")
 AssignmentOperator			= ("=")

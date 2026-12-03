@@ -158,27 +158,27 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\13\0\2\1\3\0\1\2\1\3\1\4\1\5\1\6"+
-    "\1\4\1\7\1\10\1\4\1\6\1\4\1\6\1\4"+
-    "\2\11\4\4\1\2\2\6\1\12\24\6\1\4\1\1"+
-    "\1\13\1\14\1\1\1\15\1\16\21\1\2\6\1\17"+
-    "\1\20\1\21\11\1\1\22\1\23\1\24\2\25\1\26"+
-    "\1\27\1\30\1\31\1\1\1\32\4\1\1\33\1\34"+
-    "\1\35\2\1\1\36\1\2\1\4\1\37\1\0\1\40"+
-    "\1\41\1\4\1\0\1\42\1\43\1\42\1\37\1\42"+
-    "\1\11\1\42\1\4\1\0\1\44\1\4\1\45\16\6"+
-    "\1\46\14\6\1\46\1\6\1\46\30\6\1\47\1\50"+
-    "\1\51\1\52\4\0\1\53\1\0\1\54\33\0\1\17"+
-    "\1\55\1\21\1\56\1\57\5\0\1\60\2\0\1\61"+
-    "\1\62\1\2\1\63\1\64\1\43\1\0\1\37\1\43"+
-    "\2\6\1\65\33\6\1\65\36\6\66\0\1\66\1\67"+
-    "\5\0\1\70\1\2\1\71\12\6\1\72\1\6\1\73"+
-    "\25\6\1\74\2\6\1\0\1\1\2\0\1\75\47\0"+
-    "\1\76\13\0\1\77\4\0\1\100\1\101\3\0\1\102"+
-    "\1\103\1\2\10\6\1\46\12\6\1\46\1\6\31\0"+
-    "\1\76\11\0\1\76\13\0\1\2\15\6\1\104\2\6"+
-    "\33\0\10\6\6\0\1\76\4\0\1\76\4\0\3\6"+
-    "\6\0\1\6\2\0\1\105\1\0";
+    "\20\0\1\1\1\2\1\3\1\4\1\5\1\3\1\6"+
+    "\1\7\1\3\1\5\1\3\1\5\1\3\2\10\4\3"+
+    "\1\1\2\5\1\11\24\5\1\3\1\12\1\13\1\14"+
+    "\1\12\1\15\1\16\21\12\2\5\1\17\1\20\1\21"+
+    "\11\12\1\22\1\23\1\24\2\25\1\26\1\27\1\30"+
+    "\1\31\1\12\1\32\4\12\1\33\1\34\1\35\2\12"+
+    "\1\36\1\1\1\3\1\37\1\0\1\40\1\41\1\3"+
+    "\1\0\1\42\1\43\1\42\1\37\1\42\1\10\1\42"+
+    "\1\3\1\0\1\44\1\3\1\45\16\5\1\46\14\5"+
+    "\1\46\1\5\1\46\30\5\1\47\1\50\1\51\1\52"+
+    "\4\0\1\53\1\0\1\54\33\0\1\17\1\55\1\21"+
+    "\1\56\1\57\5\0\1\60\2\0\1\61\1\62\1\1"+
+    "\1\63\1\64\1\43\1\0\1\37\1\43\2\5\1\65"+
+    "\33\5\1\65\36\5\66\0\1\66\1\67\5\0\1\70"+
+    "\1\1\1\71\12\5\1\72\1\5\1\73\25\5\1\74"+
+    "\2\5\1\0\1\12\2\0\1\75\47\0\1\76\13\0"+
+    "\1\77\4\0\1\100\1\101\3\0\1\102\1\103\1\1"+
+    "\10\5\1\46\12\5\1\46\1\5\31\0\1\76\11\0"+
+    "\1\76\13\0\1\1\15\5\1\104\2\5\33\0\10\5"+
+    "\6\0\1\76\4\0\1\76\4\0\3\5\6\0\1\5"+
+    "\2\0\1\105\1\0";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[633];
@@ -1115,19 +1115,19 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\13\0\2\1\3\0\3\1\1\11\2\1\2\11\1\1"+
-    "\1\11\5\1\1\11\6\1\1\11\26\1\1\11\2\1"+
-    "\1\11\25\1\1\11\12\1\3\11\2\1\2\11\1\1"+
-    "\1\11\1\1\1\11\6\1\1\11\2\1\1\11\3\1"+
-    "\1\0\1\1\1\11\1\1\1\0\10\1\1\0\1\11"+
-    "\70\1\1\11\2\1\1\11\4\0\1\11\1\0\1\11"+
-    "\33\0\1\11\3\1\1\11\5\0\1\11\2\0\2\11"+
-    "\4\1\1\0\77\1\66\0\1\1\1\11\5\0\1\11"+
-    "\1\1\1\11\45\1\1\0\1\11\2\0\1\1\47\0"+
-    "\1\11\13\0\1\1\4\0\1\1\1\11\3\0\1\1"+
-    "\1\11\26\1\31\0\1\1\11\0\1\1\13\0\21\1"+
-    "\33\0\10\1\6\0\1\1\4\0\1\1\4\0\3\1"+
-    "\6\0\1\1\2\0\1\11\1\0";
+    "\20\0\3\1\1\11\2\1\2\11\1\1\1\11\5\1"+
+    "\1\11\6\1\1\11\26\1\1\11\2\1\1\11\25\1"+
+    "\1\11\12\1\3\11\2\1\2\11\1\1\1\11\1\1"+
+    "\1\11\6\1\1\11\2\1\1\11\3\1\1\0\1\1"+
+    "\1\11\1\1\1\0\10\1\1\0\1\11\70\1\1\11"+
+    "\2\1\1\11\4\0\1\11\1\0\1\11\33\0\1\11"+
+    "\3\1\1\11\5\0\1\11\2\0\2\11\4\1\1\0"+
+    "\77\1\66\0\1\1\1\11\5\0\1\11\1\1\1\11"+
+    "\45\1\1\0\1\11\2\0\1\1\47\0\1\11\13\0"+
+    "\1\1\4\0\1\1\1\11\3\0\1\1\1\11\26\1"+
+    "\31\0\1\1\11\0\1\1\13\0\21\1\33\0\10\1"+
+    "\6\0\1\1\4\0\1\1\4\0\3\1\6\0\1\1"+
+    "\2\0\1\11\1\0";
 
   private static int [] zzUnpackAttribute() {
     int [] result = new int[633];
@@ -1957,52 +1957,52 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            {
+            { addToken(TokenTypes.ERROR_IDENTIFIER);
             }
           // fall through
           case 70: break;
           case 2:
-            { addToken(TokenTypes.ERROR_IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 71: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
+            { addToken(TokenTypes.OPERATOR);
             }
           // fall through
           case 72: break;
           case 4:
-            { addToken(TokenTypes.OPERATOR);
+            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_STRING);
             }
           // fall through
           case 73: break;
           case 5:
-            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_STRING);
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 74: break;
           case 6:
-            { addToken(TokenTypes.IDENTIFIER);
+            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_CHAR);
             }
           // fall through
           case 75: break;
           case 7:
-            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_CHAR);
+            { addToken(TokenTypes.SEPARATOR);
             }
           // fall through
           case 76: break;
           case 8:
-            { addToken(TokenTypes.SEPARATOR);
+            { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
             }
           // fall through
           case 77: break;
           case 9:
-            { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_TEMPLATE_LITERAL);
             }
           // fall through
           case 78: break;
           case 10:
-            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_TEMPLATE_LITERAL);
+            {
             }
           // fall through
           case 79: break;

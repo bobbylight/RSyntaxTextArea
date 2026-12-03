@@ -148,14 +148,13 @@ public class ScalaTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\1\0\1\1\2\0\1\2\1\3\1\4\1\2\1\5"+
-    "\1\6\2\2\2\7\22\2\2\1\1\10\11\1\1\4"+
-    "\1\11\1\4\1\2\1\12\1\5\1\13\1\14\1\15"+
-    "\1\13\1\0\1\7\1\0\1\4\4\2\1\16\30\2"+
-    "\1\0\1\10\1\17\10\0\1\11\1\20\1\2\1\0"+
-    "\1\13\1\21\1\22\6\2\1\16\22\2\1\23\10\0"+
-    "\21\2\2\0\1\24\2\0\1\25\2\2\1\16\10\2"+
-    "\4\0\3\2";
+    "\4\0\1\1\1\2\1\3\1\1\1\4\1\5\2\1"+
+    "\2\6\22\1\2\7\1\10\11\7\1\3\1\11\1\3"+
+    "\1\1\1\12\1\4\1\13\1\14\1\15\1\13\1\0"+
+    "\1\6\1\0\1\3\4\1\1\16\30\1\1\0\1\10"+
+    "\1\17\10\0\1\11\1\20\1\1\1\0\1\13\1\21"+
+    "\1\22\6\1\1\16\22\1\1\23\10\0\21\1\2\0"+
+    "\1\24\2\0\1\25\2\1\1\16\10\1\4\0\3\1";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[180];
@@ -475,10 +474,10 @@ public class ScalaTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\1\0\1\1\2\0\1\11\4\1\1\11\46\1\1\11"+
-    "\2\1\3\11\1\0\1\11\1\0\36\1\1\0\2\11"+
-    "\10\0\2\11\1\1\1\0\2\1\1\11\31\1\1\11"+
-    "\10\0\21\1\2\0\1\1\2\0\14\1\4\0\3\1";
+    "\4\0\1\11\4\1\1\11\46\1\1\11\2\1\3\11"+
+    "\1\0\1\11\1\0\36\1\1\0\2\11\10\0\2\11"+
+    "\1\1\1\0\2\1\1\11\31\1\1\11\10\0\21\1"+
+    "\2\0\1\1\2\0\14\1\4\0\3\1";
 
   private static int [] zzUnpackAttribute() {
     int [] result = new int[180];
@@ -975,37 +974,37 @@ public class ScalaTokenMaker extends AbstractJFlexCTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            {
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 22: break;
           case 2:
-            { addToken(TokenTypes.IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 23: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
+            { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
           // fall through
           case 24: break;
           case 4:
-            { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+            { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
           // fall through
           case 25: break;
           case 5:
-            { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
+            { addToken(TokenTypes.SEPARATOR);
             }
           // fall through
           case 26: break;
           case 6:
-            { addToken(TokenTypes.SEPARATOR);
+            { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
             }
           // fall through
           case 27: break;
           case 7:
-            { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+            {
             }
           // fall through
           case 28: break;
