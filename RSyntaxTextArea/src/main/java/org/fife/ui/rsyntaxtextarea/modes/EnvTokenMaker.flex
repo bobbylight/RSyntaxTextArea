@@ -14,7 +14,7 @@ import org.fife.ui.rsyntaxtextarea.*;
  * Scanner for <code>.env</code> files.<p>
  *
  * This implementation was created using
- * <a href="https://www.jflex.de/">JFlex</a> 1.4.1; however, the generated file
+ * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
  * was modified for performance.  Memory allocation needs to be almost
  * completely removed to be competitive with the handwritten lexers (subclasses
  * of <code>AbstractTokenMaker</code>), so this class has been modified so that
@@ -49,12 +49,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 %{
-
-	/**
-	 * The text position at the last state to be included in yytext.
-	 * The generated scanner uses this for lookahead.
-	 */
-	private int zzPushbackPos;
 
 
 	/**
@@ -196,7 +190,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 		// is one past the line's last character.
 		zzStartRead = s.offset;
 		zzEndRead = zzStartRead + s.count;
-		zzCurrentPos = zzMarkedPos = zzPushbackPos = s.offset;
+		zzCurrentPos = zzMarkedPos = s.offset;
 		zzLexicalState = YYINITIAL;
 		zzReader = reader;
 		zzAtEOF  = false;

@@ -1,81 +1,99 @@
 
-  /** This character denotes the end of file */
+  /** This character denotes the end of file. */
   public static final int YYEOF = -1;
 
-  /** initial size of the lookahead buffer */
+  /** Initial size of the lookahead buffer. */
 --- private static final int ZZ_BUFFERSIZE = ...;
 
-  /** lexical states */
+  // Lexical states.
 ---  lexical states, charmap
 
-  /* error codes */
+  /** Error code for "Unknown internal scanner error". */
   private static final int ZZ_UNKNOWN_ERROR = 0;
+  /** Error code for "could not match input". */
   private static final int ZZ_NO_MATCH = 1;
+  /** Error code for "pushback value was too large". */
   private static final int ZZ_PUSHBACK_2BIG = 2;
 
-  /* error messages for the codes above */
+  /**
+   * Error messages for {@link #ZZ_UNKNOWN_ERROR}, {@link #ZZ_NO_MATCH}, and
+   * {@link #ZZ_PUSHBACK_2BIG} respectively.
+   */
   private static final String ZZ_ERROR_MSG[] = {
-    "Unkown internal scanner error",
+    "Unknown internal scanner error",
     "Error: could not match input",
     "Error: pushback value was too large"
   };
 
 --- isFinal list
-  /** the input device */
+  /** Input device. */
   private java.io.Reader zzReader;
 
-  /** the current state of the DFA */
+  /** Current state of the DFA. */
   private int zzState;
 
-  /** the current lexical state */
+  /** Current lexical state. */
   private int zzLexicalState = YYINITIAL;
 
-  /** this buffer contains the current text to be matched and is
-      the source of the yytext() string */
+  /**
+   * This buffer contains the current text to be matched and is the source of the {@link #yytext()}
+   * string.  It isn't allocated here, since {@code yyreset()} points it at the array of the line
+   * being scanned.
+   */
   private char zzBuffer[];
 
-  /** the textposition at the last accepting state */
+  /** Text position at the last accepting state. */
   private int zzMarkedPos;
 
-  /** the current text position in the buffer */
+  /** Current text position in the buffer. */
   private int zzCurrentPos;
 
-  /** startRead marks the beginning of the yytext() string in the buffer */
+  /** Marks the beginning of the {@link #yytext()} string in the buffer. */
   private int zzStartRead;
 
-  /** endRead marks the last character in the buffer, that has been read
-      from input */
+  /** Marks the last character in the buffer, that has been read from input. */
   private int zzEndRead;
 
-  /** zzAtEOF == true <=> the scanner is at the EOF */
+  /**
+   * Whether the scanner is at the end of file.
+   * @see #yyatEOF
+   */
   private boolean zzAtEOF;
 
 --- user class code
 
-  /**
-   * Creates a new scanner
-   * There is also a java.io.InputStream version of this constructor.
-   *
-   * @param   in  the java.io.Reader to read input from.
-   */
 --- constructor declaration
 
-
   /**
-   * Closes the input stream.
+   * Closes the input reader.
+   *
+   * @throws java.io.IOException if the reader could not be closed.
    */
   @Override
   public final void yyclose() throws java.io.IOException {
-    zzAtEOF = true;            /* indicate end of file */
-    zzEndRead = zzStartRead;  /* invalidate buffer    */
+    zzAtEOF = true; // indicate end of file
+    zzEndRead = zzStartRead; // invalidate buffer
 
-    if (zzReader != null)
+    if (zzReader != null) {
       zzReader.close();
+    }
+  }
+
+
+  /**
+   * Returns whether the scanner has reached the end of the reader it reads from.
+   *
+   * @return whether the scanner has reached EOF.
+   */
+  public final boolean yyatEOF() {
+    return zzAtEOF;
   }
 
 
   /**
    * Returns the current lexical state.
+   *
+   * @return the current lexical state.
    */
   @Override
   public final int yystate() {
@@ -84,7 +102,7 @@
 
 
   /**
-   * Enters a new lexical state
+   * Enters a new lexical state.
    *
    * @param newState the new lexical state
    */
@@ -96,32 +114,34 @@
 
   /**
    * Returns the text matched by the current regular expression.
+   *
+   * @return the matched text.
    */
   @Override
   public final String yytext() {
-    return new String( zzBuffer, zzStartRead, zzMarkedPos-zzStartRead );
+    return new String(zzBuffer, zzStartRead, zzMarkedPos-zzStartRead);
   }
 
 
   /**
-   * Returns the character at position <tt>pos</tt> from the
-   * matched text.
+   * Returns the character at the given position from the matched text.
    *
-   * It is equivalent to yytext().charAt(pos), but faster
+   * <p>It is equivalent to {@code yytext().charAt(pos)}, but faster.
    *
-   * @param pos the position of the character to fetch.
-   *            A value from 0 to yylength()-1.
+   * @param position the position of the character to fetch. A value from 0 to {@code yylength()-1}.
    *
-   * @return the character at position pos
+   * @return the character at {@code position}.
    */
   @Override
-  public final char yycharat(int pos) {
-    return zzBuffer[zzStartRead+pos];
+  public final char yycharat(int position) {
+    return zzBuffer[zzStartRead + position];
   }
 
 
   /**
-   * Returns the length of the matched text region.
+   * How many characters were matched.
+   *
+   * @return the length of the matched text region.
    */
   @Override
   public final int yylength() {
@@ -130,25 +150,24 @@
 
 
   /**
-   * Reports an error that occured while scanning.
+   * Reports an error that occurred while scanning.
    *
-   * In a wellformed scanner (no or only correct usage of
-   * yypushback(int) and a match-all fallback rule) this method
-   * will only be called with things that "Can't Possibly Happen".
-   * If this method is called, something is seriously wrong
-   * (e.g. a JFlex bug producing a faulty scanner etc.).
+   * <p>In a well-formed scanner (no or only correct usage of {@code yypushback(int)} and a
+   * match-all fallback rule) this method will only be called with things that
+   * "Can't Possibly Happen".
    *
-   * Usual syntax/scanner level error handling should be done
-   * in error fallback rules.
+   * <p>If this method is called, something is seriously wrong (e.g. a JFlex bug producing a faulty
+   * scanner etc.).
    *
-   * @param   errorCode  the code of the errormessage to display
+   * <p>Usual syntax/scanner level error handling should be done in error fallback rules.
+   *
+   * @param errorCode the code of the error message to display.
    */
 --- zzScanError declaration
     String message;
     try {
       message = ZZ_ERROR_MSG[errorCode];
-    }
-    catch (ArrayIndexOutOfBoundsException e) {
+    } catch (ArrayIndexOutOfBoundsException e) {
       message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
     }
 
@@ -159,10 +178,10 @@
   /**
    * Pushes the specified amount of characters back into the input stream.
    *
-   * They will be read again by then next call of the scanning method
+   * <p>They will be read again by then next call of the scanning method.
    *
-   * @param number  the number of characters to be read again.
-   *                This number must not be greater than yylength()!
+   * @param number the number of characters to be read again. This number must not be greater than
+   *     {@link #yylength()}.
    */
   @Override
 --- yypushback decl (contains zzScanError exception)
@@ -174,12 +193,14 @@
 
 
 --- zzDoEOF
+
+
   /**
-   * Resumes scanning until the next regular expression is matched,
-   * the end of input is encountered or an I/O-Error occurs.
+   * Resumes scanning until the next regular expression is matched, the end of input is encountered
+   * or an I/O-Error occurs.
    *
-   * @return      the next token
-   * @exception   java.io.IOException  if any I/O-Error occurs
+   * @return the next token.
+   * @exception java.io.IOException if any I/O-Error occurs.
    */
 --- yylex declaration
     int zzInput;
@@ -189,8 +210,7 @@
     int zzCurrentPosL;
     int zzMarkedPosL;
     int zzEndReadL = zzEndRead;
-    char [] zzBufferL = zzBuffer;
-    char [] zzCMapL = ZZ_CMAP;
+    char[] zzBufferL = zzBuffer;
 
 --- local declarations
 
@@ -220,15 +240,15 @@
       zzMarkedPos = zzMarkedPosL;
 --- char count update
 
---- actions
-        default:
-          if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
-            zzAtEOF = true;
+      if (zzInput == YYEOF && zzStartRead == zzCurrentPos) {
+        zzAtEOF = true;
 --- eofvalue
-          }
-          else {
+      }
+      else {
+--- actions
+          default:
 --- no match
-          }
+        }
       }
     }
   }
