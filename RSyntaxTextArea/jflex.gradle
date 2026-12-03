@@ -72,12 +72,36 @@ def configureJFlex = { JavaExec task, File outputDir, Provider<List<File>> specs
 def normalizeLineEndings = { String text -> text.replace('\r\n', '\n') }
 
 /**
- * Normalizes a freshly generated TokenMaker in place: LF line endings and no
- * trailing whitespace, so it's the same on every platform.
+ * Removes the buffer helpers JFlex always generates, from a TokenMaker that
+ * never calls them.  Only JFlex's stock zzRefill() and buffer allocation use
+ * them, and the skeleton leaves both out, since each spec's yyreset() points
+ * zzBuffer at the line being scanned.  Specs with general lookahead (/) still
+ * call zzMaxBufferLen(), so it's kept there.
+ */
+def removeUnusedBufferHelpers = { String text, String fileName ->
+	['zzMaxBufferLen', 'zzCanGrow'].each { String name ->
+		if (text.count("${name}(") == 1) { // Its declaration is the only mention
+			def method = ~/\n  \/\*\*[^\n]*\*\/\n  private \w+ ${name}\(\) \{\n(?:    [^\n]*\n)*  \}\n\n/
+			String result = text.replaceFirst(method, '\n')
+			if (result == text) {
+				throw new GradleException(
+					"${fileName}: couldn't find ${name}() to remove. Has JFlex's output format changed?")
+			}
+			text = result
+		}
+	}
+	return text
+}
+
+/**
+ * Normalizes a freshly generated TokenMaker in place: LF line endings, no
+ * trailing whitespace, so it's the same on every platform, and no unused
+ * buffer helpers.
  */
 def normalizeGeneratedFile = { File javaFile ->
 	String text = normalizeLineEndings(javaFile.getText('UTF-8'))
 	text = text.replaceAll(/(?m)[ \t]+$/, '')
+	text = removeUnusedBufferHelpers(text, javaFile.name)
 	javaFile.write(text, 'UTF-8')
 }
 

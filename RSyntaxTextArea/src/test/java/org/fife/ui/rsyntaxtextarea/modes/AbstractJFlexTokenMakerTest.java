@@ -75,6 +75,29 @@ abstract class AbstractJFlexTokenMakerTest extends AbstractTokenMakerTest {
 
 
 	@Test
+	void testCommon_yyclose_closesReader() throws Exception {
+		String className = this.getClass().getName().replace("Test", "");
+		Class<?> clazz = Class.forName(className);
+		Constructor<?> c;
+		try {
+			c = clazz.getConstructor(Reader.class);
+		} catch (NoSuchMethodException nsme) {
+			return; // This is just a subclass of another TokenMaker without that constructor
+		}
+
+		boolean[] closed = { false };
+		Reader reader = new StringReader("") {
+			@Override
+			public void close() {
+				closed[0] = true;
+			}
+		};
+		((AbstractJFlexTokenMaker)c.newInstance(reader)).yyclose();
+		Assertions.assertTrue(closed[0]);
+	}
+
+
+	@Test
 	void testCommon_yylength() {
 		TokenMaker tm = createTokenMaker();
 		if (tm instanceof AbstractJFlexTokenMaker) {

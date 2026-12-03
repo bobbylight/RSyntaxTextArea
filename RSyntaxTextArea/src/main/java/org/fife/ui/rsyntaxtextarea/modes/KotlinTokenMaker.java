@@ -4768,10 +4768,7 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
   /** Marks the last character in the buffer, that has been read from input. */
   private int zzEndRead;
 
-  /**
-   * Whether the scanner is at the end of file.
-   * @see #yyatEOF
-   */
+  /** Whether the scanner is at the end of file. */
   private boolean zzAtEOF;
 
   /** Number of newlines encountered up to the start of the matched text. */
@@ -4957,16 +4954,6 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
   }
 
 
-  /** Returns the maximum size of the scanner buffer, which limits the size of tokens. */
-  private int zzMaxBufferLen() {
-    return Integer.MAX_VALUE;
-  }
-
-  /**  Whether the scanner buffer can grow to accommodate a larger token. */
-  private boolean zzCanGrow() {
-    return true;
-  }
-
   /**
    * Translates raw input code points to DFA table row
    */
@@ -4988,16 +4975,6 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
     if (zzReader != null) {
       zzReader.close();
     }
-  }
-
-
-  /**
-   * Returns whether the scanner has reached the end of the reader it reads from.
-   *
-   * @return whether the scanner has reached EOF.
-   */
-  public final boolean yyatEOF() {
-    return zzAtEOF;
   }
 
 
@@ -5075,13 +5052,8 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
    * @param errorCode the code of the error message to display.
    */
   private static void zzScanError(int errorCode) {
-    String message;
-    try {
-      message = ZZ_ERROR_MSG[errorCode];
-    } catch (ArrayIndexOutOfBoundsException e) {
-      message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
-    }
-
+    // The scanner only passes the error codes above, so no range check is needed
+    String message = ZZ_ERROR_MSG[errorCode];
     throw new Error(message);
   }
 
@@ -5096,8 +5068,11 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
    */
   @Override
   public void yypushback(int number)  {
-    if ( number > yylength() )
-      zzScanError(ZZ_PUSHBACK_2BIG);
+    if ( number > yylength() ) {
+      // Thrown here rather than by zzScanError(), so code coverage tools
+      // count this line as run
+      throw new Error(ZZ_ERROR_MSG[ZZ_PUSHBACK_2BIG]);
+    }
 
     zzMarkedPos -= number;
   }

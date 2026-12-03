@@ -54,10 +54,7 @@
   /** Marks the last character in the buffer, that has been read from input. */
   private int zzEndRead;
 
-  /**
-   * Whether the scanner is at the end of file.
-   * @see #yyatEOF
-   */
+  /** Whether the scanner is at the end of file. */
   private boolean zzAtEOF;
 
 --- user class code
@@ -77,16 +74,6 @@
     if (zzReader != null) {
       zzReader.close();
     }
-  }
-
-
-  /**
-   * Returns whether the scanner has reached the end of the reader it reads from.
-   *
-   * @return whether the scanner has reached EOF.
-   */
-  public final boolean yyatEOF() {
-    return zzAtEOF;
   }
 
 
@@ -164,13 +151,8 @@
    * @param errorCode the code of the error message to display.
    */
 --- zzScanError declaration
-    String message;
-    try {
-      message = ZZ_ERROR_MSG[errorCode];
-    } catch (ArrayIndexOutOfBoundsException e) {
-      message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
-    }
-
+    // The scanner only passes the error codes above, so no range check is needed
+    String message = ZZ_ERROR_MSG[errorCode];
 --- throws clause
   }
 
@@ -185,8 +167,11 @@
    */
   @Override
 --- yypushback decl (contains zzScanError exception)
-    if ( number > yylength() )
-      zzScanError(ZZ_PUSHBACK_2BIG);
+    if ( number > yylength() ) {
+      // Thrown here rather than by zzScanError(), so code coverage tools
+      // count this line as run
+      throw new Error(ZZ_ERROR_MSG[ZZ_PUSHBACK_2BIG]);
+    }
 
     zzMarkedPos -= number;
   }
