@@ -1173,15 +1173,10 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
 	public final void yyreset(Reader reader) {
 		// 's' has been updated.
 		zzBuffer = s.array;
-		/*
-		 * We replaced the line below with the two below it because zzRefill
-		 * no longer "refills" the buffer (since the way we do it, it's always
-		 * "full" the first time through, since it points to the segment's
-		 * array).  So, we assign zzEndRead here.
-		 */
-		//zzStartRead = zzEndRead = s.offset;
+		// The buffer is the segment's array, so it's always "full".  zzEndRead
+		// is one past the line's last character.
 		zzStartRead = s.offset;
-		zzEndRead = zzStartRead + s.count - 1;
+		zzEndRead = zzStartRead + s.count;
 		zzCurrentPos = zzMarkedPos = s.offset;
 		zzLexicalState = YYINITIAL;
 		zzReader = reader;
@@ -1439,24 +1434,24 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
           { addToken(TokenTypes.LITERAL_NUMBER_FLOAT);
           }
         case 36: break;
+        case 10:
+          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzEndRead-1, TokenTypes.PREPROCESSOR); addNullToken(); return firstToken;
+          }
+        case 37: break;
         case 11:
           { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
-        case 37: break;
+        case 38: break;
         case 28:
           { addToken(TokenTypes.DATA_TYPE);
           }
-        case 38: break;
+        case 39: break;
         case 22:
           { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.PREPROCESSOR); start = zzMarkedPos;
           }
-        case 39: break;
+        case 40: break;
         case 29:
           { addToken(TokenTypes.LITERAL_BOOLEAN);
-          }
-        case 40: break;
-        case 10:
-          { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzEndRead, TokenTypes.PREPROCESSOR); addNullToken(); return firstToken;
           }
         case 41: break;
         case 25:

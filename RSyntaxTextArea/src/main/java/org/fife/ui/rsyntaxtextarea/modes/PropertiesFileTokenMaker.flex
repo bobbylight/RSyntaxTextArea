@@ -175,15 +175,10 @@ import org.fife.ui.rsyntaxtextarea.*;
 	public final void yyreset(java.io.Reader reader) {
 		// 's' has been updated.
 		zzBuffer = s.array;
-		/*
-		 * We replaced the line below with the two below it because zzRefill
-		 * no longer "refills" the buffer (since the way we do it, it's always
-		 * "full" the first time through, since it points to the segment's
-		 * array).  So, we assign zzEndRead here.
-		 */
-		//zzStartRead = zzEndRead = s.offset;
+		// The buffer is the segment's array, so it's always "full".  zzEndRead
+		// is one past the line's last character.
 		zzStartRead = s.offset;
-		zzEndRead = zzStartRead + s.count - 1;
+		zzEndRead = zzStartRead + s.count;
 		zzCurrentPos = zzMarkedPos = s.offset;
 		zzLexicalState = YYINITIAL;
 		zzReader = reader;
@@ -216,6 +211,6 @@ SingleQuote			= (')
 	[^'\{\\]+						{}
 	"{"[^\}]*"}"?					{ int temp=zzStartRead; addToken(start, zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addToken(temp, zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos; }
 	[\\].							{}
-	[\\]							{ addToken(start, zzEndRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
+	[\\]							{ addToken(start, zzEndRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken; }
 	<<EOF>>							{ addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addNullToken(); return firstToken; }
 }

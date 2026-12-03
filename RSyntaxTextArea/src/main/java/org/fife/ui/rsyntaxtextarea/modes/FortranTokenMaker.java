@@ -649,15 +649,10 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
 	public final void yyreset(Reader reader) {
 		// 's' has been updated.
 		zzBuffer = s.array;
-		/*
-		 * We replaced the line below with the two below it because zzRefill
-		 * no longer "refills" the buffer (since the way we do it, it's always
-		 * "full" the first time through, since it points to the segment's
-		 * array).  So, we assign zzEndRead here.
-		 */
-		//zzStartRead = zzEndRead = s.offset;
+		// The buffer is the segment's array, so it's always "full".  zzEndRead
+		// is one past the line's last character.
 		zzStartRead = s.offset;
-		zzEndRead = zzStartRead + s.count - 1;
+		zzEndRead = zzStartRead + s.count;
 		zzCurrentPos = zzMarkedPos = s.offset;
 		zzLexicalState = YYINITIAL;
 		zzReader = reader;
@@ -899,12 +894,12 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
           { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
           }
         case 14: break;
-        case 13:
-          { addToken(TokenTypes.LITERAL_BOOLEAN);
+        case 6:
+          { addToken(zzStartRead,zzEndRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
           }
         case 15: break;
-        case 10:
-          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+        case 13:
+          { addToken(TokenTypes.LITERAL_BOOLEAN);
           }
         case 16: break;
         case 4:
@@ -913,7 +908,7 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
 							// So we must check whether we're really at the beginning
 							// of the line ourselves...
 							if (zzStartRead==s.offset) {
-								addToken(zzStartRead,zzEndRead, TokenTypes.COMMENT_EOL);
+								addToken(zzStartRead,zzEndRead-1, TokenTypes.COMMENT_EOL);
 								addNullToken();
 								return firstToken;
 							}
@@ -922,27 +917,27 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
 							}
           }
         case 17: break;
-        case 7:
-          { start = zzMarkedPos-1; yybegin(STRING);
+        case 10:
+          { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
           }
         case 18: break;
-        case 6:
-          { addToken(zzStartRead,zzEndRead, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-          }
-        case 19: break;
         case 5:
           { // Since we change zzStartRead, we have the unfortunate
 							// side-effect of not being able to use the '^' operator.
 							// So we must check whether we're really at the beginning
 							// of the line ourselves...
 							if (zzStartRead==s.offset) {
-								addToken(zzStartRead,zzEndRead, TokenTypes.COMMENT_DOCUMENTATION);
+								addToken(zzStartRead,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION);
 								addNullToken();
 								return firstToken;
 							}
 							else {
 								addToken(TokenTypes.IDENTIFIER);
 							}
+          }
+        case 19: break;
+        case 7:
+          { start = zzMarkedPos-1; yybegin(STRING);
           }
         case 20: break;
         case 8:

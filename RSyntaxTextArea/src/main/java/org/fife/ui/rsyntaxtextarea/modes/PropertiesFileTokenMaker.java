@@ -350,15 +350,10 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
 	public final void yyreset(java.io.Reader reader) {
 		// 's' has been updated.
 		zzBuffer = s.array;
-		/*
-		 * We replaced the line below with the two below it because zzRefill
-		 * no longer "refills" the buffer (since the way we do it, it's always
-		 * "full" the first time through, since it points to the segment's
-		 * array).  So, we assign zzEndRead here.
-		 */
-		//zzStartRead = zzEndRead = s.offset;
+		// The buffer is the segment's array, so it's always "full".  zzEndRead
+		// is one past the line's last character.
 		zzStartRead = s.offset;
-		zzEndRead = zzStartRead + s.count - 1;
+		zzEndRead = zzStartRead + s.count;
 		zzCurrentPos = zzMarkedPos = s.offset;
 		zzLexicalState = YYINITIAL;
 		zzReader = reader;
@@ -612,16 +607,16 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
           { addToken(TokenTypes.COMMENT_EOL);
           }
         case 12: break;
-        case 7:
-          { addToken(start, zzEndRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-          }
-        case 13: break;
         case 3:
           { addToken(TokenTypes.WHITESPACE);
           }
-        case 14: break;
+        case 13: break;
         case 1:
           { addToken(TokenTypes.RESERVED_WORD);
+          }
+        case 14: break;
+        case 7:
+          { addToken(start, zzEndRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
           }
         case 15: break;
         case 5:
