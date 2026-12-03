@@ -4,6 +4,7 @@
  */
 package org.fife.ui.rsyntaxtextarea.modes;
 
+import java.util.Set;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.Token;
@@ -25,6 +26,13 @@ class NSISTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	@Override
 	protected TokenMaker createTokenMaker() {
 		return new NSISTokenMaker();
+	}
+
+
+	@Override
+	protected Set<Integer> getStatesNotCarriedPastNextLine() {
+		// A string ending in a backslash continues onto one more line
+		return Set.of(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
 	}
 
 

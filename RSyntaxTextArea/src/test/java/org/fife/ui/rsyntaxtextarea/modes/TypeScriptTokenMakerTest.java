@@ -4,6 +4,7 @@
  */
 package org.fife.ui.rsyntaxtextarea.modes;
 
+import java.util.Set;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.Token;
@@ -75,6 +76,13 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	@Override
 	protected TokenMaker createTokenMaker() {
 		return new TypeScriptTokenMaker();
+	}
+
+
+	@Override
+	protected Set<Integer> getStatesNotCarriedPastNextLine() {
+		// A string ending in a backslash continues onto one more line
+		return Set.of(TypeScriptTokenMaker.INTERNAL_IN_JS_STRING_VALID);
 	}
 
 

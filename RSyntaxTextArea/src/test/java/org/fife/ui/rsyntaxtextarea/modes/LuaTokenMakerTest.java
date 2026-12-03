@@ -4,6 +4,8 @@
  */
 package org.fife.ui.rsyntaxtextarea.modes;
 
+import java.util.Set;
+
 import org.fife.ui.rsyntaxtextarea.TokenMaker;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
 import org.junit.jupiter.api.AfterEach;
@@ -34,6 +36,14 @@ class LuaTokenMakerTest extends AbstractJFlexTokenMakerTest {
 	@Override
 	protected TokenMaker createTokenMaker() {
 		return new LuaTokenMaker();
+	}
+
+
+	@Override
+	protected Set<Integer> getStatesNotCarriedPastNextLine() {
+		// A "--" comment is the line's last token, but the next line
+		// doesn't start inside it
+		return Set.of(TokenTypes.COMMENT_EOL);
 	}
 
 
