@@ -7,8 +7,10 @@
 //
 // regenerateTokenMakers writes each spec's .java file next to it, replacing the
 // existing one.  verifyTokenMakers generates them into the build directory and
-// fails if any differs from the committed file, or if .gitattributes doesn't
-// mark exactly the generated files as linguist-generated; CI runs it.
+// fails if any differs from the committed file, if the "case N: break;" lines
+// removed from them don't match what javac says is unreachable, or if
+// .gitattributes doesn't mark exactly the generated files as
+// linguist-generated; CI runs it.
 //
 // The generated code comes from jflex.skeleton rather than JFlex's default
 // skeleton, so the generated files need no hand-editing.
@@ -114,10 +116,10 @@ def alwaysReturns = { String code ->
 }
 
 /**
- * Removes the {@code case N: break;} lines that can never run.  JFlex ends
- * every action with one, so the action doesn't fall through into the next
- * one, but after an action that always returns, it's unreachable.  JaCoCo
- * still counts each as a missed line.  JFlex writes them in two shapes:
+ * Finds the {@code case N: break;} lines in a generated TokenMaker, and which
+ * of them can never run.  JFlex ends every action with one, so the action
+ * doesn't fall through into the next one, but after an action that always
+ * returns, it's unreachable.  JFlex writes them in two shapes:
  *
  * <pre>
  *           case 12:                       case YYINITIAL: {
@@ -130,12 +132,15 @@ def alwaysReturns = { String code ->
  * on the left for a rule's action (possibly after lookahead code), and on
  * the right for an {@code <<EOF>>} action.  Fails on any {@code case N: break;}
  * in another shape, in case JFlex's output format changes.
+ *
+ * @param lines The generated file's lines.
+ * @param fileName The generated file's name, for error messages.
+ * @return A map from each {@code case N: break;} line's index to whether it's
+ *         unreachable.
  */
-def removeUnreachableBreaks = { String text, String fileName ->
+def findBreaks = { List<String> lines, String fileName ->
 	String actionIndent = ' ' * 12
-	List<String> lines = text.split('\n', -1) as List
-	Set<Integer> removed = [] as Set
-	Map<Integer, String> replaced = [:]
+	Map<Integer, Boolean> breaks = [:]
 	def unrecognized = { int index ->
 		new GradleException("${fileName}, line ${index + 1}: unrecognized \"case N: break;\". " +
 			'Has JFlex\'s output format changed?')
@@ -173,9 +178,6 @@ def removeUnreachableBreaks = { String text, String fileName ->
 				throw unrecognized(i)
 			}
 			action = [lines[start].substring(open.length())] + lines.subList(start + 1, i - 2)
-			if (alwaysReturns(action.join('\n'))) {
-				removed << i - 1 << i
-			}
 		}
 
 		else if (previous ==~ /\s*\}  \/\/ fall though/) {
@@ -188,14 +190,35 @@ def removeUnreachableBreaks = { String text, String fileName ->
 				throw unrecognized(i)
 			}
 			action = lines.subList(start + 1, i - 1)
-			if (alwaysReturns(action.join('\n'))) {
-				removed << i
-				replaced[i - 1] = previous - '  // fall though'
-			}
 		}
 
 		else {
 			throw unrecognized(i)
+		}
+
+		breaks[i] = alwaysReturns(action.join('\n'))
+	}
+	return breaks
+}
+
+/**
+ * Removes the {@code case N: break;} lines that can never run, and the
+ * fall-through comment before each.  JaCoCo would count each as a missed
+ * line.  {@code verifyTokenMakers} checks the lines removed against javac.
+ */
+def removeUnreachableBreaks = { String text, String fileName ->
+	List<String> lines = text.split('\n', -1) as List
+	Set<Integer> removed = [] as Set
+	Map<Integer, String> replaced = [:]
+	findBreaks(lines, fileName).each { int i, boolean unreachable ->
+		if (unreachable) {
+			removed << i
+			if (lines[i - 1].endsWith('  // fall though')) { // An <<EOF>> action's "}"
+				replaced[i - 1] = lines[i - 1] - '  // fall though'
+			}
+			else {
+				removed << i - 1
+			}
 		}
 	}
 
@@ -209,16 +232,115 @@ def removeUnreachableBreaks = { String text, String fileName ->
 }
 
 /**
- * Normalizes a freshly generated TokenMaker in place: LF line endings, no
- * trailing whitespace, so it's the same on every platform, no unused buffer
- * helpers, and no unreachable {@code case N: break;} lines.
+ * Normalizes a freshly generated TokenMaker's text, except for removing its
+ * unreachable {@code case N: break;} lines: LF line endings, no trailing
+ * whitespace, so it's the same on every platform, and no unused buffer
+ * helpers.
+ */
+def prepareGeneratedText = { String text, String fileName ->
+	text = normalizeLineEndings(text)
+	text = text.replaceAll(/(?m)[ \t]+$/, '')
+	return removeUnusedBufferHelpers(text, fileName)
+}
+
+/**
+ * Normalizes a freshly generated TokenMaker in place: the changes
+ * {@link #prepareGeneratedText} makes, and no unreachable
+ * {@code case N: break;} lines.
  */
 def normalizeGeneratedFile = { File javaFile ->
-	String text = normalizeLineEndings(javaFile.getText('UTF-8'))
-	text = text.replaceAll(/(?m)[ \t]+$/, '')
-	text = removeUnusedBufferHelpers(text, javaFile.name)
-	text = removeUnreachableBreaks(text, javaFile.name)
-	javaFile.write(text, 'UTF-8')
+	String text = prepareGeneratedText(javaFile.getText('UTF-8'), javaFile.name)
+	javaFile.write(removeUnreachableBreaks(text, javaFile.name), 'UTF-8')
+}
+
+/**
+ * Checks the {@code case N: break;} lines that {@link #findBreaks} calls
+ * unreachable against javac's own reachability analysis.  Removing a line
+ * that can run would make its action silently fall through into the next
+ * one, which compiles fine, and tests only catch it if they run that action.
+ * <p>
+ * Java doesn't allow a statement that can't be reached, and a {@code case}
+ * label makes the {@code break;} after it reachable.  So this compiles the
+ * TokenMakers twice, with the labels removed from the breaks:
+ * <ul>
+ *   <li>from just the breaks {@code findBreaks} calls unreachable: javac must
+ *       report "unreachable statement" at exactly those lines.</li>
+ *   <li>from all the other breaks: javac must report no errors.</li>
+ * </ul>
+ *
+ * @param texts Each TokenMaker's file name, mapped to its generated text
+ *        before its breaks are removed.
+ * @param workDir A scratch directory.
+ * @param javac The javac executable.
+ * @param classpath The classpath to compile against.
+ * @return Descriptions of any mismatches found.
+ */
+def javacBreakProblems = { Map<String, String> texts, File workDir, String javac, String classpath ->
+	List<String> problems = []
+	Map<String, Set<Integer>> unreachable = [:]
+
+	[true, false].each { boolean labelsRemovedFromUnreachable ->
+		String variant = labelsRemovedFromUnreachable ? 'unreachable' : 'reachable'
+		File sourceDir = new File(workDir, "${variant}-breaks")
+		File classesDir = new File(workDir, "${variant}-classes")
+		sourceDir.mkdirs()
+		classesDir.mkdirs()
+
+		List<String> files = texts.collect { String name, String text ->
+			List<String> lines = text.split('\n', -1) as List
+			Map<Integer, Boolean> breaks = findBreaks(lines, name)
+			if (labelsRemovedFromUnreachable) {
+				unreachable[name] = breaks.findAll { it.value }.keySet().collect { it + 1 } as Set
+			}
+			breaks.each { int i, boolean isUnreachable ->
+				if (isUnreachable == labelsRemovedFromUnreachable) {
+					lines[i] = lines[i].replaceFirst(/case \d+: break;/, 'break;')
+				}
+			}
+			File file = new File(sourceDir, name)
+			file.write(lines.join('\n'), 'UTF-8')
+			file.absolutePath
+		}
+
+		// By default, javac stops checking for unreachable code after the first
+		// file with an error; "should-stop.ifError=FLOW" makes it check them all
+		Process process = new ProcessBuilder([javac, '-encoding', 'UTF-8', '-proc:none', '-nowarn',
+				'-Xmaxerrs', '1000000', '-XDshould-stop.ifError=FLOW',
+				'-d', classesDir.absolutePath, '-classpath', classpath] + files)
+			.redirectErrorStream(true).start()
+		String output = process.inputStream.getText('UTF-8')
+		process.waitFor()
+
+		Map<String, Set<Integer>> flagged = [:]
+		List<String> otherErrors = []
+		(output =~ /(?m)^.*?([^\/\\]+\.java):(\d+): error: (.*)$/).each { match ->
+			String name = match[1]
+			int line = match[2] as int
+			if (match[3] == 'unreachable statement') {
+				flagged.computeIfAbsent(name) { [] as Set } << line
+			}
+			else {
+				otherErrors << "${name}, line ${line}: ${match[3]}".toString()
+			}
+		}
+		if (otherErrors || (process.exitValue() != 0 && !flagged)) {
+			problems << "javac failed to compile the TokenMakers with their ${variant} breaks unlabeled:\n" +
+				output.readLines().take(20).collect { "      ${it}" }.join('\n')
+			return
+		}
+
+		texts.keySet().sort().each { String name ->
+			Set<Integer> javacUnreachable = flagged[name] ?: [] as Set
+			Set<Integer> expected = labelsRemovedFromUnreachable ? unreachable[name] : [] as Set
+			(expected - javacUnreachable).sort().each { int line ->
+				problems << "${name}, line ${line}: \"case N: break;\" is removed, but javac says it can run".toString()
+			}
+			(javacUnreachable - expected).sort().each { int line ->
+				problems << "${name}, line ${line}: \"case N: break;\" is kept, but javac says it can't run".toString()
+			}
+		}
+	}
+	return problems
 }
 
 def javaFileName = { File spec -> (spec.name - '.flex') + '.java' }
@@ -298,19 +420,54 @@ tasks.register('verifyTokenMakers', JavaExec) {
 
 	def specs = providers.provider { specsToGenerate(null) }
 	def outputDir = layout.buildDirectory.dir('verifyTokenMakers').get().asFile
+	def reachabilityDir = layout.buildDirectory.dir('verifyTokenMakerBreaks').get().asFile
 	configureJFlex(delegate, outputDir, specs)
+
+	// Compiling the generated TokenMakers, to check their removed breaks, needs
+	// the rest of the library
+	dependsOn 'compileJava'
+	def javac = javaToolchains.compilerFor {
+		languageVersion = JavaLanguageVersion.of(jflexJavaVersion)
+	}
+	def compileClasspath = sourceSets.main.output.classesDirs + sourceSets.main.compileClasspath
 
 	doFirst {
 		outputDir.deleteDir()
 		outputDir.mkdirs()
+		reachabilityDir.deleteDir()
 	}
 
 	doLast {
+		// Generated text before its unreachable "case N: break;" lines are removed
+		Map<String, String> beforeBreaksRemoved = [:]
+		specs.get().each { File spec ->
+			String name = javaFileName(spec)
+			File generated = new File(outputDir, name)
+			String text = prepareGeneratedText(generated.getText('UTF-8'), name)
+			beforeBreaksRemoved[name] = text
+			generated.write(removeUnreachableBreaks(text, name), 'UTF-8')
+		}
+
+		List<String> breakProblems = javacBreakProblems(beforeBreaksRemoved, reachabilityDir,
+			javac.get().executablePath.asFile.absolutePath, compileClasspath.asPath)
+		if (breakProblems) {
+			throw new GradleException(
+				"The \"case N: break;\" lines that jflex.gradle removes don't match what javac says is unreachable:\n" +
+				breakProblems.take(20).collect { "  - ${it}" }.join('\n') + '\n' +
+				(breakProblems.size() > 20 ? "  ...and ${breakProblems.size() - 20} more\n" : '') +
+				"Fix alwaysReturns() or findBreaks() in jflex.gradle. Removing a line that can run makes its\n" +
+				"action fall through into the next one. (Line numbers are in the files in ${reachabilityDir}.)")
+		}
+		int removedCount = beforeBreaksRemoved.collect { String name, String text ->
+			findBreaks(text.split('\n', -1) as List, name).count { it.value }
+		}.sum() as int
+		logger.lifecycle("javac agrees that the ${removedCount} removed \"case N: break;\" lines are unreachable, " +
+			'and that the others can run.')
+
 		List<String> problems = []
 		specs.get().each { File spec ->
 			String name = javaFileName(spec)
 			File generated = new File(outputDir, name)
-			normalizeGeneratedFile(generated)
 			File committed = new File(tokenMakerSpecDir, name)
 			if (!committed.isFile()) {
 				problems << "${name}: not committed".toString()
