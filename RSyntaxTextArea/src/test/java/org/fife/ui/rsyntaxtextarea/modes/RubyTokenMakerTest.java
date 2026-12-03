@@ -4,7 +4,6 @@
  */
 package org.fife.ui.rsyntaxtextarea.modes;
 
-import java.io.InputStream;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.Token;
@@ -26,11 +25,6 @@ class RubyTokenMakerTest extends AbstractJFlexTokenMakerTest {
 	@Override
 	protected TokenMaker createTokenMaker() {
 		return new RubyTokenMaker();
-	}
-
-
-	protected TokenMaker createTokenMaker(InputStream in) {
-		return new RubyTokenMaker(in);
 	}
 
 

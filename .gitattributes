@@ -8,7 +8,6 @@ RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/*TokenMaker.java
 # add a hand-written TokenMaker there, list it here too; verifyTokenMakers fails
 # until you do.
 RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/AbstractMarkupTokenMaker.java linguist-generated=false
-RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/IniTokenMaker.java linguist-generated=false
 RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/JshintrcTokenMaker.java linguist-generated=false
 RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/LessTokenMaker.java linguist-generated=false
 RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/UnixShellTokenMaker.java linguist-generated=false

@@ -15,6 +15,14 @@
                 <Bug pattern="DM_DEFAULT_ENCODING" />
                 <Bug pattern="EI_EXPOSE_REP" />
                 <Bug pattern="EI_EXPOSE_REP2" />
+                <!-- JFlex always declares these, even when a scanner doesn't use them -->
+                <And>
+                    <Or>
+                        <Bug pattern="URF_UNREAD_FIELD" />
+                        <Bug pattern="UUF_UNUSED_FIELD" />
+                    </Or>
+                    <Field name="~yyline|yycolumn|yychar|zzAtBOL|zzEOFDone" />
+                </And>
             </Or>
         </Not>
     </Match>

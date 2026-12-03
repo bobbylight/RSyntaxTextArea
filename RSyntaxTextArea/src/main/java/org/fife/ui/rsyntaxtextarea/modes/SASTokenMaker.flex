@@ -18,7 +18,7 @@ import org.fife.ui.rsyntaxtextarea.*;
  * This class generates tokens representing a text stream as SAS.<p>
  *
  * This implementation was created using
- * <a href="https://www.jflex.de/">JFlex</a> 1.4.1; however, the generated file
+ * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
  * was modified for performance.  Memory allocation needs to be almost
  * completely removed to be competitive with the handwritten lexers (subclasses
  * of <code>AbstractTokenMaker</code>), so this class has been modified so that
@@ -54,12 +54,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 %{
-
-	/**
-	 * Whether the scanner is at the beginning of a line.  The generated
-	 * scanner uses this to match rules starting with <code>^</code>.
-	 */
-	private boolean zzAtBOL = true;
 
 
 	/**
