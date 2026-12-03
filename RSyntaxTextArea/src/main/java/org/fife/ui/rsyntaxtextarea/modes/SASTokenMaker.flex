@@ -210,15 +210,10 @@ import org.fife.ui.rsyntaxtextarea.*;
 	public final void yyreset(Reader reader) {
 		// 's' has been updated.
 		zzBuffer = s.array;
-		/*
-		 * We replaced the line below with the two below it because zzRefill
-		 * no longer "refills" the buffer (since the way we do it, it's always
-		 * "full" the first time through, since it points to the segment's
-		 * array).  So, we assign zzEndRead here.
-		 */
-		//zzStartRead = zzEndRead = s.offset;
+		// The buffer is the segment's array, so it's always "full".  zzEndRead
+		// is one past the line's last character.
 		zzStartRead = s.offset;
-		zzEndRead = zzStartRead + s.count - 1;
+		zzEndRead = zzStartRead + s.count;
 		zzCurrentPos = zzMarkedPos = s.offset;
 		zzLexicalState = YYINITIAL;
 		zzReader = reader;
@@ -611,7 +606,7 @@ MLCEnd			= ("*/")
 									// Remember:  zzStartRead may now be updated,
 									// so we must check against 'start'.
 									if (start==s.offset) {
-										addToken(zzStartRead,zzEndRead, TokenTypes.COMMENT_EOL);
+										addToken(zzStartRead,zzEndRead-1, TokenTypes.COMMENT_EOL);
 										addNullToken();
 										return firstToken;
 									}

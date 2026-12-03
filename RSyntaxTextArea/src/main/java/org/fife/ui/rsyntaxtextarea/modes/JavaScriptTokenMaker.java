@@ -1575,15 +1575,10 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
     public final void yyreset(java.io.Reader reader) {
         // 's' has been updated.
         zzBuffer = s.array;
-        /*
-         * We replaced the line below with the two below it because zzRefill
-         * no longer "refills" the buffer (since the way we do it, it's always
-         * "full" the first time through, since it points to the segment's
-         * array).  So, we assign zzEndRead here.
-         */
-        //zzStartRead = zzEndRead = s.offset;
+        // The buffer is the segment's array, so it's always "full".  zzEndRead
+        // is one past the line's last character.
         zzStartRead = s.offset;
-        zzEndRead = zzStartRead + s.count - 1;
+        zzEndRead = zzStartRead + s.count;
         zzCurrentPos = zzMarkedPos = s.offset;
         zzLexicalState = YYINITIAL;
         zzReader = reader;
@@ -2221,7 +2216,7 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
             }
             case 637: break;
             case JS_DOCCOMMENT: {
-              yybegin(YYINITIAL); addToken(start,zzEndRead, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JS_COMMENT_DOCUMENTATION); return firstToken;
+              yybegin(YYINITIAL); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JS_COMMENT_DOCUMENTATION); return firstToken;
             }
             case 638: break;
             case E4X_DTD: {
