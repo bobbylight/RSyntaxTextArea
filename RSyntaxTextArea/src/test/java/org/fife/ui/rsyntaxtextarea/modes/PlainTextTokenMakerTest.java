@@ -93,6 +93,16 @@ class PlainTextTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testSupplementaryCharacters() {
+		// JFlex 1.4.1 split these into two tokens, one per char of the pair
+		assertAllTokensOfType(TokenTypes.IDENTIFIER,
+			"😀", // U+1F600, "grinning face"
+			"𝄞" // U+1D11E, "musical symbol G clef"
+		);
+	}
+
+
+	@Test
 	void testUrls() {
 
 		String[] urls = {

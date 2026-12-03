@@ -360,6 +360,42 @@ abstract class AbstractTokenMakerTest {
 
 
 	/**
+	 * Verifies that no token splits a character outside the Basic
+	 * Multilingual Plane, such as an emoji, which Java stores as a pair of
+	 * {@code char}s.  Each half on its own isn't a valid character, so a
+	 * split pair would render as two replacement glyphs.
+	 */
+	@Test
+	void testCommon_getTokenList_supplementaryCharactersNotSplit() {
+
+		String emoji = "😀"; // U+1F600, "grinning face"
+		String[] lines = {
+			emoji, "x " + emoji + " y", emoji + emoji, "a" + emoji + "b",
+			"\"" + emoji + "\"", "'" + emoji + "'",
+			"// " + emoji, "# " + emoji, "/* " + emoji + " */",
+			"<" + emoji + ">", "<!-- " + emoji + " -->",
+		};
+
+		for (String line : lines) {
+			TokenMaker tm = createTokenMaker();
+			Token token = tm.getTokenList(createSegment(line), TokenTypes.NULL, 0);
+			StringBuilder text = new StringBuilder();
+			for (; token != null && token.isPaintable(); token = token.getNextToken()) {
+				String lexeme = token.getLexeme();
+				if (!lexeme.isEmpty()) {
+					Assertions.assertFalse(Character.isLowSurrogate(lexeme.charAt(0)),
+						"Token starts with the second half of a pair: " + token + ", line: " + line);
+					Assertions.assertFalse(Character.isHighSurrogate(lexeme.charAt(lexeme.length() - 1)),
+						"Token ends with the first half of a pair: " + token + ", line: " + line);
+				}
+				text.append(lexeme);
+			}
+			Assertions.assertEquals(line, text.toString());
+		}
+	}
+
+
+	/**
 	 * Verifies that the tokens returned for a line don't depend on lines
 	 * tokenized earlier by the same instance (see #770).
 	 */
