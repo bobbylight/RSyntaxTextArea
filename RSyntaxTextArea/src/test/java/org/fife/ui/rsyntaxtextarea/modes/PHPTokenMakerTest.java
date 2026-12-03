@@ -449,6 +449,26 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 
 	@Test
+	void testJS_StringLiterals_containingPhp() {
+		Object[][] linesBeforePhp = {
+			{ "\"abc", TokenTypes.LITERAL_STRING_DOUBLE_QUOTE },
+			{ "'abc", TokenTypes.LITERAL_CHAR },
+			{ "\"\\xZ", TokenTypes.ERROR_STRING_DOUBLE }, // Invalid escape
+			{ "'\\xZ", TokenTypes.ERROR_CHAR }, // Invalid escape
+		};
+
+		for (Object[] beforePhp : linesBeforePhp) {
+			String text = (String)beforePhp[0];
+			Segment segment = createSegment(text + "<?php");
+			Token token = createTokenMaker().getTokenList(segment, JS_PREV_TOKEN_TYPE, 0);
+			Assertions.assertTrue(token.is((int)beforePhp[1], text), "Unexpected token: " + token);
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.SEPARATOR, "<?php"), "Unexpected token: " + token);
+		}
+	}
+
+
+	@Test
 	void testPhp_BooleanLiterals() {
 
 		String code = "<?php true false TRUE FALSE ?>";

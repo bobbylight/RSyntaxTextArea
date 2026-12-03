@@ -417,6 +417,15 @@ class PerlTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	}
 
 	@Test
+	void testIntegerLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT,
+			"42abc",
+			"4x"
+		);
+	}
+
+
+	@Test
 	void testStandardFunctions() {
 
 		String[] functions = {

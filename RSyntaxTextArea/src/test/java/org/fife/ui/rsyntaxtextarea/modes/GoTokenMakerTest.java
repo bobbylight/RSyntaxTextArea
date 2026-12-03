@@ -29,6 +29,18 @@ class GoTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testCharLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
+			"'a", // unterminated
+			"'\\n", // unterminated escape
+			"'abc", // unterminated, too long
+			"''", // empty
+			"'abc'" // too long
+		);
+	}
+
+
+	@Test
 	@Override
 	public void testCommon_GetLineCommentStartAndEnd() {
 		String[] startAndEnd = createTokenMaker().getLineCommentStartAndEnd(0);
@@ -187,6 +199,16 @@ class GoTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 		Assertions.assertEquals(TokenTypes.NULL, token.getType());
 
+	}
+
+
+	@Test
+	void testIntegerLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT,
+			"42abc",
+			"0x1Fzz",
+			"3.5f9q"
+		);
 	}
 
 
@@ -421,6 +443,16 @@ class GoTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			Assertions.assertEquals(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, token.getType());
 		}
 
+	}
+
+
+	@Test
+	void testStringLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_STRING_DOUBLE,
+			"\"unterminated", // unterminated
+			"\"unterminated\\", // unterminated, ending in a backslash
+			"\"invalid \\q escape\"" // closed, but with an invalid escape
+		);
 	}
 
 

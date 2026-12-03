@@ -847,7 +847,8 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 	void testJava_CharLiterals_error() {
 		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
 			JSPTokenMaker.INTERNAL_IN_JAVA_EXPRESSION,
-			"'\\x'"
+			"'\\x'",
+			"'unterminated" // unterminated
 		);
 	}
 

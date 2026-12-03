@@ -97,7 +97,8 @@ class CSharpTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
 			"'too long'",
 			"'a", // unterminated
-			"'\\u00fg'" // invalid unicode escape
+			"'\\u00fg'", // invalid unicode escape
+			"'unterminated, longer" // unterminated, more than one char
 		);
 	}
 

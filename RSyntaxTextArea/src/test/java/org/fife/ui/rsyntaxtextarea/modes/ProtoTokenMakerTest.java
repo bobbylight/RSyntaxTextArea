@@ -75,7 +75,8 @@ class ProtoTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	@Test
 	void testCharLiterals_error() {
 		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
-			"'\\x'"
+			"'\\x'",
+			"'unterminated" // unterminated
 		);
 	}
 

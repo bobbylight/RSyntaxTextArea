@@ -29,6 +29,15 @@ class GroovyTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testCharLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
+			"'unterminated", // unterminated
+			"'\\q'" // invalid escape
+		);
+	}
+
+
+	@Test
 	@Override
 	public void testCommon_GetLineCommentStartAndEnd() {
 		String[] startAndEnd = createTokenMaker().getLineCommentStartAndEnd(0);
@@ -478,6 +487,15 @@ class GroovyTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			Assertions.assertEquals(TokenTypes.FUNCTION, token.getType());
 		}
 
+	}
+
+
+	@Test
+	void testIntegerLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT,
+			"42abc",
+			"4x"
+		);
 	}
 
 

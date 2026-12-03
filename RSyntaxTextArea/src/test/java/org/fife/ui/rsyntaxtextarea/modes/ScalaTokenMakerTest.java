@@ -29,6 +29,14 @@ class ScalaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testCharLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
+			"'unterminated" // unterminated
+		);
+	}
+
+
+	@Test
 	@Override
 	public void testCommon_GetLineCommentStartAndEnd() {
 		String[] startAndEnd = createTokenMaker().getLineCommentStartAndEnd(0);

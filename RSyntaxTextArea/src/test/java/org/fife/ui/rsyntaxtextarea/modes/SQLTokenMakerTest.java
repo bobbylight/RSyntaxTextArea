@@ -320,6 +320,14 @@ class SQLTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testSquareBracketIdentifiers_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_IDENTIFIER,
+			"[unterminated" // unterminated
+		);
+	}
+
+
+	@Test
 	void testStringLiterals() {
 		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
 			"\"\"",

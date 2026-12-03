@@ -114,7 +114,8 @@ class DartTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	void testCharLiteral_error() {
 		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
 			"'unterminated char",
-			"'string with an invalid \\x escape in it'"
+			"'string with an invalid \\x escape in it'",
+			"'invalid \\x escape, continued \\" // continued onto the next line
 		);
 	}
 
@@ -705,7 +706,8 @@ class DartTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		assertAllTokensOfType(TokenTypes.ERROR_STRING_DOUBLE,
 			"\"unterminated string",
 			"\"string with an invalid \\x escape in it\"",
-			"\"string with invalid \\u09KK unicode escape in it \""
+			"\"string with invalid \\u09KK unicode escape in it \"",
+			"\"invalid \\x escape, continued \\" // continued onto the next line
 		);
 	}
 
