@@ -1488,28 +1488,22 @@ public class DelphiTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 432: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 433: break;
+            }
             case MLC2: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_MLC2); return firstToken;
-            }  // fall though
-            case 434: break;
+            }
             case COMPILER_DIRECTIVE: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_COMPILER_DIRECTIVE); return firstToken;
-            }  // fall though
-            case 435: break;
+            }
             case COMPILER_DIRECTIVE2: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_COMPILER_DIRECTIVE2); return firstToken;
-            }  // fall though
-            case 436: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 437: break;
+            }
             default:
         return null;
         }
@@ -1539,8 +1533,6 @@ public class DelphiTokenMaker extends AbstractJFlexTokenMaker {
           case 5:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 33: break;
           case 6:
             { addToken(TokenTypes.SEPARATOR);
             }

@@ -1682,24 +1682,19 @@ public class HtaccessTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 794: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 795: break;
+            }
             case INTAG: {
               addToken(start,zzStartRead-1, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 796: break;
+            }
             case INATTR_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
-            }  // fall though
-            case 797: break;
+            }
             case INATTR_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
-            }  // fall though
-            case 798: break;
+            }
             default:
         return null;
         }
@@ -1759,8 +1754,6 @@ public class HtaccessTokenMaker extends AbstractJFlexTokenMaker {
           case 11:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 28: break;
           case 12:
             { int count = yylength();
 									addToken(zzStartRead,zzStartRead, TokenTypes.MARKUP_TAG_DELIMITER);

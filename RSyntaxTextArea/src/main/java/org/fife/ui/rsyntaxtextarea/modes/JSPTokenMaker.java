@@ -6686,126 +6686,96 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 2735: break;
+            }
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); return firstToken;
-            }  // fall though
-            case 2736: break;
+            }
             case PI: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken;
-            }  // fall though
-            case 2737: break;
+            }
             case DTD: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken;
-            }  // fall though
-            case 2738: break;
+            }
             case INTAG: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 2739: break;
+            }
             case INTAG_CHECK_TAG_NAME: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 2740: break;
+            }
             case INATTR_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
-            }  // fall though
-            case 2741: break;
+            }
             case INATTR_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
-            }  // fall though
-            case 2742: break;
+            }
             case INTAG_SCRIPT: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG_SCRIPT); return firstToken;
-            }  // fall though
-            case 2743: break;
+            }
             case INATTR_DOUBLE_SCRIPT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_SCRIPT); return firstToken;
-            }  // fall though
-            case 2744: break;
+            }
             case INATTR_SINGLE_SCRIPT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_SCRIPT); return firstToken;
-            }  // fall though
-            case 2745: break;
+            }
             case INTAG_STYLE: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG_STYLE); return firstToken;
-            }  // fall though
-            case 2746: break;
+            }
             case INATTR_DOUBLE_STYLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_STYLE); return firstToken;
-            }  // fall though
-            case 2747: break;
+            }
             case INATTR_SINGLE_STYLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_STYLE); return firstToken;
-            }  // fall though
-            case 2748: break;
+            }
             case JAVASCRIPT: {
               addEndToken(INTERNAL_IN_JS); return firstToken;
-            }  // fall though
-            case 2749: break;
+            }
             case JS_STRING: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndToken(INTERNAL_IN_JS); return firstToken;
-            }  // fall though
-            case 2750: break;
+            }
             case JS_CHAR: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndToken(INTERNAL_IN_JS); return firstToken;
-            }  // fall though
-            case 2751: break;
+            }
             case JS_MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken;
-            }  // fall though
-            case 2752: break;
+            }
             case JS_EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_JS); return firstToken;
-            }  // fall though
-            case 2753: break;
+            }
             case HIDDEN_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_HIDDEN_COMMENT); return firstToken;
-            }  // fall though
-            case 2754: break;
+            }
             case JAVA_DOCCOMMENT: {
               yybegin(JAVA_EXPRESSION); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JAVA_DOCCOMMENT - jspInState); return firstToken;
-            }  // fall though
-            case 2755: break;
+            }
             case JAVA_EXPRESSION: {
               addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken;
-            }  // fall though
-            case 2756: break;
+            }
             case JAVA_MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JAVA_MLC - jspInState); return firstToken;
-            }  // fall though
-            case 2757: break;
+            }
             case JSP_DIRECTIVE: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_IN_JSP_DIRECTIVE); return firstToken;
-            }  // fall though
-            case 2758: break;
+            }
             case CSS: {
               addEndToken(INTERNAL_CSS); return firstToken;
-            }  // fall though
-            case 2759: break;
+            }
             case CSS_PROPERTY: {
               addEndToken(INTERNAL_CSS_PROPERTY); return firstToken;
-            }  // fall though
-            case 2760: break;
+            }
             case CSS_VALUE: {
               addEndToken(INTERNAL_CSS_VALUE); return firstToken;
-            }  // fall though
-            case 2761: break;
+            }
             case CSS_STRING: {
               /* An unescaped line end ends the string, making it invalid. */
 							addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndTokenForCssState(cssPrevState); return firstToken;
-            }  // fall though
-            case 2762: break;
+            }
             case CSS_CHAR_LITERAL: {
               /* An unescaped line end ends the string, making it invalid. */
 							addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndTokenForCssState(cssPrevState); return firstToken;
-            }  // fall though
-            case 2763: break;
+            }
             case CSS_C_STYLE_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_CSS_MLC - cssPrevState); return firstToken;
-            }  // fall though
-            case 2764: break;
+            }
             case JS_TEMPLATE_LITERAL: {
               if (validJSString) {
 									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
@@ -6816,12 +6786,10 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
 								}
 								return firstToken;
-            }  // fall though
-            case 2765: break;
+            }
             case JS_TEMPLATE_LITERAL_EXPR: {
               addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addTemplateLiteralExprEndToken(); return firstToken;
-            }  // fall though
-            case 2766: break;
+            }
             default:
         return null;
         }
@@ -7000,8 +6968,6 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 155: break;
           case 34:
             { int type = validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR; addToken(start,zzStartRead, type); yybegin(JAVASCRIPT);
             }
@@ -7019,18 +6985,12 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 157: break;
           case 36:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken;
             }
-          // fall through
-          case 158: break;
           case 37:
             { addToken(TokenTypes.ERROR_CHAR); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken;
             }
-          // fall through
-          case 159: break;
           case 38:
             { addToken(TokenTypes.ANNOTATION);
             }
@@ -7138,8 +7098,6 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
             { /* Line ending in '\' => the string continues on the next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken;
             }
-          // fall through
-          case 180: break;
           case 59:
             { addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState);
             }
@@ -7149,8 +7107,6 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
             { /* Line ending in '\' => the string continues on the next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken;
             }
-          // fall through
-          case 182: break;
           case 61:
             { /* Skip valid '$' that is not part of template literal expression start */
             }
@@ -7167,8 +7123,6 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 184: break;
           case 63:
             { int type = validJSString ? TokenTypes.LITERAL_BACKQUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(JAVASCRIPT);
             }
@@ -7297,8 +7251,6 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
           case 86:
             { addToken(TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken;
             }
-          // fall through
-          case 208: break;
           case 87:
             { yybegin(JAVA_EXPRESSION); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
             }

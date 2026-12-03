@@ -889,20 +889,16 @@ public class LuaTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 200: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 201: break;
+            }
             case LONGSTRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 202: break;
+            }
             case LINECOMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); return firstToken;
-            }  // fall though
-            case 203: break;
+            }
             default:
         return null;
         }
@@ -922,8 +918,6 @@ public class LuaTokenMaker extends AbstractJFlexTokenMaker {
           case 3:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 22: break;
           case 4:
             { addToken(TokenTypes.OPERATOR);
             }
@@ -932,8 +926,6 @@ public class LuaTokenMaker extends AbstractJFlexTokenMaker {
           case 5:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 24: break;
           case 6:
             { addToken(TokenTypes.SEPARATOR);
             }

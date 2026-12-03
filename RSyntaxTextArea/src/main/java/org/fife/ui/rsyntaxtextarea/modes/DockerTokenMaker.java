@@ -777,16 +777,13 @@ public class DockerTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 106: break;
+            }
             case STRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 107: break;
+            }
             case CHAR_LITERAL: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }  // fall though
-            case 108: break;
+            }
             default:
         return null;
         }
@@ -811,8 +808,6 @@ public class DockerTokenMaker extends AbstractJFlexTokenMaker {
           case 4:
             { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 17: break;
           case 5:
             { start = zzMarkedPos-1; yybegin(CHAR_LITERAL);
             }

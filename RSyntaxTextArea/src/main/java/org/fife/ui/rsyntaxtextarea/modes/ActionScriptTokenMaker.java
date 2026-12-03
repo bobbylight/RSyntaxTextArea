@@ -1767,16 +1767,13 @@ public class ActionScriptTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 525: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 526: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 527: break;
+            }
             default:
         return null;
         }
@@ -1801,8 +1798,6 @@ public class ActionScriptTokenMaker extends AbstractJFlexCTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 30: break;
           case 5:
             { addToken(TokenTypes.IDENTIFIER);
             }
@@ -1811,8 +1806,6 @@ public class ActionScriptTokenMaker extends AbstractJFlexCTokenMaker {
           case 6:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 32: break;
           case 7:
             { addToken(TokenTypes.SEPARATOR);
             }

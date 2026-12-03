@@ -1069,8 +1069,7 @@ public class VhdlTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 510: break;
+            }
             default:
         return null;
         }
@@ -1090,8 +1089,6 @@ public class VhdlTokenMaker extends AbstractJFlexTokenMaker {
           case 3:
             { addNullToken(); return firstToken;
             }
-          // fall through
-          case 16: break;
           case 4:
             { addToken(TokenTypes.OPERATOR);
             }

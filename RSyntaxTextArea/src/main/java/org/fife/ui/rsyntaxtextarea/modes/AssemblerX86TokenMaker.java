@@ -2243,8 +2243,7 @@ public class AssemblerX86TokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 963: break;
+            }
             default:
         return null;
         }
@@ -2269,8 +2268,6 @@ public class AssemblerX86TokenMaker extends AbstractJFlexTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 18: break;
           case 5:
             { addToken(TokenTypes.ERROR_CHAR); /*addNullToken(); return firstToken;*/
             }
@@ -2284,8 +2281,6 @@ public class AssemblerX86TokenMaker extends AbstractJFlexTokenMaker {
           case 7:
             { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 21: break;
           case 8:
             { addToken(TokenTypes.FUNCTION);
             }

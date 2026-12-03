@@ -639,24 +639,19 @@ public class IniTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 23: break;
+            }
             case VALUE: {
               addIdentifier(TokenTypes.IDENTIFIER); addNullToken(); return firstToken;
-            }  // fall though
-            case 24: break;
+            }
             case STRING: {
               addIdentifier(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addNullToken(); return firstToken;
-            }  // fall though
-            case 25: break;
+            }
             case SINGLE_QUOTE_STRING: {
               addIdentifier(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addNullToken(); return firstToken;
-            }  // fall though
-            case 26: break;
+            }
             case PRE_VALUE: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 27: break;
+            }
             default:
         return null;
         }
@@ -676,8 +671,6 @@ public class IniTokenMaker extends AbstractJFlexTokenMaker {
           case 3:
             { addNullToken(); return firstToken;
             }
-          // fall through
-          case 18: break;
           case 4:
             { addToken(TokenTypes.COMMENT_EOL);
             }

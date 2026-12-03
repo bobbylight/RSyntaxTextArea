@@ -94,14 +94,130 @@ def removeUnusedBufferHelpers = { String text, String fileName ->
 }
 
 /**
+ * Returns whether an action's code always ends by returning: its last
+ * statement is a plain {@code return ...;}, not one inside an {@code if},
+ * {@code else}, loop or nested block.
+ */
+def alwaysReturns = { String code ->
+	String last = code.trim()
+	// Ignore a comment after the last statement
+	int comment = last.lastIndexOf('//')
+	if (comment > last.lastIndexOf(';')) {
+		last = last.substring(0, comment).trim()
+	}
+	def matcher = last =~ /\breturn\b[^;]*;$/
+	if (!matcher.find()) {
+		return false
+	}
+	String before = last.substring(0, matcher.start()).trim()
+	return before.isEmpty() || before.endsWith(';') || before.endsWith('}')
+}
+
+/**
+ * Removes the {@code case N: break;} lines that can never run.  JFlex ends
+ * every action with one, so the action doesn't fall through into the next
+ * one, but after an action that always returns, it's unreachable.  JaCoCo
+ * still counts each as a missed line.  JFlex writes them in two shapes:
+ *
+ * <pre>
+ *           case 12:                       case YYINITIAL: {
+ *             { addToken(...); return t;     addNullToken(); return t;
+ *             }                            }  // fall though
+ *           // fall through                case 34: break;
+ *           case 34: break;
+ * </pre>
+ *
+ * on the left for a rule's action (possibly after lookahead code), and on
+ * the right for an {@code <<EOF>>} action.  Fails on any {@code case N: break;}
+ * in another shape, in case JFlex's output format changes.
+ */
+def removeUnreachableBreaks = { String text, String fileName ->
+	String actionIndent = ' ' * 12
+	List<String> lines = text.split('\n', -1) as List
+	Set<Integer> removed = [] as Set
+	Map<Integer, String> replaced = [:]
+	def unrecognized = { int index ->
+		new GradleException("${fileName}, line ${index + 1}: unrecognized \"case N: break;\". " +
+			'Has JFlex\'s output format changed?')
+	}
+
+	lines.eachWithIndex { String line, int i ->
+		if (!(line ==~ /\s*case \d+: break;/)) {
+			return
+		}
+		String previous = lines[i - 1]
+		List<String> action
+
+		if (previous == '          // fall through' && lines[i - 2] == "${actionIndent}}") {
+			// A rule's action: "case N:", optional lookahead code, "{ ..." ... "}"
+			int start = i - 3
+			while (start > 0 && !(lines[start] ==~ / {10}case \d+:/)) {
+				start--
+			}
+			start++
+			if (lines[start] == "${actionIndent}// general lookahead, find correct zzMarkedPos") {
+				while (lines[start] != "${actionIndent}}") {
+					start++
+				}
+				start++
+			}
+			else if (lines[start].startsWith("${actionIndent}// lookahead expression")) {
+				while (!lines[start].endsWith(');')) {
+					start++
+				}
+				start++
+			}
+			// "{ " followed by the action's code, so just "{" for an empty action
+			String open = "${actionIndent}{"
+			if (start >= i - 2 || !(lines[start] == open || lines[start].startsWith(open + ' '))) {
+				throw unrecognized(i)
+			}
+			action = [lines[start].substring(open.length())] + lines.subList(start + 1, i - 2)
+			if (alwaysReturns(action.join('\n'))) {
+				removed << i - 1 << i
+			}
+		}
+
+		else if (previous ==~ /\s*\}  \/\/ fall though/) {
+			// An <<EOF>> action: "case STATE: {" ... "}  // fall though"
+			int start = i - 2
+			while (start > 0 && !(lines[start] ==~ /\s*case \w+: \{/)) {
+				start--
+			}
+			if (start == 0) {
+				throw unrecognized(i)
+			}
+			action = lines.subList(start + 1, i - 1)
+			if (alwaysReturns(action.join('\n'))) {
+				removed << i
+				replaced[i - 1] = previous - '  // fall though'
+			}
+		}
+
+		else {
+			throw unrecognized(i)
+		}
+	}
+
+	List<String> result = []
+	lines.eachWithIndex { String line, int i ->
+		if (!(i in removed)) {
+			result << (replaced.containsKey(i) ? replaced[i] : line)
+		}
+	}
+	return result.join('\n')
+}
+
+/**
  * Normalizes a freshly generated TokenMaker in place: LF line endings, no
- * trailing whitespace, so it's the same on every platform, and no unused
- * buffer helpers.
+ * trailing whitespace, so it's the same on every platform, no unused buffer
+ * helpers, and no unreachable {@code case N: break;} lines.
  */
 def normalizeGeneratedFile = { File javaFile ->
 	String text = normalizeLineEndings(javaFile.getText('UTF-8'))
 	text = text.replaceAll(/(?m)[ \t]+$/, '')
 	text = removeUnusedBufferHelpers(text, javaFile.name)
+	text = removeUnreachableBreaks(text, javaFile.name)
 	javaFile.write(text, 'UTF-8')
 }
 

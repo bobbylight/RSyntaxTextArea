@@ -1053,16 +1053,13 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 349: break;
+            }
             case STRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 350: break;
+            }
             case CHAR: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }  // fall though
-            case 351: break;
+            }
             default:
         return null;
         }
@@ -1082,8 +1079,6 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
           case 3:
             { addToken(zzStartRead,zzEndRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 16: break;
           case 4:
             { start = zzMarkedPos-1; yybegin(STRING);
             }

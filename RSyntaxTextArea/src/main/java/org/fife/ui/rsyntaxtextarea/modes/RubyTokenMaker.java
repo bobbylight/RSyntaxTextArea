@@ -1491,56 +1491,43 @@ public class RubyTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 355: break;
+            }
             case STRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 356: break;
+            }
             case STRING_Q_BANG: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_STRING_Q_BANG); return firstToken;
-            }  // fall though
-            case 357: break;
+            }
             case STRING_Q_CURLY_BRACE: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_STRING_Q_CURLY_BRACE); return firstToken;
-            }  // fall though
-            case 358: break;
+            }
             case STRING_Q_PAREN: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_STRING_Q_PAREN); return firstToken;
-            }  // fall though
-            case 359: break;
+            }
             case STRING_Q_SLASH: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_STRING_Q_SLASH); return firstToken;
-            }  // fall though
-            case 360: break;
+            }
             case STRING_Q_SQUARE_BRACKET: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_STRING_Q_SQUARE_BRACKET); return firstToken;
-            }  // fall though
-            case 361: break;
+            }
             case STRING_Q_LT: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_STRING_Q_LT); return firstToken;
-            }  // fall though
-            case 362: break;
+            }
             case CHAR_LITERAL: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }  // fall though
-            case 363: break;
+            }
             case BACKTICKS: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_BACKQUOTE); return firstToken;
-            }  // fall though
-            case 364: break;
+            }
             case HEREDOC_EOF: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOF); return firstToken;
-            }  // fall though
-            case 365: break;
+            }
             case HEREDOC_EOT: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOT); return firstToken;
-            }  // fall though
-            case 366: break;
+            }
             case DOCCOMMENT: {
               yybegin(YYINITIAL); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); return firstToken;
-            }  // fall though
-            case 367: break;
+            }
             default:
         return null;
         }
@@ -1570,8 +1557,6 @@ public class RubyTokenMaker extends AbstractJFlexTokenMaker {
           case 5:
             { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 40: break;
           case 6:
             { start = zzMarkedPos-1; yybegin(CHAR_LITERAL);
             }

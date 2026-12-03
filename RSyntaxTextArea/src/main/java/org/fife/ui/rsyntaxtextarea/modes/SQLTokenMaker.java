@@ -1214,20 +1214,16 @@ public class SQLTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 508: break;
+            }
             case STRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 509: break;
+            }
             case CHAR: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }  // fall though
-            case 510: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 511: break;
+            }
             default:
         return null;
         }
@@ -1277,8 +1273,6 @@ public class SQLTokenMaker extends AbstractJFlexTokenMaker {
           case 9:
             { addToken(TokenTypes.ERROR_IDENTIFIER); addNullToken(); return firstToken;
             }
-          // fall through
-          case 27: break;
           case 10:
             {
             }

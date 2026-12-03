@@ -4625,32 +4625,25 @@ public class GroovyTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 2051: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 2052: break;
+            }
             case DOCCOMMENT: {
               yybegin(YYINITIAL); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); return firstToken;
-            }  // fall though
-            case 2053: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 2054: break;
+            }
             case MULTILINE_STRING_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 2055: break;
+            }
             case MULTILINE_STRING_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }  // fall though
-            case 2056: break;
+            }
             case STRING_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-            }  // fall though
-            case 2057: break;
+            }
             default:
         return null;
         }
@@ -4685,8 +4678,6 @@ public class GroovyTokenMaker extends AbstractJFlexCTokenMaker {
           case 6:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 47: break;
           case 7:
             { addToken(TokenTypes.SEPARATOR);
             }

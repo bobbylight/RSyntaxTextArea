@@ -1343,20 +1343,16 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 360: break;
+            }
             case DELIMITEDCOMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 361: break;
+            }
             case DOCUMENTCOMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addNullToken(); return firstToken;
-            }  // fall though
-            case 362: break;
+            }
             case VERBATIMSTRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 363: break;
+            }
             default:
         return null;
         }
@@ -1381,13 +1377,9 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 35: break;
           case 5:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 36: break;
           case 6:
             { addToken(TokenTypes.SEPARATOR);
             }
@@ -1411,8 +1403,6 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
           case 10:
             { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzEndRead-1, TokenTypes.PREPROCESSOR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 41: break;
           case 11:
             { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
             }
@@ -1446,8 +1436,6 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
           case 17:
             { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 48: break;
           case 18:
             { addToken(TokenTypes.ERROR_NUMBER_FORMAT);
             }

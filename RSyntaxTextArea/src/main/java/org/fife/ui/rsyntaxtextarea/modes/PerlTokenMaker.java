@@ -1803,40 +1803,31 @@ public class PerlTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 593: break;
+            }
             case STRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 594: break;
+            }
             case CHAR_LITERAL: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }  // fall though
-            case 595: break;
+            }
             case BACKTICKS: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_BACKQUOTE); return firstToken;
-            }  // fall though
-            case 596: break;
+            }
             case HEREDOC_EOF_UNQUOTED: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOF_UNQUOTED); return firstToken;
-            }  // fall though
-            case 597: break;
+            }
             case HEREDOC_EOF_SINGLE_QUOTED: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOF_SINGLE_QUOTED); return firstToken;
-            }  // fall though
-            case 598: break;
+            }
             case HEREDOC_EOT_UNQUOTED: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOT_UNQUOTED); return firstToken;
-            }  // fall though
-            case 599: break;
+            }
             case HEREDOC_EOT_SINGLE_QUOTED: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_HEREDOC_EOT_SINGLE_QUOTED); return firstToken;
-            }  // fall though
-            case 600: break;
+            }
             case POD: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_POD); return firstToken;
-            }  // fall though
-            case 601: break;
+            }
             default:
         return null;
         }
@@ -1866,8 +1857,6 @@ public class PerlTokenMaker extends AbstractJFlexCTokenMaker {
           case 5:
             { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 41: break;
           case 6:
             { start = zzMarkedPos-1; yybegin(CHAR_LITERAL);
             }
@@ -1926,8 +1915,6 @@ public class PerlTokenMaker extends AbstractJFlexCTokenMaker {
           case 17:
             { addToken(TokenTypes.PREPROCESSOR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 53: break;
           case 18:
             { addToken(TokenTypes.VARIABLE);
             }

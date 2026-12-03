@@ -676,12 +676,10 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 14: break;
+            }
             case VALUE: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addNullToken(); return firstToken;
-            }  // fall though
-            case 15: break;
+            }
             default:
         return null;
         }
@@ -721,8 +719,6 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
           case 7:
             { addToken(start, zzEndRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
             }
-          // fall through
-          case 15: break;
           case 8:
             { int temp=zzStartRead; addToken(start, zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addToken(temp, zzMarkedPos-1, TokenTypes.VARIABLE); start = zzMarkedPos;
             }

@@ -1675,39 +1675,31 @@ public class DTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 453: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 454: break;
+            }
             case DOCCOMMENT: {
               yybegin(YYINITIAL); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); return firstToken;
-            }  // fall though
-            case 455: break;
+            }
             case NESTABLE_MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addNestedMlcEndToken(); return firstToken;
-            }  // fall though
-            case 456: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 457: break;
+            }
             case EOL_DOCCOMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addNullToken(); return firstToken;
-            }  // fall though
-            case 458: break;
+            }
             case WYSIWYG_STRING_1: {
               if (firstToken==null) {
 									addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
 								}
 								return firstToken;
-            }  // fall though
-            case 459: break;
+            }
             case WYSIWYG_STRING_2: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_BACKQUOTE); return firstToken;
-            }  // fall though
-            case 460: break;
+            }
             default:
         return null;
         }
@@ -1732,8 +1724,6 @@ public class DTokenMaker extends AbstractJFlexCTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 42: break;
           case 5:
             { addToken(TokenTypes.IDENTIFIER);
             }
@@ -1742,8 +1732,6 @@ public class DTokenMaker extends AbstractJFlexCTokenMaker {
           case 6:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 44: break;
           case 7:
             { addToken(TokenTypes.SEPARATOR);
             }

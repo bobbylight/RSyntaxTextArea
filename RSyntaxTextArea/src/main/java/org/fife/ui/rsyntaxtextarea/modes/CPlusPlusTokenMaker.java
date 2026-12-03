@@ -1933,16 +1933,13 @@ public class CPlusPlusTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 588: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 589: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 590: break;
+            }
             default:
         return null;
         }
@@ -1967,13 +1964,9 @@ public class CPlusPlusTokenMaker extends AbstractJFlexCTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 34: break;
           case 5:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 35: break;
           case 6:
             { addToken(TokenTypes.SEPARATOR);
             }
@@ -1999,8 +1992,6 @@ public class CPlusPlusTokenMaker extends AbstractJFlexCTokenMaker {
 								addToken(start,zzStartRead, TokenTypes.COMMENT_EOL);
 								return firstToken;
             }
-          // fall through
-          case 40: break;
           case 11:
             { addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
             }

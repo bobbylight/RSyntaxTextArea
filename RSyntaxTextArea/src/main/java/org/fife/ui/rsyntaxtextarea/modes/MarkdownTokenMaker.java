@@ -1479,60 +1479,46 @@ public class MarkdownTokenMaker extends AbstractMarkupTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 345: break;
+            }
             case INTAG: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 346: break;
+            }
             case INTAG_CHECK_TAG_NAME: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 347: break;
+            }
             case INATTR_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
-            }  // fall though
-            case 348: break;
+            }
             case INATTR_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
-            }  // fall though
-            case 349: break;
+            }
             case BOLDITALIC1: {
               addToken(start,zzStartRead-1, TokenTypes.FUNCTION); addEndToken(INTERNAL_IN_BOLDITALIC1); return firstToken;
-            }  // fall though
-            case 350: break;
+            }
             case BOLDITALIC2: {
               addToken(start,zzStartRead-1, TokenTypes.FUNCTION); addEndToken(INTERNAL_IN_BOLDITALIC2); return firstToken;
-            }  // fall though
-            case 351: break;
+            }
             case BOLD1: {
               addToken(start,zzStartRead-1, TokenTypes.RESERVED_WORD_2); addEndToken(INTERNAL_IN_BOLD1); return firstToken;
-            }  // fall though
-            case 352: break;
+            }
             case BOLD2: {
               addToken(start,zzStartRead-1, TokenTypes.RESERVED_WORD_2); addEndToken(INTERNAL_IN_BOLD2); return firstToken;
-            }  // fall though
-            case 353: break;
+            }
             case ITALIC1: {
               addToken(start,zzStartRead-1, TokenTypes.DATA_TYPE); addEndToken(INTERNAL_IN_ITALIC1); return firstToken;
-            }  // fall though
-            case 354: break;
+            }
             case ITALIC2: {
               addToken(start,zzStartRead-1, TokenTypes.DATA_TYPE); addEndToken(INTERNAL_IN_ITALIC2); return firstToken;
-            }  // fall though
-            case 355: break;
+            }
             case STRIKETHROUGH: {
               addToken(start,zzStartRead-1, TokenTypes.OPERATOR); addEndToken(INTERNAL_IN_STRIKETHROUGH); return firstToken;
-            }  // fall though
-            case 356: break;
+            }
             case CODE: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_IN_CODE); return firstToken;
-            }  // fall though
-            case 357: break;
+            }
             case SYNTAX_HIGHLIGHTING: {
               addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_IN_SYNTAX_HIGHLIGHTING); return firstToken;
-            }  // fall though
-            case 358: break;
+            }
             default:
         return null;
         }

@@ -723,13 +723,11 @@ public class CsvTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 9: break;
+            }
             case STRING: {
               addEvenOrOddColumnToken(start, zzEndRead-1);
                                 addEndToken(INTERNAL_STRING | evenOdd); return firstToken;
-            }  // fall though
-            case 10: break;
+            }
             default:
         return null;
         }
