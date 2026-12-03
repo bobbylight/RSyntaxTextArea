@@ -1077,7 +1077,8 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			TS_PREV_TOKEN_TYPE,
 			"`\\xG7`", // Invalid hex/octal escape
 			"`foo\\ubar`", "`\\u00fg`", // Invalid Unicode escape
-			"`My name is \\ubar and I " // Continued onto another line
+			"`My name is \\ubar and I ", // Continued onto another line
+			"`foo\\ubar, continued \\" // Continued with a backslash
 		);
 	}
 

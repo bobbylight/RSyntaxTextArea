@@ -29,6 +29,15 @@ class DTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testCharLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_CHAR,
+			"'unterminated", // unterminated
+			"'too long'" // too long
+		);
+	}
+
+
+	@Test
 	@Override
 	public void testCommon_GetLineCommentStartAndEnd() {
 		String[] startAndEnd = createTokenMaker().getLineCommentStartAndEnd(0);
@@ -230,7 +239,9 @@ class DTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			"\"",
 			"\"hi",
 			"\"\\\"",
-			"\"unterminated string"
+			"\"unterminated string",
+			"x\"unterminated", // unterminated hex string
+			"\"invalid \\q escape\"" // closed, but with an invalid escape
 		);
 	}
 

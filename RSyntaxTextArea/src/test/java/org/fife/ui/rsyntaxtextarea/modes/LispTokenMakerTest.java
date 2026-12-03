@@ -121,6 +121,15 @@ class LispTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testIntegerLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT,
+			"42abc",
+			"4x"
+		);
+	}
+
+
+	@Test
 	void testKeywords() {
 		String[] keywords = {
 				"defclass",

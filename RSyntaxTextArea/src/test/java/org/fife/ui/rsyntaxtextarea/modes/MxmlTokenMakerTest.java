@@ -313,6 +313,15 @@ class MxmlTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testMxml_actionScript_identifiers_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_IDENTIFIER,
+			MxmlTokenMaker.INTERNAL_IN_AS,
+			"foo\\bar"
+		);
+	}
+
+
+	@Test
 	void testMxml_actionScript_integerLiterals() {
 		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
 			MxmlTokenMaker.INTERNAL_IN_AS,
@@ -513,7 +522,8 @@ class MxmlTokenMakerTest extends AbstractJFlexTokenMakerTest {
 	void testMxml_actionScript_strings_invalid() {
 		assertAllTokensOfType(TokenTypes.ERROR_STRING_DOUBLE,
 			MxmlTokenMaker.INTERNAL_IN_AS,
-			"\"unclosed string"
+			"\"unclosed string",
+			"\"invalid \\q escape\"" // closed, but with an invalid escape
 		);
 	}
 

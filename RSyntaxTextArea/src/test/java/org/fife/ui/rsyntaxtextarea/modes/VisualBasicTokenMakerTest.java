@@ -119,6 +119,15 @@ class VisualBasicTokenMakerTest extends AbstractJFlexTokenMakerTest {
 
 
 	@Test
+	void testIntegerLiterals_error() {
+		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT,
+			"42abc",
+			"4x"
+		);
+	}
+
+
+	@Test
 	void testNumbers_floats() {
 		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_FLOAT,
 			"34.",
