@@ -144,7 +144,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 Equals				= ([=])
 Escaped             = "\\"[tnr\"f0;#'\\]
-Identifier			= ([^ \t\n#;\[=]*)
+Identifier			= ([^ \t\n#;\[=]+)
 Whitespace			= ([ \t]+)
 Comment				= ([#;].*)
 Section				= ([\[][^\]]*[\]]?)

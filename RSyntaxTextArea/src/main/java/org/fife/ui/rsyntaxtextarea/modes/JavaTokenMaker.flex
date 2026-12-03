@@ -829,7 +829,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 }
 
 <TEXT_BLOCK> {
-	[^\"\\\n]*				{}
+	[^\"\\\n]+				{}
 	\\.?						{ /* Skip escaped chars, handles case: '\"""'. */ }
 	\"\"\"					{ yybegin(YYINITIAL); addToken(start,zzStartRead+2, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
 	\"						{}

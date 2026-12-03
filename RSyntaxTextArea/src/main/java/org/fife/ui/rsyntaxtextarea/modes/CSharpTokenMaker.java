@@ -145,20 +145,20 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\2\0\2\1\1\2\1\3\1\4\1\5\1\2\1\4"+
-    "\1\6\1\7\1\4\1\10\1\4\1\10\1\4\2\11"+
-    "\3\4\1\2\23\10\1\4\6\1\1\12\4\1\1\13"+
-    "\1\0\1\5\1\14\1\5\7\2\1\15\1\16\1\6"+
-    "\1\17\1\20\1\21\1\22\1\0\1\17\1\22\2\11"+
-    "\1\22\1\23\2\10\1\24\11\10\1\24\11\10\1\24"+
-    "\34\10\1\25\5\0\1\26\4\0\1\1\7\0\1\27"+
-    "\4\5\4\2\1\30\4\2\1\6\1\31\1\15\3\6"+
-    "\1\21\1\32\1\0\1\17\1\11\1\33\26\10\1\24"+
-    "\1\10\1\34\37\10\20\0\2\5\6\2\2\6\1\15"+
-    "\2\33\1\10\1\34\27\10\1\35\5\10\2\0\1\36"+
-    "\2\0\1\37\6\0\2\5\3\2\2\6\1\15\1\33"+
-    "\21\10\7\0\1\5\2\2\2\6\1\15\10\10\2\0"+
-    "\1\2\3\10\1\0\1\10";
+    "\4\0\1\1\1\2\1\3\1\4\1\1\1\3\1\5"+
+    "\1\6\1\3\1\7\1\3\1\7\1\3\2\10\3\3"+
+    "\1\1\23\7\1\3\6\11\1\12\4\11\1\13\1\0"+
+    "\1\4\1\14\1\4\7\1\1\15\1\16\1\5\1\17"+
+    "\1\20\1\21\1\22\1\0\1\17\1\22\2\10\1\22"+
+    "\1\23\2\7\1\24\11\7\1\24\11\7\1\24\34\7"+
+    "\1\25\5\0\1\26\4\0\1\11\7\0\1\27\4\4"+
+    "\4\1\1\30\4\1\1\5\1\31\1\15\3\5\1\21"+
+    "\1\32\1\0\1\17\1\10\1\33\26\7\1\24\1\7"+
+    "\1\34\37\7\20\0\2\4\6\1\2\5\1\15\2\33"+
+    "\1\7\1\34\27\7\1\35\5\7\2\0\1\36\2\0"+
+    "\1\37\6\0\2\4\3\1\2\5\1\15\1\33\21\7"+
+    "\7\0\1\4\2\1\2\5\1\15\10\7\2\0\1\1"+
+    "\3\7\1\0\1\7";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[359];
@@ -889,7 +889,7 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\2\0\11\1\1\11\1\1\1\11\5\1\1\11\43\1"+
+    "\4\0\7\1\1\11\1\1\1\11\5\1\1\11\43\1"+
     "\1\0\1\1\1\11\11\1\1\11\2\1\1\11\2\1"+
     "\1\0\5\1\1\11\63\1\1\11\5\0\1\11\4\0"+
     "\1\11\7\0\1\11\16\1\1\11\5\1\1\11\1\0"+
@@ -1389,47 +1389,47 @@ public class CSharpTokenMaker extends AbstractJFlexCTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            {
+            { addToken(TokenTypes.ERROR_IDENTIFIER);
             }
           // fall through
           case 32: break;
           case 2:
-            { addToken(TokenTypes.ERROR_IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 33: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
+            { addToken(TokenTypes.OPERATOR);
             }
           // fall through
           case 34: break;
           case 4:
-            { addToken(TokenTypes.OPERATOR);
+            { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
           // fall through
           case 35: break;
           case 5:
-            { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
+            { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
           // fall through
           case 36: break;
           case 6:
-            { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
+            { addToken(TokenTypes.SEPARATOR);
             }
           // fall through
           case 37: break;
           case 7:
-            { addToken(TokenTypes.SEPARATOR);
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 38: break;
           case 8:
-            { addToken(TokenTypes.IDENTIFIER);
+            { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
             }
           // fall through
           case 39: break;
           case 9:
-            { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+            {
             }
           // fall through
           case 40: break;

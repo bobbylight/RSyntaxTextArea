@@ -147,14 +147,14 @@ public class HtaccessTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\3\0\2\1\1\2\2\3\1\2\1\4\21\2\7\1"+
-    "\2\5\1\6\1\7\1\10\1\11\1\1\1\12\1\1"+
-    "\2\13\1\2\1\0\1\14\43\2\4\1\4\0\1\15"+
-    "\1\13\1\16\1\13\1\17\56\2\4\1\4\0\25\2"+
-    "\1\20\50\2\3\1\1\21\2\0\104\2\1\1\2\0"+
-    "\1\2\1\20\40\2\1\20\31\2\1\20\164\2\1\20"+
-    "\10\2\1\20\16\2\1\20\144\2\1\20\173\2\2\20"+
-    "\112\2\1\20\1\2";
+    "\5\0\1\1\2\2\1\1\1\3\21\1\7\4\2\5"+
+    "\1\6\1\7\1\10\1\11\1\4\1\12\1\4\2\13"+
+    "\1\1\1\0\1\14\43\1\4\4\4\0\1\15\1\13"+
+    "\1\16\1\13\1\17\56\1\4\4\4\0\25\1\1\20"+
+    "\50\1\3\4\1\21\2\0\104\1\1\4\2\0\1\1"+
+    "\1\20\40\1\1\20\31\1\1\20\164\1\1\20\10\1"+
+    "\1\20\16\1\1\20\144\1\1\20\173\1\2\20\112\1"+
+    "\1\20\1\1";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[793];
@@ -1194,7 +1194,7 @@ public class HtaccessTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\3\0\6\1\1\11\32\1\4\11\1\1\1\11\4\1"+
+    "\5\0\4\1\1\11\32\1\4\11\1\1\1\11\4\1"+
     "\1\0\50\1\4\0\1\11\1\1\1\11\64\1\4\0"+
     "\102\1\2\0\105\1\2\0\u01f8\1";
 
@@ -1732,22 +1732,22 @@ public class HtaccessTokenMaker extends AbstractJFlexTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            {
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 18: break;
           case 2:
-            { addToken(TokenTypes.IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 19: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
+            { start = zzMarkedPos-1; yybegin(EOL_COMMENT);
             }
           // fall through
           case 20: break;
           case 4:
-            { start = zzMarkedPos-1; yybegin(EOL_COMMENT);
+            {
             }
           // fall through
           case 21: break;

@@ -696,69 +696,69 @@ EmailAddress            = ([^@]+@[^@]+\.[^@]+)
 }
 
 <INATTR_DOUBLE> {
-	[^\"]*						{}
+	[^\"]+						{}
 	[\"]						{ yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken; }
 }
 
 <INATTR_SINGLE> {
-	[^\']*						{}
+	[^\']+						{}
 	[\']						{ yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken; }
 }
 
 <BOLDITALIC1> {
-    [^*]*                       {}
+    [^*]+                       {}
     [*][*][*]                   { addToken(start,zzStartRead + 2, TokenTypes.FUNCTION); yybegin(YYINITIAL); }
     [*]                         {}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.FUNCTION); addEndToken(INTERNAL_IN_BOLDITALIC1); return firstToken; }
 }
 <BOLDITALIC2> {
-    [^_]*                       {}
+    [^_]+                       {}
     [_][_][_]                   { addToken(start,zzStartRead + 2, TokenTypes.FUNCTION); yybegin(YYINITIAL); }
     [_]                         {}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.FUNCTION); addEndToken(INTERNAL_IN_BOLDITALIC2); return firstToken; }
 }
 
 <BOLD1> {
-    [^*]*                       {}
+    [^*]+                       {}
     [*][*]                      { addToken(start,zzStartRead + 1, TokenTypes.RESERVED_WORD_2); yybegin(YYINITIAL); }
     [*]                         {}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.RESERVED_WORD_2); addEndToken(INTERNAL_IN_BOLD1); return firstToken; }
 }
 <BOLD2> {
-    [^_]*                       {}
+    [^_]+                       {}
     [_][_]                      { addToken(start,zzStartRead + 1, TokenTypes.RESERVED_WORD_2); yybegin(YYINITIAL); }
     [_]                         {}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.RESERVED_WORD_2); addEndToken(INTERNAL_IN_BOLD2); return firstToken; }
 }
 
 <ITALIC1> {
-    [^*]*                       {}
+    [^*]+                       {}
     [*]                         { addToken(start,zzStartRead, TokenTypes.DATA_TYPE); yybegin(YYINITIAL); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.DATA_TYPE); addEndToken(INTERNAL_IN_ITALIC1); return firstToken; }
 }
 <ITALIC2> {
-    [^_]*                       {}
+    [^_]+                       {}
     [_]                         { addToken(start,zzStartRead, TokenTypes.DATA_TYPE); yybegin(YYINITIAL); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.DATA_TYPE); addEndToken(INTERNAL_IN_ITALIC2); return firstToken; }
 }
 
 <STRIKETHROUGH> {
-    [^~]*                       {}
+    [^~]+                       {}
     [~][~]                      { addToken(start,zzStartRead + 1, TokenTypes.OPERATOR); yybegin(YYINITIAL); }
     [~]                         {}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.OPERATOR); addEndToken(INTERNAL_IN_STRIKETHROUGH); return firstToken; }
 }
 
 <CODE> {
-    [^`]*                       {}
+    [^`]+                       {}
     [`]                         { addToken(start,zzStartRead, TokenTypes.PREPROCESSOR); yybegin(YYINITIAL); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_IN_CODE); return firstToken; }
 }
 
 <SYNTAX_HIGHLIGHTING> {
-    [^`]*                       {}
+    [^`]+                       {}
     [`][`][`]                   { addToken(start,zzStartRead + 2, TokenTypes.PREPROCESSOR); yybegin(YYINITIAL); }
     [`]                         {}
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.PREPROCESSOR); addEndToken(INTERNAL_IN_SYNTAX_HIGHLIGHTING); return firstToken; }

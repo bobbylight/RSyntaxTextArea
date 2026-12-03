@@ -1079,7 +1079,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 <INATTR_DOUBLE> {
 	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
-	[^\"<]*					{}
+	[^\"<]+					{}
 	"<"						{ /* Allowing JSP expressions, etc. */ }
 	[\"]					{ addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); yybegin(INTAG); }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken; }
@@ -1087,7 +1087,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 <INATTR_SINGLE> {
 	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
-	[^\'<]*					{}
+	[^\'<]+					{}
 	"<"						{ /* Allowing JSP expressions, etc. */ }
 	[\']					{ addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); yybegin(INTAG); }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken; }
@@ -1108,7 +1108,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 <INATTR_DOUBLE_SCRIPT> {
 	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
-	[^\"<]*					{}
+	[^\"<]+					{}
 	"<"						{ /* Allowing JSP expressions, etc. */ }
 	[\"]					{ yybegin(INTAG_SCRIPT); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_SCRIPT); return firstToken; }
@@ -1116,7 +1116,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 <INATTR_SINGLE_SCRIPT> {
 	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
-	[^\'<]*					{}
+	[^\'<]+					{}
 	"<"						{ /* Allowing JSP expressions, etc. */ }
 	[\']					{ yybegin(INTAG_SCRIPT); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_SCRIPT); return firstToken; }
@@ -1135,13 +1135,13 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 }
 
 <INATTR_DOUBLE_STYLE> {
-	[^\"]*						{}
+	[^\"]+						{}
 	[\"]						{ yybegin(INTAG_STYLE); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_STYLE); return firstToken; }
 }
 
 <INATTR_SINGLE_STYLE> {
-	[^\']*						{}
+	[^\']+						{}
 	[\']						{ yybegin(INTAG_STYLE); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_STYLE); return firstToken; }
 }
@@ -1495,7 +1495,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 						  addToken(zzMarkedPos-6,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
 						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
 						}
-	{CSS_Value}			{ addToken(TokenTypes.IDENTIFIER); }
+	{CSS_ValueChar}+			{ addToken(TokenTypes.IDENTIFIER); }
 	"!important"		{ addToken(TokenTypes.PREPROCESSOR); }
 	{CSS_Function}		{ int temp = zzMarkedPos - 2;
 						  addToken(zzStartRead, temp, TokenTypes.FUNCTION);

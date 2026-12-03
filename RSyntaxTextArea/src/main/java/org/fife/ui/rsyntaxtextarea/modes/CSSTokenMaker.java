@@ -345,19 +345,19 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\2\0\1\1\4\0\1\2\1\3\1\4\1\2\1\5"+
-    "\1\6\1\7\1\10\1\1\1\10\1\2\1\11\1\12"+
-    "\1\2\1\13\1\14\2\15\1\16\1\17\1\16\1\15"+
-    "\1\20\1\15\1\21\1\22\3\23\1\24\1\25\2\1"+
-    "\1\26\1\27\1\23\1\1\1\30\1\31\1\32\1\30"+
-    "\1\33\1\34\11\30\1\35\2\11\1\10\1\36\1\37"+
-    "\1\11\22\0\12\40\1\41\2\0\1\42\1\43\1\0"+
-    "\1\26\1\44\1\26\5\0\1\45\1\46\33\0\11\40"+
-    "\15\0\15\17\26\0\1\17\4\0\11\40\23\0\20\17"+
-    "\3\0\1\47\2\0\1\50\14\0\7\40\1\51\15\0"+
-    "\1\16\4\0\17\17\15\0\6\40\14\0\11\17\5\0"+
-    "\3\40\10\0\2\17\4\0\2\40\4\0\1\17\3\0"+
-    "\1\40\11\0\1\52\3\0";
+    "\7\0\1\1\1\2\1\3\1\1\1\4\1\5\1\6"+
+    "\1\7\1\10\1\7\1\1\1\11\1\12\1\1\1\13"+
+    "\1\14\2\15\1\16\1\17\1\16\1\15\1\20\1\15"+
+    "\1\21\1\22\3\23\1\24\1\25\2\10\1\26\1\27"+
+    "\1\23\1\10\1\30\1\31\1\32\1\30\1\33\1\34"+
+    "\11\30\1\35\2\11\1\7\1\36\1\37\1\11\22\0"+
+    "\12\40\1\41\2\0\1\42\1\43\1\0\1\26\1\44"+
+    "\1\26\5\0\1\45\1\46\33\0\11\40\15\0\15\17"+
+    "\26\0\1\17\4\0\11\40\23\0\20\17\3\0\1\47"+
+    "\2\0\1\50\14\0\7\40\1\51\15\0\1\16\4\0"+
+    "\17\17\15\0\6\40\14\0\11\17\5\0\3\40\10\0"+
+    "\2\17\4\0\2\40\4\0\1\17\3\0\1\40\11\0"+
+    "\1\52\3\0";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[389];
@@ -754,16 +754,15 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\2\0\1\1\4\0\1\11\1\1\1\11\1\1\3\11"+
-    "\1\1\1\11\5\1\3\11\5\1\1\11\1\1\3\11"+
-    "\2\1\2\11\3\1\1\11\3\1\1\11\2\1\1\11"+
-    "\16\1\3\11\22\0\13\1\2\0\1\11\1\1\1\0"+
-    "\2\1\1\11\5\0\2\11\33\0\11\1\15\0\15\1"+
-    "\26\0\1\11\4\0\11\1\23\0\20\1\3\0\1\1"+
-    "\2\0\1\1\14\0\10\1\15\0\1\1\4\0\17\1"+
-    "\15\0\6\1\14\0\11\1\5\0\3\1\10\0\2\1"+
-    "\4\0\2\1\4\0\1\1\3\0\1\1\11\0\1\11"+
-    "\3\0";
+    "\7\0\1\11\1\1\1\11\1\1\3\11\1\1\1\11"+
+    "\5\1\3\11\5\1\1\11\1\1\3\11\2\1\2\11"+
+    "\3\1\1\11\3\1\1\11\2\1\1\11\16\1\3\11"+
+    "\22\0\13\1\2\0\1\11\1\1\1\0\2\1\1\11"+
+    "\5\0\2\11\33\0\11\1\15\0\15\1\26\0\1\11"+
+    "\4\0\11\1\23\0\20\1\3\0\1\1\2\0\1\1"+
+    "\14\0\10\1\15\0\1\1\4\0\17\1\15\0\6\1"+
+    "\14\0\11\1\5\0\3\1\10\0\2\1\4\0\2\1"+
+    "\4\0\1\1\3\0\1\1\11\0\1\11\3\0";
 
   private static int [] zzUnpackAttribute() {
     int [] result = new int[389];
@@ -1415,42 +1414,42 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            { addToken(TokenTypes.IDENTIFIER);
+            { /*System.out.println("yyinitial: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 43: break;
           case 2:
-            { /*System.out.println("yyinitial: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 44: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
+            { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING);
             }
           // fall through
           case 45: break;
           case 4:
-            { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING);
+            { addToken(TokenTypes.OPERATOR);
             }
           // fall through
           case 46: break;
           case 5:
-            { addToken(TokenTypes.OPERATOR);
+            { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL);
             }
           // fall through
           case 47: break;
           case 6:
-            { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL);
+            { addToken(TokenTypes.SEPARATOR);
             }
           // fall through
           case 48: break;
           case 7:
-            { addToken(TokenTypes.SEPARATOR);
+            { addToken(TokenTypes.DATA_TYPE);
             }
           // fall through
           case 49: break;
           case 8:
-            { addToken(TokenTypes.DATA_TYPE);
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 50: break;

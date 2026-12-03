@@ -150,21 +150,21 @@ public class ClojureTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\1\1\2\0\1\2\1\3\1\4\1\5\1\2\1\4"+
-    "\2\6\3\4\1\1\2\7\1\4\1\10\2\4\1\1"+
-    "\1\2\27\1\1\11\1\12\1\13\4\11\4\0\1\14"+
-    "\2\1\1\14\12\1\2\7\1\15\1\16\1\17\1\20"+
-    "\2\17\1\16\1\17\1\7\1\17\1\21\1\4\4\22"+
-    "\20\1\1\23\10\1\1\23\5\1\1\23\52\1\1\11"+
-    "\1\13\4\0\1\24\2\0\23\1\2\20\1\1\1\16"+
-    "\1\20\3\0\20\1\1\23\16\1\1\23\7\1\1\15"+
-    "\1\1\1\15\7\1\1\15\6\1\1\23\1\24\1\15"+
-    "\6\1\2\15\5\1\1\15\20\1\6\0\20\1\2\0"+
-    "\1\1\1\15\1\1\1\15\4\1\1\15\1\23\1\15"+
-    "\3\1\1\15\2\1\1\15\10\1\1\15\2\1\1\15"+
-    "\3\1\1\15\2\1\1\15\10\1\1\25\5\1\1\23"+
-    "\1\1\2\0\1\26\17\1\2\0\1\15\43\1\2\0"+
-    "\16\1\1\0\204\1\1\15\67\1";
+    "\3\0\1\1\1\2\1\3\1\4\1\1\1\3\2\5"+
+    "\3\3\1\6\2\7\1\3\1\10\2\3\1\6\1\1"+
+    "\27\6\1\11\1\12\1\13\4\11\4\0\1\14\2\6"+
+    "\1\14\12\6\2\7\1\15\1\16\1\17\1\20\2\17"+
+    "\1\16\1\17\1\7\1\17\1\21\1\3\4\22\20\6"+
+    "\1\23\10\6\1\23\5\6\1\23\52\6\1\11\1\13"+
+    "\4\0\1\24\2\0\23\6\2\20\1\6\1\16\1\20"+
+    "\3\0\20\6\1\23\16\6\1\23\7\6\1\15\1\6"+
+    "\1\15\7\6\1\15\6\6\1\23\1\24\1\15\6\6"+
+    "\2\15\5\6\1\15\20\6\6\0\20\6\2\0\1\6"+
+    "\1\15\1\6\1\15\4\6\1\15\1\23\1\15\3\6"+
+    "\1\15\2\6\1\15\10\6\1\15\2\6\1\15\3\6"+
+    "\1\15\2\6\1\15\10\6\1\25\5\6\1\23\1\6"+
+    "\2\0\1\26\17\6\2\0\1\15\43\6\2\0\16\6"+
+    "\1\0\204\6\1\15\67\6";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[626];
@@ -1661,11 +1661,11 @@ public class ClojureTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\1\1\2\0\1\11\2\1\1\11\1\1\1\11\1\1"+
-    "\1\11\7\1\1\11\42\1\4\0\34\1\1\11\115\1"+
-    "\2\11\4\0\1\11\2\0\30\1\3\0\131\1\6\0"+
-    "\20\1\2\0\65\1\2\0\20\1\2\0\44\1\2\0"+
-    "\16\1\1\0\274\1";
+    "\3\0\1\11\2\1\1\11\1\1\1\11\1\1\1\11"+
+    "\7\1\1\11\42\1\4\0\34\1\1\11\115\1\2\11"+
+    "\4\0\1\11\2\0\30\1\3\0\131\1\6\0\20\1"+
+    "\2\0\65\1\2\0\20\1\2\0\44\1\2\0\16\1"+
+    "\1\0\274\1";
 
   private static int [] zzUnpackAttribute() {
     int [] result = new int[626];
@@ -2169,32 +2169,32 @@ public class ClojureTokenMaker extends AbstractJFlexTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            { addToken(TokenTypes.IDENTIFIER);
+            { addToken(TokenTypes.ERROR_IDENTIFIER);
             }
           // fall through
           case 23: break;
           case 2:
-            { addToken(TokenTypes.ERROR_IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 24: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
+            { addToken(TokenTypes.OPERATOR);
             }
           // fall through
           case 25: break;
           case 4:
-            { addToken(TokenTypes.OPERATOR);
+            { start = zzMarkedPos-1; yybegin(STRING);
             }
           // fall through
           case 26: break;
           case 5:
-            { start = zzMarkedPos-1; yybegin(STRING);
+            { addToken(TokenTypes.SEPARATOR);
             }
           // fall through
           case 27: break;
           case 6:
-            { addToken(TokenTypes.SEPARATOR);
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 28: break;

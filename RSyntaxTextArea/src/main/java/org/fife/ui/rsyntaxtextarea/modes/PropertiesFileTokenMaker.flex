@@ -189,7 +189,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 %}
 
 Equals				= ([=\:])
-Name					= ([^=\: \t\n#!]*)
+Name					= ([^=\: \t\n#!]+)
 Whitespace			= ([ \t]+)
 Comment				= ([#!].*)
 SingleQuote			= (')

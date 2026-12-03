@@ -144,24 +144,24 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\1\0\2\1\1\2\1\3\1\4\1\5\1\2\1\6"+
-    "\1\7\1\10\2\2\1\6\2\2\1\10\1\11\24\2"+
-    "\1\1\1\12\1\1\1\13\7\0\10\2\2\0\11\2"+
-    "\1\0\11\2\1\14\4\2\2\0\12\2\1\14\3\2"+
-    "\1\0\1\2\1\0\6\2\1\0\2\2\1\0\12\2"+
-    "\1\0\3\2\1\0\3\2\3\0\1\14\13\0\2\14"+
-    "\7\2\2\0\1\2\2\0\3\2\1\0\5\2\2\14"+
-    "\3\2\1\0\4\2\1\14\2\2\1\0\3\2\1\14"+
-    "\1\2\1\0\2\14\6\2\1\0\1\2\1\0\5\2"+
-    "\1\14\1\2\2\0\4\14\11\2\1\0\1\2\11\0"+
-    "\1\14\6\0\1\2\1\14\1\2\1\0\1\14\1\2"+
-    "\1\0\1\2\1\0\1\14\2\2\1\14\5\2\2\0"+
-    "\2\14\2\2\1\0\11\2\1\0\10\2\10\0\2\2"+
-    "\1\0\1\2\1\0\3\2\1\0\3\2\1\0\1\2"+
-    "\1\0\1\2\1\0\2\2\1\0\1\2\1\0\5\2"+
-    "\4\0\1\15\2\2\1\0\2\2\1\0\1\2\1\0"+
-    "\1\2\1\0\1\2\1\0\1\2\1\0\1\2\1\0"+
-    "\1\2\1\0\2\2\1\0\2\2\1\0\1\14\1\0";
+    "\3\0\1\1\1\2\1\3\1\4\1\1\1\5\1\6"+
+    "\1\7\2\1\1\5\2\1\1\7\1\10\24\1\1\11"+
+    "\1\12\1\11\1\13\7\0\10\1\2\0\11\1\1\0"+
+    "\11\1\1\14\4\1\2\0\12\1\1\14\3\1\1\0"+
+    "\1\1\1\0\6\1\1\0\2\1\1\0\12\1\1\0"+
+    "\3\1\1\0\3\1\3\0\1\14\13\0\2\14\7\1"+
+    "\2\0\1\1\2\0\3\1\1\0\5\1\2\14\3\1"+
+    "\1\0\4\1\1\14\2\1\1\0\3\1\1\14\1\1"+
+    "\1\0\2\14\6\1\1\0\1\1\1\0\5\1\1\14"+
+    "\1\1\2\0\4\14\11\1\1\0\1\1\11\0\1\14"+
+    "\6\0\1\1\1\14\1\1\1\0\1\14\1\1\1\0"+
+    "\1\1\1\0\1\14\2\1\1\14\5\1\2\0\2\14"+
+    "\2\1\1\0\11\1\1\0\10\1\10\0\2\1\1\0"+
+    "\1\1\1\0\3\1\1\0\3\1\1\0\1\1\1\0"+
+    "\1\1\1\0\2\1\1\0\1\1\1\0\5\1\4\0"+
+    "\1\15\2\1\1\0\2\1\1\0\1\1\1\0\1\1"+
+    "\1\0\1\1\1\0\1\1\1\0\1\1\1\0\1\1"+
+    "\1\0\2\1\1\0\2\1\1\0\1\14\1\0";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[348];
@@ -595,21 +595,21 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\1\0\2\1\1\11\1\1\2\11\1\1\3\11\34\1"+
-    "\1\11\1\1\1\11\7\0\10\1\2\0\11\1\1\0"+
-    "\16\1\2\0\16\1\1\0\1\1\1\0\6\1\1\0"+
-    "\2\1\1\0\12\1\1\0\3\1\1\0\3\1\3\0"+
-    "\1\1\13\0\1\1\1\11\7\1\2\0\1\1\2\0"+
-    "\3\1\1\0\12\1\1\0\7\1\1\0\5\1\1\0"+
-    "\10\1\1\0\1\1\1\0\7\1\2\0\15\1\1\0"+
-    "\1\1\11\0\1\1\6\0\3\1\1\0\2\1\1\0"+
-    "\1\1\1\0\11\1\2\0\4\1\1\0\11\1\1\0"+
-    "\10\1\10\0\2\1\1\0\1\1\1\0\3\1\1\0"+
-    "\3\1\1\0\1\1\1\0\1\1\1\0\2\1\1\0"+
-    "\1\1\1\0\5\1\4\0\1\11\2\1\1\0\2\1"+
-    "\1\0\1\1\1\0\1\1\1\0\1\1\1\0\1\1"+
-    "\1\0\1\1\1\0\1\1\1\0\2\1\1\0\2\1"+
-    "\1\0\1\1\1\0";
+    "\3\0\1\11\1\1\2\11\1\1\3\11\34\1\1\11"+
+    "\1\1\1\11\7\0\10\1\2\0\11\1\1\0\16\1"+
+    "\2\0\16\1\1\0\1\1\1\0\6\1\1\0\2\1"+
+    "\1\0\12\1\1\0\3\1\1\0\3\1\3\0\1\1"+
+    "\13\0\1\1\1\11\7\1\2\0\1\1\2\0\3\1"+
+    "\1\0\12\1\1\0\7\1\1\0\5\1\1\0\10\1"+
+    "\1\0\1\1\1\0\7\1\2\0\15\1\1\0\1\1"+
+    "\11\0\1\1\6\0\3\1\1\0\2\1\1\0\1\1"+
+    "\1\0\11\1\2\0\4\1\1\0\11\1\1\0\10\1"+
+    "\10\0\2\1\1\0\1\1\1\0\3\1\1\0\3\1"+
+    "\1\0\1\1\1\0\1\1\1\0\2\1\1\0\1\1"+
+    "\1\0\5\1\4\0\1\11\2\1\1\0\2\1\1\0"+
+    "\1\1\1\0\1\1\1\0\1\1\1\0\1\1\1\0"+
+    "\1\1\1\0\1\1\1\0\2\1\1\0\2\1\1\0"+
+    "\1\1\1\0";
 
   private static int [] zzUnpackAttribute() {
     int [] result = new int[348];
@@ -1095,41 +1095,36 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            {
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 14: break;
           case 2:
-            { addToken(TokenTypes.IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 15: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
+            { addToken(zzStartRead,zzEndRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
           // fall through
           case 16: break;
           case 4:
-            { addToken(zzStartRead,zzEndRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
+            { start = zzMarkedPos-1; yybegin(STRING);
             }
           // fall through
           case 17: break;
           case 5:
-            { start = zzMarkedPos-1; yybegin(STRING);
+            { addToken(TokenTypes.OPERATOR);
             }
           // fall through
           case 18: break;
           case 6:
-            { addToken(TokenTypes.OPERATOR);
+            { start = zzMarkedPos-1; yybegin(CHAR);
             }
           // fall through
           case 19: break;
           case 7:
-            { start = zzMarkedPos-1; yybegin(CHAR);
-            }
-          // fall through
-          case 20: break;
-          case 8:
             { // Since we change zzStartRead, we have the unfortunate
 							// side-effect of not being able to use the '^' operator.
 							// So we must check whether we're really at the beginning
@@ -1144,8 +1139,8 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
 							}
             }
           // fall through
-          case 21: break;
-          case 9:
+          case 20: break;
+          case 8:
             { // Since we change zzStartRead, we have the unfortunate
 							// side-effect of not being able to use the '^' operator.
 							// So we must check whether we're really at the beginning
@@ -1158,6 +1153,11 @@ public class FortranTokenMaker extends AbstractJFlexTokenMaker {
 							else {
 								addToken(TokenTypes.IDENTIFIER);
 							}
+            }
+          // fall through
+          case 21: break;
+          case 9:
+            {
             }
           // fall through
           case 22: break;

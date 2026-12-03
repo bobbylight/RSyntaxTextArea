@@ -151,20 +151,20 @@ public class DartTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ACTION = zzUnpackAction();
 
   private static final String ZZ_ACTION_PACKED_0 =
-    "\5\0\2\1\1\2\1\3\1\4\1\5\1\2\1\6"+
-    "\1\4\1\7\1\10\1\4\1\6\1\4\1\6\1\4"+
-    "\2\11\3\4\1\2\43\6\1\2\1\1\1\12\1\13"+
-    "\1\1\1\14\1\15\12\1\1\16\1\1\1\17\1\0"+
-    "\5\2\1\0\1\20\1\21\1\22\1\23\1\24\1\23"+
-    "\1\20\1\23\1\11\1\23\1\0\1\4\1\25\51\6"+
-    "\1\26\6\6\1\26\1\6\1\26\16\6\1\27\1\30"+
-    "\1\31\1\32\11\0\1\16\1\0\1\17\1\33\5\2"+
-    "\1\34\1\0\1\24\1\0\1\20\1\24\26\6\1\35"+
-    "\43\6\1\36\3\6\1\36\14\6\12\0\1\37\1\40"+
-    "\4\2\1\41\73\6\1\42\1\6\1\0\1\1\2\0"+
-    "\1\43\2\0\1\44\4\2\52\6\1\26\6\6\4\0"+
-    "\4\2\7\6\1\35\14\6\1\35\6\6\1\35\12\6"+
-    "\1\45\1\6\1\26\1\2\225\6";
+    "\7\0\1\1\1\2\1\3\1\4\1\1\1\5\1\3"+
+    "\1\6\1\7\1\3\1\5\1\3\1\5\1\3\2\10"+
+    "\3\3\1\1\43\5\1\1\1\11\1\12\1\13\1\11"+
+    "\1\14\1\15\12\11\1\16\1\11\1\17\1\0\5\1"+
+    "\1\0\1\20\1\21\1\22\1\23\1\24\1\23\1\20"+
+    "\1\23\1\10\1\23\1\0\1\3\1\25\51\5\1\26"+
+    "\6\5\1\26\1\5\1\26\16\5\1\27\1\30\1\31"+
+    "\1\32\11\0\1\16\1\0\1\17\1\33\5\1\1\34"+
+    "\1\0\1\24\1\0\1\20\1\24\26\5\1\35\43\5"+
+    "\1\36\3\5\1\36\14\5\12\0\1\37\1\40\4\1"+
+    "\1\41\73\5\1\42\1\5\1\0\1\11\2\0\1\43"+
+    "\2\0\1\44\4\1\52\5\1\26\6\5\4\0\4\1"+
+    "\7\5\1\35\14\5\1\35\6\5\1\35\12\5\1\45"+
+    "\1\5\1\26\1\1\225\5";
 
   private static int [] zzUnpackAction() {
     int [] result = new int[608];
@@ -1467,7 +1467,7 @@ public class DartTokenMaker extends AbstractJFlexCTokenMaker {
   private static final int [] ZZ_ATTRIBUTE = zzUnpackAttribute();
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
-    "\5\0\12\1\1\11\1\1\1\11\5\1\1\11\50\1"+
+    "\7\0\10\1\1\11\1\1\1\11\5\1\1\11\50\1"+
     "\1\11\2\1\1\11\16\1\1\0\5\1\1\0\2\1"+
     "\1\11\7\1\1\0\103\1\1\11\2\1\1\11\11\0"+
     "\1\11\1\0\2\11\5\1\1\11\1\0\1\1\1\0"+
@@ -2112,47 +2112,47 @@ public class DartTokenMaker extends AbstractJFlexCTokenMaker {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1:
-            {
+            { addToken(TokenTypes.ERROR_IDENTIFIER);
             }
           // fall through
           case 38: break;
           case 2:
-            { addToken(TokenTypes.ERROR_IDENTIFIER);
+            { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
           case 39: break;
           case 3:
-            { addToken(TokenTypes.WHITESPACE);
+            { addToken(TokenTypes.OPERATOR);
             }
           // fall through
           case 40: break;
           case 4:
-            { addToken(TokenTypes.OPERATOR);
+            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_STRING);
             }
           // fall through
           case 41: break;
           case 5:
-            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_STRING);
+            { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
           case 42: break;
           case 6:
-            { addToken(TokenTypes.IDENTIFIER);
+            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_CHAR);
             }
           // fall through
           case 43: break;
           case 7:
-            { start = zzMarkedPos-1; validJSString = true; yybegin(JS_CHAR);
+            { addToken(TokenTypes.SEPARATOR);
             }
           // fall through
           case 44: break;
           case 8:
-            { addToken(TokenTypes.SEPARATOR);
+            { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
             }
           // fall through
           case 45: break;
           case 9:
-            { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+            {
             }
           // fall through
           case 46: break;
