@@ -741,12 +741,10 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 41: break;
+            }
             case INTAG: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 42: break;
+            }
             default:
         return null;
         }

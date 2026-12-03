@@ -861,8 +861,7 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 21: break;
+            }
             default:
         return null;
         }

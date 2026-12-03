@@ -1356,16 +1356,13 @@ public class GoTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 345: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 346: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 347: break;
+            }
             default:
         return null;
         }
@@ -1390,13 +1387,9 @@ public class GoTokenMaker extends AbstractJFlexCTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 31: break;
           case 5:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 32: break;
           case 6:
             { addToken(TokenTypes.SEPARATOR);
             }

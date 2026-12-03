@@ -821,24 +821,19 @@ public class DtdTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 70: break;
+            }
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_COMMENT - prevState); return firstToken;
-            }  // fall though
-            case 71: break;
+            }
             case INTAG_START: {
               addEndToken(INTERNAL_INTAG_START); return firstToken;
-            }  // fall though
-            case 72: break;
+            }
             case INTAG_ELEMENT: {
               addEndToken(INTERNAL_INTAG_ELEMENT); return firstToken;
-            }  // fall though
-            case 73: break;
+            }
             case INTAG_ATTLIST: {
               addEndToken(INTERNAL_INTAG_ATTLIST); return firstToken;
-            }  // fall though
-            case 74: break;
+            }
             default:
         return null;
         }

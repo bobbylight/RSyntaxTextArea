@@ -1324,20 +1324,16 @@ public class LispTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 509: break;
+            }
             case STRING: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 510: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 511: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 512: break;
+            }
             default:
         return null;
         }

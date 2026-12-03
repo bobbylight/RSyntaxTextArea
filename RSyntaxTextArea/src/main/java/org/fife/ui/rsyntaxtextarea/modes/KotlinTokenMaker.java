@@ -5170,20 +5170,16 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 2004: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 2005: break;
+            }
             case DOCCOMMENT: {
               yybegin(YYINITIAL); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); return firstToken;
-            }  // fall though
-            case 2006: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 2007: break;
+            }
             default:
         return null;
         }
@@ -5208,8 +5204,6 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 37: break;
           case 5:
             { addToken(TokenTypes.IDENTIFIER);
             }
@@ -5218,8 +5212,6 @@ public class KotlinTokenMaker extends AbstractJFlexCTokenMaker {
           case 6:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 39: break;
           case 7:
             { addToken(TokenTypes.SEPARATOR);
             }

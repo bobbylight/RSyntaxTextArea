@@ -1352,36 +1352,29 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 390: break;
+            }
             case CSS_PROPERTY: {
               addEndToken(INTERNAL_CSS_PROPERTY); return firstToken;
-            }  // fall though
-            case 391: break;
+            }
             case CSS_VALUE: {
               addEndToken(INTERNAL_CSS_VALUE); return firstToken;
-            }  // fall though
-            case 392: break;
+            }
             case CSS_STRING: {
               /* An unescaped line end ends the string, making it invalid. */
 							addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndTokenForCssState(cssPrevState); return firstToken;
-            }  // fall though
-            case 393: break;
+            }
             case CSS_CHAR_LITERAL: {
               /* An unescaped line end ends the string, making it invalid. */
 							addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndTokenForCssState(cssPrevState); return firstToken;
-            }  // fall though
-            case 394: break;
+            }
             case CSS_C_STYLE_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_CSS_MLC - cssPrevState); return firstToken;
-            }  // fall though
-            case 395: break;
+            }
             case LESS_EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL);
 								addEndTokenForCssState(cssPrevState);
 								return firstToken;
-            }  // fall though
-            case 396: break;
+            }
             default:
         return null;
         }
@@ -1520,8 +1513,6 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
             { /* Line ending in '\' => the string continues on the next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken;
             }
-          // fall through
-          case 68: break;
           case 27:
             { addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState);
             }
@@ -1531,8 +1522,6 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
             { /* Line ending in '\' => the string continues on the next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken;
             }
-          // fall through
-          case 70: break;
           case 29:
             { addToken(highlightingLess ? TokenTypes.ANNOTATION : TokenTypes.VARIABLE);
             }

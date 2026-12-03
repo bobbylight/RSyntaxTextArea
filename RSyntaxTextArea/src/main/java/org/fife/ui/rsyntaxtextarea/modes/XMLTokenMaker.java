@@ -900,36 +900,28 @@ public class XMLTokenMaker extends AbstractMarkupTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 80: break;
+            }
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_XML_COMMENT - prevState); return firstToken;
-            }  // fall though
-            case 81: break;
+            }
             case PI: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken;
-            }  // fall though
-            case 82: break;
+            }
             case DTD: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); addEndToken(inInternalDtd ? INTERNAL_DTD_INTERNAL : INTERNAL_DTD); return firstToken;
-            }  // fall though
-            case 83: break;
+            }
             case INTAG: {
               addToken(start,zzStartRead-1, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 84: break;
+            }
             case INATTR_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
-            }  // fall though
-            case 85: break;
+            }
             case INATTR_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
-            }  // fall though
-            case 86: break;
+            }
             case CDATA: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); return firstToken;
-            }  // fall though
-            case 87: break;
+            }
             default:
         return null;
         }

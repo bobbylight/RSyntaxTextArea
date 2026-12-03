@@ -1885,60 +1885,46 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 629: break;
+            }
             case JS_STRING: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-            }  // fall though
-            case 630: break;
+            }
             case JS_CHAR: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
-            }  // fall though
-            case 631: break;
+            }
             case JS_MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken;
-            }  // fall though
-            case 632: break;
+            }
             case JS_DOCCOMMENT: {
               yybegin(YYINITIAL); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JS_COMMENT_DOCUMENTATION); return firstToken;
-            }  // fall though
-            case 633: break;
+            }
             case JS_EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 634: break;
+            }
             case E4X: {
               addEndToken(INTERNAL_E4X); return firstToken;
-            }  // fall though
-            case 635: break;
+            }
             case E4X_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_E4X_COMMENT - e4x_prevState); return firstToken;
-            }  // fall though
-            case 636: break;
+            }
             case E4X_PI: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); addEndToken(INTERNAL_E4X_MARKUP_PROCESSING_INSTRUCTION); return firstToken;
-            }  // fall though
-            case 637: break;
+            }
             case E4X_DTD: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); addEndToken(e4x_inInternalDtd ? INTERNAL_E4X_DTD_INTERNAL : INTERNAL_E4X_DTD); return firstToken;
-            }  // fall though
-            case 638: break;
+            }
             case E4X_INTAG: {
               addToken(start,zzStartRead-1, INTERNAL_E4X_INTAG); return firstToken;
-            }  // fall though
-            case 639: break;
+            }
             case E4X_INATTR_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_E4X_ATTR_DOUBLE); return firstToken;
-            }  // fall though
-            case 640: break;
+            }
             case E4X_INATTR_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_E4X_ATTR_SINGLE); return firstToken;
-            }  // fall though
-            case 641: break;
+            }
             case E4X_CDATA: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); addEndToken(INTERNAL_E4X_MARKUP_CDATA); return firstToken;
-            }  // fall though
-            case 642: break;
+            }
             case JS_TEMPLATE_LITERAL: {
               if (validJSString) {
 									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
@@ -1949,12 +1935,10 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
 								}
 								return firstToken;
-            }  // fall though
-            case 643: break;
+            }
             case JS_TEMPLATE_LITERAL_EXPR: {
               addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addTemplateLiteralExprEndToken(); return firstToken;
-            }  // fall though
-            case 644: break;
+            }
             default:
         return null;
         }
@@ -2028,8 +2012,6 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 82: break;
           case 13:
             { int type = validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
             }
@@ -2047,8 +2029,6 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 84: break;
           case 15:
             { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
             }
@@ -2125,8 +2105,6 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 98: break;
           case 29:
             { int type = validJSString ? TokenTypes.LITERAL_BACKQUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
             }

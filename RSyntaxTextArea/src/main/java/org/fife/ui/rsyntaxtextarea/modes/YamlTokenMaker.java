@@ -698,8 +698,7 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 34: break;
+            }
             default:
         return null;
         }
@@ -724,8 +723,6 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 15: break;
           case 5:
             { addToken(TokenTypes.COMMENT_EOL);
             }
@@ -734,8 +731,6 @@ public class YamlTokenMaker extends AbstractJFlexTokenMaker {
           case 6:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 17: break;
           case 7:
             { addToken(TokenTypes.SEPARATOR);
             }

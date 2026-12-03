@@ -2736,106 +2736,81 @@ public class HandlebarsTokenMaker extends AbstractMarkupTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 909: break;
+            }
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); return firstToken;
-            }  // fall though
-            case 910: break;
+            }
             case PI: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken;
-            }  // fall though
-            case 911: break;
+            }
             case DTD: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken;
-            }  // fall though
-            case 912: break;
+            }
             case INTAG: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 913: break;
+            }
             case INTAG_CHECK_TAG_NAME: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 914: break;
+            }
             case INATTR_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
-            }  // fall though
-            case 915: break;
+            }
             case INATTR_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
-            }  // fall though
-            case 916: break;
+            }
             case INTAG_SCRIPT: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG_SCRIPT); return firstToken;
-            }  // fall though
-            case 917: break;
+            }
             case INATTR_DOUBLE_SCRIPT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_SCRIPT); return firstToken;
-            }  // fall though
-            case 918: break;
+            }
             case INATTR_SINGLE_SCRIPT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_SCRIPT); return firstToken;
-            }  // fall though
-            case 919: break;
+            }
             case INTAG_STYLE: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG_STYLE); return firstToken;
-            }  // fall though
-            case 920: break;
+            }
             case INATTR_DOUBLE_STYLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_STYLE); return firstToken;
-            }  // fall though
-            case 921: break;
+            }
             case INATTR_SINGLE_STYLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_STYLE); return firstToken;
-            }  // fall though
-            case 922: break;
+            }
             case JAVASCRIPT: {
               addEndToken(INTERNAL_IN_JS); return firstToken;
-            }  // fall though
-            case 923: break;
+            }
             case JS_STRING: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndToken(INTERNAL_IN_JS); return firstToken;
-            }  // fall though
-            case 924: break;
+            }
             case JS_CHAR: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndToken(INTERNAL_IN_JS); return firstToken;
-            }  // fall though
-            case 925: break;
+            }
             case JS_MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken;
-            }  // fall though
-            case 926: break;
+            }
             case JS_EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_JS); return firstToken;
-            }  // fall though
-            case 927: break;
+            }
             case CSS: {
               addEndToken(INTERNAL_CSS); return firstToken;
-            }  // fall though
-            case 928: break;
+            }
             case CSS_PROPERTY: {
               addEndToken(INTERNAL_CSS_PROPERTY); return firstToken;
-            }  // fall though
-            case 929: break;
+            }
             case CSS_VALUE: {
               addEndToken(INTERNAL_CSS_VALUE); return firstToken;
-            }  // fall though
-            case 930: break;
+            }
             case CSS_STRING: {
               /* An unescaped line end ends the string, making it invalid. */
 							addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndTokenForCssState(cssPrevState); return firstToken;
-            }  // fall though
-            case 931: break;
+            }
             case CSS_CHAR_LITERAL: {
               /* An unescaped line end ends the string, making it invalid. */
 							addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndTokenForCssState(cssPrevState); return firstToken;
-            }  // fall though
-            case 932: break;
+            }
             case CSS_C_STYLE_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_CSS_MLC - cssPrevState); return firstToken;
-            }  // fall though
-            case 933: break;
+            }
             case JS_TEMPLATE_LITERAL: {
               if (validJSString) {
 									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
@@ -2846,32 +2821,25 @@ public class HandlebarsTokenMaker extends AbstractMarkupTokenMaker {
 									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
 								}
 								return firstToken;
-            }  // fall though
-            case 934: break;
+            }
             case JS_TEMPLATE_LITERAL_EXPR: {
               addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addTemplateLiteralExprEndToken(); return firstToken;
-            }  // fall though
-            case 935: break;
+            }
             case HB: {
               addHandlebarsEndToken(INTERNAL_IN_HB); return firstToken;
-            }  // fall though
-            case 936: break;
+            }
             case HB_STRING: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addHandlebarsEndToken(INTERNAL_IN_HB); return firstToken;
-            }  // fall though
-            case 937: break;
+            }
             case HB_CHAR_LITERAL: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addHandlebarsEndToken(INTERNAL_IN_HB); return firstToken;
-            }  // fall though
-            case 938: break;
+            }
             case HB_COMMENT_1: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHandlebarsEndToken(INTERNAL_IN_HB_MLC_1); return firstToken;
-            }  // fall though
-            case 939: break;
+            }
             case HB_COMMENT_2: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHandlebarsEndToken(INTERNAL_IN_HB_MLC_2); return firstToken;
-            }  // fall though
-            case 940: break;
+            }
             default:
         return null;
         }
@@ -3045,8 +3013,6 @@ public class HandlebarsTokenMaker extends AbstractMarkupTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 147: break;
           case 33:
             { int type = validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR; addToken(start,zzStartRead, type); yybegin(JAVASCRIPT);
             }
@@ -3064,8 +3030,6 @@ public class HandlebarsTokenMaker extends AbstractMarkupTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 149: break;
           case 35:
             { /*System.out.println("CSS: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
             }
@@ -3153,8 +3117,6 @@ public class HandlebarsTokenMaker extends AbstractMarkupTokenMaker {
             { /* Line ending in '\' => the string continues on the next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken;
             }
-          // fall through
-          case 166: break;
           case 52:
             { addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState);
             }
@@ -3164,8 +3126,6 @@ public class HandlebarsTokenMaker extends AbstractMarkupTokenMaker {
             { /* Line ending in '\' => the string continues on the next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken;
             }
-          // fall through
-          case 168: break;
           case 54:
             { /* Skip valid '$' that is not part of template literal expression start */
             }
@@ -3182,8 +3142,6 @@ public class HandlebarsTokenMaker extends AbstractMarkupTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 170: break;
           case 56:
             { int type = validJSString ? TokenTypes.LITERAL_BACKQUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(JAVASCRIPT);
             }

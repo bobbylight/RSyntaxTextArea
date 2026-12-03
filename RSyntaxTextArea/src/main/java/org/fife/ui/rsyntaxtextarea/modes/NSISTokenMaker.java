@@ -3487,28 +3487,22 @@ public class NSISTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 2110: break;
+            }
             case STRING: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-            }  // fall though
-            case 2111: break;
+            }
             case CHAR_LITERAL: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
-            }  // fall though
-            case 2112: break;
+            }
             case BACKTICKS: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_BACKQUOTE); return firstToken;
-            }  // fall though
-            case 2113: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 2114: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 2115: break;
+            }
             default:
         return null;
         }
@@ -3580,8 +3574,6 @@ public class NSISTokenMaker extends AbstractJFlexCTokenMaker {
 							addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
 							return firstToken;
             }
-          // fall through
-          case 43: break;
           case 14:
             { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
             }
@@ -3592,15 +3584,11 @@ public class NSISTokenMaker extends AbstractJFlexCTokenMaker {
 							addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
 							return firstToken;
             }
-          // fall through
-          case 45: break;
           case 16:
             { /* Line ending in '\' => continue to next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_BACKQUOTE);
 							return firstToken;
             }
-          // fall through
-          case 46: break;
           case 17:
             { yybegin(YYINITIAL); addToken(start,zzStartRead, TokenTypes.LITERAL_BACKQUOTE);
             }

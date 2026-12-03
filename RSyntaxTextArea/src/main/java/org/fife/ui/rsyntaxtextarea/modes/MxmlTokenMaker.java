@@ -2084,60 +2084,46 @@ public class MxmlTokenMaker extends AbstractMarkupTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 617: break;
+            }
             case COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); return firstToken;
-            }  // fall though
-            case 618: break;
+            }
             case PI: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); return firstToken;
-            }  // fall though
-            case 619: break;
+            }
             case DTD: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); return firstToken;
-            }  // fall though
-            case 620: break;
+            }
             case INTAG: {
               addToken(start,zzStartRead-1, INTERNAL_INTAG); return firstToken;
-            }  // fall though
-            case 621: break;
+            }
             case INATTR_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken;
-            }  // fall though
-            case 622: break;
+            }
             case INATTR_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken;
-            }  // fall though
-            case 623: break;
+            }
             case INTAG_SCRIPT: {
               addToken(start,zzStartRead-1, INTERNAL_INTAG_SCRIPT); return firstToken;
-            }  // fall though
-            case 624: break;
+            }
             case INATTR_DOUBLE_SCRIPT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_SCRIPT); return firstToken;
-            }  // fall though
-            case 625: break;
+            }
             case INATTR_SINGLE_SCRIPT: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_SCRIPT); return firstToken;
-            }  // fall though
-            case 626: break;
+            }
             case CDATA: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); return firstToken;
-            }  // fall though
-            case 627: break;
+            }
             case AS: {
               addEndToken(INTERNAL_IN_AS); return firstToken;
-            }  // fall though
-            case 628: break;
+            }
             case AS_MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_AS_MLC); return firstToken;
-            }  // fall though
-            case 629: break;
+            }
             case AS_EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_AS); return firstToken;
-            }  // fall though
-            case 630: break;
+            }
             default:
         return null;
         }
@@ -2237,13 +2223,9 @@ public class MxmlTokenMaker extends AbstractMarkupTokenMaker {
           case 19:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 70: break;
           case 20:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 71: break;
           case 21:
             { addToken(TokenTypes.SEPARATOR);
             }

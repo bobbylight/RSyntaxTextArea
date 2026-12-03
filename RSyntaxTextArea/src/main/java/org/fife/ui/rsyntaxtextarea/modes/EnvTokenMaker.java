@@ -739,24 +739,19 @@ public class EnvTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 60: break;
+            }
             case VALUE: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 61: break;
+            }
             case DOUBLE_QUOTE: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 62: break;
+            }
             case SINGLE_QUOTE: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }  // fall though
-            case 63: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 64: break;
+            }
             default:
         return null;
         }

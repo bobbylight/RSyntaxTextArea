@@ -994,22 +994,19 @@ public class PythonTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 278: break;
+            }
             case LONG_STRING_1: {
               if (firstToken==null) {
 										addToken(TokenTypes.LITERAL_CHAR);
 									}
 									return firstToken;
-            }  // fall though
-            case 279: break;
+            }
             case LONG_STRING_2: {
               if (firstToken==null) {
 										addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
 									}
 									return firstToken;
-            }  // fall though
-            case 280: break;
+            }
             default:
         return null;
         }

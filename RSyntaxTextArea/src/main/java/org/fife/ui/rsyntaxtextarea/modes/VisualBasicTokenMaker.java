@@ -1777,12 +1777,10 @@ public class VisualBasicTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 581: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 582: break;
+            }
             default:
         return null;
         }
@@ -1807,8 +1805,6 @@ public class VisualBasicTokenMaker extends AbstractJFlexTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 22: break;
           case 5:
             { addToken(TokenTypes.OPERATOR);
             }

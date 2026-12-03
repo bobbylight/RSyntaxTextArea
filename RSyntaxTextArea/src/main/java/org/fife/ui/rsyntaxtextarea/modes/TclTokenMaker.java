@@ -1117,8 +1117,7 @@ public class TclTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 242: break;
+            }
             default:
         return null;
         }
@@ -1143,13 +1142,9 @@ public class TclTokenMaker extends AbstractJFlexCTokenMaker {
           case 4:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 17: break;
           case 5:
             { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 18: break;
           case 6:
             { addToken(TokenTypes.IDENTIFIER);
             }

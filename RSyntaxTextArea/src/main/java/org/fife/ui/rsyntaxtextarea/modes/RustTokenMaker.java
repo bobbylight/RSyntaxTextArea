@@ -1614,8 +1614,7 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 290: break;
+            }
             case STRING: {
               // Strings always continue to the next line
                                 if (validString) {
@@ -1627,8 +1626,7 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
                                     addEndToken(INTERNAL_IN_STRING_INVALID);
                                 }
                                 return firstToken;
-            }  // fall though
-            case 291: break;
+            }
             case BYTE_STRING_LITERAL: {
               // Strings always continue to the next line
                                 if (validString) {
@@ -1640,8 +1638,7 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
                                     addEndToken(INTERNAL_IN_BYTE_STRING_INVALID);
                                 }
                                 return firstToken;
-            }  // fall though
-            case 292: break;
+            }
             case RAW_STRING_LITERAL: {
               // Strings always continue to the next line
                                 if (validString) {
@@ -1653,8 +1650,7 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
                                     addRawStringLiteralEndToken(INTERNAL_IN_RAW_STRING_INVALID);
                                 }
                                 return firstToken;
-            }  // fall though
-            case 293: break;
+            }
             case RAW_BYTE_STRING_LITERAL: {
               // Strings always continue to the next line
                                 if (validString) {
@@ -1666,24 +1662,19 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
                                     addRawStringLiteralEndToken(INTERNAL_IN_RAW_BYTE_STRING_INVALID);
                                 }
                                 return firstToken;
-            }  // fall though
-            case 294: break;
+            }
             case MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 295: break;
+            }
             case DOCCOMMENT: {
               yybegin(YYINITIAL); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); return firstToken;
-            }  // fall though
-            case 296: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 297: break;
+            }
             case LINE_DOCCOMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addNullToken(); return firstToken;
-            }  // fall though
-            case 298: break;
+            }
             default:
         return null;
         }
@@ -1718,8 +1709,6 @@ public class RustTokenMaker extends AbstractJFlexCTokenMaker {
           case 6:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 45: break;
           case 7:
             { addToken(TokenTypes.SEPARATOR);
             }

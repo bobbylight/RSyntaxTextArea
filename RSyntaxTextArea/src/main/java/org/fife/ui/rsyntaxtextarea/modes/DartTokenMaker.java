@@ -2054,32 +2054,25 @@ public class DartTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 609: break;
+            }
             case JS_STRING: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
-            }  // fall though
-            case 610: break;
+            }
             case JS_CHAR: {
               addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
-            }  // fall though
-            case 611: break;
+            }
             case JS_MLC: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken;
-            }  // fall though
-            case 612: break;
+            }
             case JS_EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 613: break;
+            }
             case DART_MULTILINE_STRING_DOUBLE: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); return firstToken;
-            }  // fall though
-            case 614: break;
+            }
             case DART_MULTILINE_STRING_SINGLE: {
               addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); return firstToken;
-            }  // fall though
-            case 615: break;
+            }
             default:
         return null;
         }
@@ -2148,8 +2141,6 @@ public class DartTokenMaker extends AbstractJFlexCTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 48: break;
           case 12:
             { int type = validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR; addToken(start,zzStartRead, type); yybegin(YYINITIAL);
             }
@@ -2167,8 +2158,6 @@ public class DartTokenMaker extends AbstractJFlexCTokenMaker {
 								}
 								return firstToken;
             }
-          // fall through
-          case 50: break;
           case 14:
             { /* Skip escaped chars, handles case: '\"""'. */
             }

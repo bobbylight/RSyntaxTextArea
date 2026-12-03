@@ -790,12 +790,10 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 66: break;
+            }
             case EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
-            }  // fall though
-            case 67: break;
+            }
             default:
         return null;
         }
@@ -815,8 +813,6 @@ public class JsonTokenMaker extends AbstractJFlexCTokenMaker {
           case 3:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 17: break;
           case 4:
             { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
             }

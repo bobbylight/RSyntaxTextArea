@@ -794,12 +794,10 @@ public class MakefileTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case YYINITIAL: {
               addNullToken(); return firstToken;
-            }  // fall though
-            case 127: break;
+            }
             case VAR: {
               addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addNullToken(); return firstToken;
-            }  // fall though
-            case 128: break;
+            }
             default:
         return null;
         }
@@ -819,18 +817,12 @@ public class MakefileTokenMaker extends AbstractJFlexTokenMaker {
           case 3:
             { addToken(TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken;
             }
-          // fall through
-          case 23: break;
           case 4:
             { addToken(TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 24: break;
           case 5:
             { addToken(TokenTypes.ERROR_CHAR); addNullToken(); return firstToken;
             }
-          // fall through
-          case 25: break;
           case 6:
             { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
             }
@@ -849,8 +841,6 @@ public class MakefileTokenMaker extends AbstractJFlexTokenMaker {
           case 9:
             { int temp1 = zzStartRead; int temp2 = zzMarkedPos; addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addToken(temp1, temp2-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken;
             }
-          // fall through
-          case 29: break;
           case 10:
             { if (!varDepths.empty() && Boolean.FALSE.equals(varDepths.peek())) {
 								varDepths.pop();

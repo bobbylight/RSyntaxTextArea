@@ -1121,8 +1121,7 @@ public class PowerShellTokenMaker extends AbstractJFlexTokenMaker {
             switch (zzLexicalState) {
             case BLOCK_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); return firstToken;
-            }  // fall though
-            case 553: break;
+            }
             default:
               {
                 addNullToken(); return firstToken;
@@ -1144,8 +1143,6 @@ public class PowerShellTokenMaker extends AbstractJFlexTokenMaker {
           case 3:
             { addNullToken(); return firstToken;
             }
-          // fall through
-          case 20: break;
           case 4:
             { addToken(TokenTypes.OPERATOR);
             }
