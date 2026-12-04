@@ -8,6 +8,7 @@ package org.fife.ui.rtextarea;
 import java.awt.*;
 import java.util.List;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.Document;
 import javax.swing.text.View;
 
 import org.junit.jupiter.api.Assertions;
@@ -42,6 +43,19 @@ class RTextAreaHighlighterTest extends AbstractRTextAreaTest {
 		Assertions.assertEquals(0, h.getMarkAllHighlightCount());
 		h.addMarkAllHighlight(1, 3, new ChangeableHighlightPainter());
 		Assertions.assertEquals(1, h.getMarkAllHighlightCount());
+	}
+
+
+	@Test
+	void testAddMarkAllHighlightRejectsInvalidRanges() {
+		textArea.setHighlighter(h);
+		ChangeableHighlightPainter painter = new ChangeableHighlightPainter();
+		int pastEnd = textArea.getDocument().getLength() + 1;
+
+		Assertions.assertThrows(BadLocationException.class, () -> h.addMarkAllHighlight(-1, 3, painter));
+		Assertions.assertThrows(BadLocationException.class, () -> h.addMarkAllHighlight(3, 2, painter));
+		Assertions.assertThrows(BadLocationException.class, () -> h.addMarkAllHighlight(1, pastEnd, painter));
+		Assertions.assertEquals(0, h.getMarkAllHighlightCount());
 	}
 
 
@@ -83,6 +97,39 @@ class RTextAreaHighlighterTest extends AbstractRTextAreaTest {
 		Assertions.assertEquals(1, ranges.size());
 		DocumentRange range = ranges.getFirst();
 		Assertions.assertEquals(new DocumentRange(1, 3), range);
+	}
+
+
+	@Test
+	void testMarkAllHighlightTracksEditsInsideRange() throws BadLocationException {
+		textArea.setHighlighter(h);
+		textArea.setText("left needle tail");
+		h.addMarkAllHighlight(5, 11, new ChangeableHighlightPainter());
+
+		textArea.insert("x", 8);
+		Assertions.assertEquals(List.of(new DocumentRange(5, 12)), h.getMarkAllHighlightRanges());
+
+		textArea.replaceRange("", 7, 10);
+		Assertions.assertEquals(List.of(new DocumentRange(5, 9)), h.getMarkAllHighlightRanges());
+	}
+
+
+	@Test
+	void testReplacingDocumentDiscardsOldHighlights() throws BadLocationException {
+		textArea.setHighlighter(h);
+		h.addMarkAllHighlight(1, 3, new ChangeableHighlightPainter());
+		Document original = textArea.getDocument();
+
+		textArea.setDocument(new RDocument());
+		textArea.setText(CONTENT);
+		Assertions.assertEquals(0, h.getMarkAllHighlightCount());
+
+		h.addMarkAllHighlight(1, 3, new ChangeableHighlightPainter());
+		original.remove(0, 3);
+		Assertions.assertEquals(List.of(new DocumentRange(1, 3)), h.getMarkAllHighlightRanges());
+
+		textArea.replaceRange("", 1, 3);
+		Assertions.assertEquals(0, h.getMarkAllHighlightCount());
 	}
 
 
