@@ -259,6 +259,9 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 	 */
 	private boolean isScanningForLinks;
 
+	private boolean linkCursorInstalled;
+	private Cursor cursorBeforeLink;
+
 	private int hoveredOverLinkOffset;
 
 	private LinkGenerator linkGenerator;
@@ -2681,6 +2684,9 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 	public void setHyperlinksEnabled(boolean enabled) {
 		if (this.hyperlinksEnabled!=enabled) {
 			this.hyperlinksEnabled = enabled;
+			if (!enabled) {
+				stopScanningForLinks();
+			}
 			repaint();
 			firePropertyChange(HYPERLINKS_ENABLED_PROPERTY, !enabled, enabled);
 		}
@@ -3229,16 +3235,36 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 
 		if (isScanningForLinks) {
 
+			boolean wasOverLink = hoveredOverLinkOffset >= 0;
 			isScanningForLinks = false;
 			linkGeneratorResult = null;
 			hoveredOverLinkOffset = -1;
-			fireHyperlinkUpdate(HyperlinkEvent.EventType.EXITED);
+			restoreCursorAfterLink();
+			if (wasOverLink) {
+				fireHyperlinkUpdate(HyperlinkEvent.EventType.EXITED);
+			}
 			repaint(); // TODO: Repaint just the affected line.
+		}
+	}
 
-			// Occasionally cursor changes for other reasons outside of links
-			Cursor c = getCursor();
-			if (c!=null && c.getType()==Cursor.HAND_CURSOR) {
-				setCursor(Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR));
+
+	private void installLinkCursor() {
+		Cursor hand = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
+		if (!linkCursorInstalled && getCursor() != hand) {
+			cursorBeforeLink = isCursorSet() ? getCursor() : null;
+			linkCursorInstalled = true;
+			setCursor(hand);
+		}
+	}
+
+
+	private void restoreCursorAfterLink() {
+		if (linkCursorInstalled) {
+			Cursor previous = cursorBeforeLink;
+			cursorBeforeLink = null;
+			linkCursorInstalled = false;
+			if (getCursor() == Cursor.getPredefinedCursor(Cursor.HAND_CURSOR)) {
+				setCursor(previous);
 			}
 		}
 	}
@@ -3319,6 +3345,12 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 		}
 
 		@Override
+		public void mouseExited(MouseEvent e) {
+			super.mouseExited(e);
+			stopScanningForLinks();
+		}
+
+		@Override
 		public void mouseMoved(MouseEvent e) {
 
 			super.mouseMoved(e);
@@ -3344,20 +3376,19 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 					}
 				}
 
+				boolean wasOverLink = isScanningForLinks && hoveredOverLinkOffset >= 0;
 				isScanningForLinks = true;
 				Token t = viewToToken(e.getPoint());
 				if (t!=null) {
 					// Copy token, viewToModel() unfortunately modifies Token
 					t = new TokenImpl(t);
 				}
-				Cursor c2;
 				if (t!=null && t.isHyperlink()) {
 					if (hoveredOverLinkOffset==-1 ||
 							hoveredOverLinkOffset!=t.getOffset()) {
 						hoveredOverLinkOffset = t.getOffset();
 						repaint();
 					}
-					c2 = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
 				}
 				else if (t!=null && linkGenerator!=null) {
 					int offs = viewToModel2D(e.getPoint());
@@ -3371,34 +3402,32 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 						}
 						linkGeneratorResult = newResult;
 						hoveredOverLinkOffset = t.getOffset();
-						c2 = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
 					}
 					else {
 						// Repaint if we've moved off of a link.
 						if (linkGeneratorResult!=null) {
 							repaint();
 						}
-						c2 = Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR);
 						hoveredOverLinkOffset = -1;
 						linkGeneratorResult = null;
 					}
 				}
 				else {
-					c2 = Cursor.getPredefinedCursor(Cursor.TEXT_CURSOR);
 					hoveredOverLinkOffset = -1;
 					if (linkGeneratorResult != null) {
 						linkGeneratorResult = null;
 					}
 				}
-				if (getCursor()!=c2) {
-
-					setCursor(c2);
+				boolean overLink = hoveredOverLinkOffset >= 0;
+				if (overLink) {
+					installLinkCursor();
+				} else {
+					restoreCursorAfterLink();
+				}
+				if (overLink != wasOverLink) {
 					// TODO: Repaint just the affected line(s).
 					repaint(); // Link either left or went into.
-
-					// Here we know for sure if they are changing to hovering over a link
-					// or leaving one
-					fireHyperlinkUpdate(c2 == Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) ?
+					fireHyperlinkUpdate(overLink ?
 						HyperlinkEvent.EventType.ENTERED : HyperlinkEvent.EventType.EXITED);
 				}
 			}
