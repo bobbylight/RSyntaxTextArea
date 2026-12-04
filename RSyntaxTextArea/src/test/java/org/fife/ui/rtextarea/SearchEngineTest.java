@@ -7,6 +7,7 @@ package org.fife.ui.rtextarea;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.util.List;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.AttributeSet;
 import javax.swing.text.BadLocationException;
@@ -111,6 +112,39 @@ class SearchEngineTest {
 		// Strip off last newline
 		text = sb.substring(0, sb.length()-1);
 
+	}
+
+
+	@Test
+	void testDeletingMarkedMatchKeepsOtherHighlights() {
+		textArea.setText("left needle tail\nright needle");
+		textArea.setCaretPosition(0);
+		SearchContext context = new SearchContext("needle");
+		context.setMarkAll(true);
+		SearchEngine.find(textArea, context);
+		assertEquals("needle", textArea.getSelectedText());
+
+		textArea.replaceSelection("");
+
+		RTextAreaHighlighter highlighter = (RTextAreaHighlighter)textArea.getHighlighter();
+		int start = textArea.getText().indexOf("needle");
+		assertEquals(List.of(new DocumentRange(start, start + "needle".length())),
+			highlighter.getMarkAllHighlightRanges());
+	}
+
+
+	@Test
+	void testDeletingSingleCharacterMarkAfterBoundaryInsertion() {
+		textArea.setText("x x");
+		textArea.markAll(List.of(new DocumentRange(0, 1), new DocumentRange(2, 3)));
+		textArea.insert("!", 1);
+		RTextAreaHighlighter highlighter = (RTextAreaHighlighter)textArea.getHighlighter();
+		assertEquals(List.of(new DocumentRange(0, 1), new DocumentRange(3, 4)),
+			highlighter.getMarkAllHighlightRanges());
+
+		textArea.replaceRange("", 0, 1);
+
+		assertEquals(List.of(new DocumentRange(2, 3)), highlighter.getMarkAllHighlightRanges());
 	}
 
 
