@@ -5,6 +5,8 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import javax.swing.BorderFactory;
 import javax.swing.event.DocumentEvent;
 import javax.swing.text.*;
 
@@ -100,6 +102,45 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 		else {
 			view.changedUpdate(e, r, null);
 		}
+	}
+
+
+	@Test
+	void testWrappedCoordinatesWithTopBorder() throws BadLocationException {
+		RSyntaxTextArea textArea = createTextArea("one two three four five six seven eight nine ten");
+		textArea.setLineWrap(true);
+		textArea.setBorder(BorderFactory.createEmptyBorder(16, 5, 0, 0));
+
+		Rectangle firstRow = textArea.modelToView2D(0).getBounds();
+		Assertions.assertEquals(16, firstRow.y);
+
+		// A click on a continuation row should map back into that row.
+		int lineHeight = textArea.getLineHeight();
+		int offset = textArea.viewToModel2D(new Point(firstRow.x, 16 + lineHeight + lineHeight / 2));
+		Assertions.assertTrue(offset > 0);
+		Assertions.assertEquals(16 + lineHeight, textArea.modelToView2D(offset).getBounds().y);
+	}
+
+
+	@Test
+	void testInitialCurrentLineHighlightWithTopBorder() {
+		RSyntaxTextArea textArea = createTextArea("first line\nsecond line");
+		textArea.setCurrentLineHighlightColor(Color.MAGENTA);
+		textArea.setCaretPosition(0);
+		textArea.setBorder(BorderFactory.createEmptyBorder(16, 5, 0, 0));
+
+		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(),
+			BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = image.createGraphics();
+		try {
+			textArea.paint(g);
+		} finally {
+			g.dispose();
+		}
+
+		int firstRowMiddle = 16 + textArea.getLineHeight() / 2;
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), image.getRGB(0, firstRowMiddle));
+		Assertions.assertNotEquals(Color.MAGENTA.getRGB(), image.getRGB(0, 15));
 	}
 
 
