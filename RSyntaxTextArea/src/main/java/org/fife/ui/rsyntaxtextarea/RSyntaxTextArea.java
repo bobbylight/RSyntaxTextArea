@@ -285,6 +285,7 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 	private boolean fractionalFontMetricsEnabled;
 
 	private Color[] secondaryLanguageBackgrounds;
+	private Theme pendingTheme;
 
 	private boolean insertPairedCharacters;
 
@@ -2035,6 +2036,21 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 		setRightHandSideCorrection(0);
 		setShowMatchedBracketPopup(true);
 
+		if (pendingTheme != null) {
+			Theme theme = pendingTheme;
+			pendingTheme = null;
+			theme.apply(this);
+		}
+
+	}
+
+
+	boolean deferThemeUntilInitialized(Theme theme) {
+		if (secondaryLanguageBackgrounds == null) {
+			pendingTheme = theme;
+			return true;
+		}
+		return false;
 	}
 
 

@@ -175,11 +175,16 @@ public class Theme {
 
 
 	/**
-	 * Applies this theme to a text area.
+	 * Applies this theme to a text area. During construction, the theme is
+	 * applied after the text area initializes its default settings.
 	 *
 	 * @param textArea The text area to apply this theme to.
 	 */
 	public void apply(RSyntaxTextArea textArea) {
+
+		if (textArea.deferThemeUntilInitialized(this)) {
+			return;
+		}
 
 		textArea.setFont(baseFont);
 		textArea.setBackground(bgColor);
