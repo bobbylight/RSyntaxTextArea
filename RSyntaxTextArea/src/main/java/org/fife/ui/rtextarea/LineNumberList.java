@@ -365,7 +365,7 @@ public class LineNumberList extends AbstractGutterComponent
 			bg = getGutter().getBackground();
 		}
 		g.setColor(bg);
-		g.fillRect(0,visibleRect.y, cellWidth,visibleRect.height);
+		g.fillRect(0,visibleRect.y, getWidth(),visibleRect.height);
 		g.setFont(getFont());
 		if (aaHints!=null) {
 			((Graphics2D)g).addRenderingHints(aaHints);
@@ -400,21 +400,10 @@ public class LineNumberList extends AbstractGutterComponent
 		// Paint line numbers
 		boolean ltr = getComponentOrientation().isLeftToRight();
 		if (ltr) {
-			FontMetrics metrics = g.getFontMetrics();
 			int rhs = getWidth() - rhsBorderWidth;
-			int line = topLine + 1; // TODO: Simplify me
+			int line = topLine + 1;
 			while (y<visibleRect.y+visibleRect.height+ascent && line<=textArea.getLineCount()) {
-				String number = getLineNumberFormatter().format(line + getLineNumberingStartIndex() - 1);
-				int width = metrics.stringWidth(number);
-				if (currentLine + 1 == line + getLineNumberingStartIndex() - 1) {
-					Color color = currentLineNumberColor != null ? currentLineNumberColor :
-						getForeground();
-					g.setColor(color);
-				}
-				else {
-					g.setColor(getForeground());
-				}
-				g.drawString(number, rhs-width,y);
+				paintLineNumber(g, line-1, rhs, y, true);
 				y += cellHeight;
 				if (fm!=null) {
 					Fold fold = fm.getFoldForLine(line-1);
@@ -436,17 +425,8 @@ public class LineNumberList extends AbstractGutterComponent
 		}
 		else { // rtl
 			int line = topLine + 1;
-			while (y<visibleRect.y+visibleRect.height && line<textArea.getLineCount()) {
-				String number = Integer.toString(line + getLineNumberingStartIndex() - 1);
-				if (currentLine + 1 == line + getLineNumberingStartIndex() - 1) {
-					Color color = currentLineNumberColor != null ? currentLineNumberColor :
-						getForeground();
-					g.setColor(color);
-				}
-				else {
-					g.setColor(getForeground());
-				}
-				g.drawString(number, rhsBorderWidth, y);
+			while (y<visibleRect.y+visibleRect.height+ascent && line<=textArea.getLineCount()) {
+				paintLineNumber(g, line-1, rhsBorderWidth, y, false);
 				y += cellHeight;
 				if (fm!=null) {
 					Fold fold = fm.getFoldForLine(line-1);
@@ -461,6 +441,40 @@ public class LineNumberList extends AbstractGutterComponent
 			}
 		}
 
+	}
+
+
+	/**
+	 * Paints a line number. Subclasses may override this method to customize
+	 * individual line numbers without replacing the gutter's rendering logic.
+	 *
+	 * @param g The graphics context, with the line number font set.
+	 * @param line The zero-based document line, before applying the numbering
+	 *        start index.
+	 * @param x The horizontal alignment edge, on the right for left-to-right
+	 *        orientation and on the left otherwise.
+	 * @param baseline The vertical baseline of the line number.
+	 * @param leftToRight Whether the component orientation is left-to-right.
+	 * @see #refreshLineNumberLayout()
+	 */
+	protected void paintLineNumber(Graphics g, int line, int x, int baseline,
+								   boolean leftToRight) {
+
+		LineNumberFormatter formatter = getLineNumberFormatter();
+		if (formatter == null) {
+			formatter = DEFAULT_LINE_NUMBER_FORMATTER;
+		}
+		String number = formatter.format(line + getLineNumberingStartIndex());
+		Color color = getForeground();
+		if (line == currentLine && currentLineNumberColor != null) {
+			color = currentLineNumberColor;
+		}
+		g.setColor(color);
+		int drawX = x;
+		if (leftToRight) {
+			drawX -= g.getFontMetrics().stringWidth(number);
+		}
+		g.drawString(number, drawX, baseline);
 	}
 
 
@@ -536,36 +550,16 @@ public class LineNumberList extends AbstractGutterComponent
 			rhs = rhsBorderWidth;
 		}
 		int visibleBottom = visibleRect.y + visibleRect.height;
-		FontMetrics metrics = g.getFontMetrics();
 
 		// Keep painting lines until our y-coordinate is past the visible
 		// end of the text area.
 		g.setColor(getForeground());
 
-		int caretLineNumber = textArea.getCaretLineNumber() + 1;
-
 		while (y < visibleBottom) {
 
 			r = LineNumberList.getChildViewBounds(v, topLine, visibleEditorRect);
 
-			// Paint the line number.
-			int index = (topLine+1) + getLineNumberingStartIndex() - 1;
-			String number = Integer.toString(index);
-			if (caretLineNumber == index) {
-				Color color = currentLineNumberColor != null ? currentLineNumberColor :
-					getForeground();
-				g.setColor(color);
-			}
-			else {
-				g.setColor(getForeground());
-			}
-			if (ltr) {
-				int strWidth = metrics.stringWidth(number);
-				g.drawString(number, rhs-strWidth,y+ascent);
-			}
-			else {
-				g.drawString(number, rhsBorderWidth, y+ascent);
-			}
+			paintLineNumber(g, topLine, rhs, y+ascent, ltr);
 
 			// The next possible y-coordinate is just after the last line
 			// painted.
@@ -586,6 +580,18 @@ public class LineNumberList extends AbstractGutterComponent
 
 		}
 
+	}
+
+
+	/**
+	 * Recalculates the line number width and repaints this component.
+	 * Subclasses can call this when the displayed line numbers change without
+	 * a document change or a replacement of the line number formatter.
+	 */
+	protected final void refreshLineNumberLayout() {
+		updateCellWidths();
+		revalidate();
+		repaint();
 	}
 
 
@@ -616,7 +622,7 @@ public class LineNumberList extends AbstractGutterComponent
 
 		try {
 			int y = textArea.getInsets().top + textArea.yForLine(line);
-			repaint(0, y, cellWidth, cellHeight);
+			repaint(0, y, getWidth(), cellHeight);
 		} catch (BadLocationException ble) {
 			ble.printStackTrace();
 		}
@@ -792,10 +798,11 @@ public class LineNumberList extends AbstractGutterComponent
 			else { // lineWrap enabled; must check actual y position of caret
 				try {
 					int y = textArea.yForLineContaining(dot);
-					if (y!=lastY) {
+					int line = textArea.getDocument().
+							getDefaultRootElement().getElementIndex(dot);
+					if (y!=lastY || currentLine!=line) {
 						lastY = y;
-						currentLine = textArea.getDocument().
-								getDefaultRootElement().getElementIndex(dot);
+						currentLine = line;
 						repaint(); // *Could* be optimized...
 					}
 				} catch (BadLocationException ble) {
