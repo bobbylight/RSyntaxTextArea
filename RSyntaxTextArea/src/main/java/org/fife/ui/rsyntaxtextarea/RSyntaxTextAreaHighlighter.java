@@ -143,15 +143,18 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 	/**
 	 * Removes all "marked occurrences" highlights from the view.
 	 *
+	 * @return Whether any highlights were removed.
 	 * @see #addMarkedOccurrenceHighlight(int, int, SmartHighlightPainter)
 	 */
-	void clearMarkOccurrencesHighlights() {
+	boolean clearMarkOccurrencesHighlights() {
+		boolean changed = !markedOccurrences.isEmpty();
 		// Don't remove via an iterator; since our List is an ArrayList, this
 		// implies tons of System.arrayCopy()s
 		for (HighlightInfo info : markedOccurrences) {
 			repaintListHighlight(info);
 		}
 		markedOccurrences.clear();
+		return changed;
 	}
 
 

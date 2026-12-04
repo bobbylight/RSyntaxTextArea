@@ -118,7 +118,7 @@ class MarkOccurrencesSupport implements CaretListener, ActionListener {
 					// marker as it's added if count is huge
 					occurrencesChanged = true;
 				} else {
-					clear();
+					occurrencesChanged = clear();
 				}
 
 			} finally {
@@ -147,13 +147,16 @@ class MarkOccurrencesSupport implements CaretListener, ActionListener {
 
 	/**
 	 * Removes all highlights added to the text area by this listener.
+	 *
+	 * @return Whether any highlights were removed.
 	 */
-	void clear() {
+	boolean clear() {
 		if (textArea!=null) {
 			RSyntaxTextAreaHighlighter h = (RSyntaxTextAreaHighlighter)
 													textArea.getHighlighter();
-			h.clearMarkOccurrencesHighlights();
+			return h.clearMarkOccurrencesHighlights();
 		}
+		return false;
 	}
 
 
