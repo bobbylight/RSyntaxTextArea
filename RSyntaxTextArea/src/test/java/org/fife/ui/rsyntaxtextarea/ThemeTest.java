@@ -373,6 +373,31 @@ class ThemeTest {
 
 
 	@Test
+	void testApplyFromUpdateUiDuringConstruction() throws Exception {
+		Theme theme;
+		try (InputStream in = getClass().getResourceAsStream("ThemeTest_theme1.xml")) {
+			theme = Theme.load(in);
+		}
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea() {
+			@Override
+			public void updateUI() {
+				super.updateUI();
+				theme.apply(this);
+			}
+		};
+
+		Assertions.assertEquals(theme.bgColor, textArea.getBackground());
+		Assertions.assertEquals(theme.markAllHighlightColor, textArea.getMarkAllHighlightColor());
+		Assertions.assertEquals(theme.secondaryLanguages[0], textArea.getSecondaryLanguageBackground(1));
+
+		textArea.setBackground(Color.BLUE);
+		textArea.updateUI();
+		Assertions.assertEquals(theme.bgColor, textArea.getBackground());
+	}
+
+
+	@Test
 	void testLoad_fromStream_noDefaultFont_withArmedBG() throws Exception {
 
 		InputStream in = getClass().getResourceAsStream("ThemeTest_theme1.xml");
