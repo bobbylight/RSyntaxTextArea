@@ -251,9 +251,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 		// Start off in the proper state.
 		int state = YYINITIAL;
 		switch (initialTokenType) {
-			case TokenTypes.MARKUP_COMMENT:
-				state = COMMENT;
-				break;
 			case INTERNAL_DTD:
 				state = DTD;
 				break;
