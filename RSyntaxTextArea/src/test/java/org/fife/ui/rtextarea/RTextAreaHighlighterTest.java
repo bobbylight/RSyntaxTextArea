@@ -8,6 +8,7 @@ package org.fife.ui.rtextarea;
 import java.awt.*;
 import java.util.List;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.Document;
 import javax.swing.text.View;
 
 import org.junit.jupiter.api.Assertions;
@@ -83,6 +84,25 @@ class RTextAreaHighlighterTest extends AbstractRTextAreaTest {
 		Assertions.assertEquals(1, ranges.size());
 		DocumentRange range = ranges.getFirst();
 		Assertions.assertEquals(new DocumentRange(1, 3), range);
+	}
+
+
+	@Test
+	void testReplacingDocumentDiscardsOldHighlights() throws BadLocationException {
+		textArea.setHighlighter(h);
+		h.addMarkAllHighlight(1, 3, new ChangeableHighlightPainter());
+		Document original = textArea.getDocument();
+
+		textArea.setDocument(new RDocument());
+		textArea.setText(CONTENT);
+		Assertions.assertEquals(0, h.getMarkAllHighlightCount());
+
+		h.addMarkAllHighlight(1, 3, new ChangeableHighlightPainter());
+		original.remove(0, 3);
+		Assertions.assertEquals(List.of(new DocumentRange(1, 3)), h.getMarkAllHighlightRanges());
+
+		textArea.replaceRange("", 1, 3);
+		Assertions.assertEquals(0, h.getMarkAllHighlightCount());
 	}
 
 

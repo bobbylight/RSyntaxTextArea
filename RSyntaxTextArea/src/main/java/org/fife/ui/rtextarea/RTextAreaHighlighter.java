@@ -8,8 +8,12 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.awt.Shape;
+import java.beans.PropertyChangeEvent;
+import java.beans.PropertyChangeListener;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.plaf.TextUI;
 import javax.swing.plaf.basic.BasicTextUI.BasicHighlighter;
 import javax.swing.text.BadLocationException;
@@ -42,7 +46,8 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 	 * The "mark all" highlights (to be painted separately from other
 	 * highlights).
 	 */
-	private List<HighlightInfo> markAllHighlights;
+	private final List<MarkAllHighlightInfo> markAllHighlights;
+	private final MarkAllDocumentListener markAllListener = new MarkAllDocumentListener();
 
 	/**
 	 * Constructor.
@@ -65,15 +70,12 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 	Object addMarkAllHighlight(int start, int end, HighlightPainter p)
 			throws BadLocationException {
 		Document doc = textArea.getDocument();
+		if (start < 0 || end < start || end > doc.getLength()) {
+			throw new BadLocationException("Invalid mark all range", start);
+		}
 		TextUI mapper = textArea.getUI();
-		// Always layered highlights for marked occurrences.
-		HighlightInfoImpl i = new LayeredHighlightInfoImpl();
+		MarkAllHighlightInfo i = new MarkAllHighlightInfo(start, end);
 		i.setPainter(p);
-		i.p0 = doc.createPosition(start);
-		// HACK: Use "end-1" to prevent chars the user types at the "end" of
-		// the highlight to be absorbed into the highlight (default Highlight
-		// behavior).
-		i.p1 = doc.createPosition(end-1);
 		markAllHighlights.add(i);
 		mapper.damageRange(textArea, start, end);
 		return i;
@@ -97,6 +99,11 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 
 	@Override
 	public void deinstall(JTextComponent c) {
+		c.removePropertyChangeListener("document", markAllListener);
+		Document doc = c.getDocument();
+		if (doc != null) {
+			doc.removeDocumentListener(markAllListener);
+		}
 		this.textArea = null;
 		markAllHighlights.clear();
 	}
@@ -122,11 +129,8 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 	public List<DocumentRange> getMarkAllHighlightRanges() {
 		List<DocumentRange> list = new ArrayList<>(
 			markAllHighlights.size());
-		for (HighlightInfo info : markAllHighlights) {
-			int start = info.getStartOffset();
-			int end = info.getEndOffset() + 1; // HACK
-			DocumentRange range = new DocumentRange(start, end);
-			list.add(range);
+		for (MarkAllHighlightInfo info : markAllHighlights) {
+			list.add(new DocumentRange(info.startOffset, info.endOffset));
 		}
 		return list;
 	}
@@ -136,6 +140,11 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 	public void install(JTextComponent c) {
 		super.install(c);
 		this.textArea = (RTextArea)c;
+		Document doc = c.getDocument();
+		if (doc != null) {
+			doc.addDocumentListener(markAllListener);
+		}
+		c.addPropertyChangeListener("document", markAllListener);
 	}
 
 
@@ -192,6 +201,85 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 			TextUI ui = textArea.getUI();
 			ui.damageRange(textArea, info.getStartOffset(),info.getEndOffset());
 			//safeDamageRange(info.p0, info.p1);
+		}
+	}
+
+
+	private final class MarkAllDocumentListener implements DocumentListener, PropertyChangeListener {
+
+		@Override
+		public void insertUpdate(DocumentEvent e) {
+			int offset = e.getOffset();
+			int length = e.getLength();
+			for (MarkAllHighlightInfo highlight : markAllHighlights) {
+				if (offset <= highlight.startOffset) {
+					highlight.startOffset += length;
+					highlight.endOffset += length;
+				} else if (offset < highlight.endOffset) {
+					highlight.endOffset += length;
+				}
+			}
+		}
+
+		@Override
+		public void removeUpdate(DocumentEvent e) {
+			int start = e.getOffset();
+			int end = start + e.getLength();
+			markAllHighlights.removeIf(highlight -> {
+				if (start <= highlight.startOffset && end >= highlight.endOffset) {
+					repaintListHighlight(highlight);
+					return true;
+				}
+				highlight.startOffset = offsetAfterRemoval(highlight.startOffset, start, end);
+				highlight.endOffset = offsetAfterRemoval(highlight.endOffset, start, end);
+				return false;
+			});
+		}
+
+		private int offsetAfterRemoval(int offset, int start, int end) {
+			int removedBeforeOffset = Math.min(end, offset) - start;
+			return offset - Math.max(0, removedBeforeOffset);
+		}
+
+		@Override
+		public void changedUpdate(DocumentEvent e) {
+		}
+
+		@Override
+		public void propertyChange(PropertyChangeEvent e) {
+			Document old = (Document)e.getOldValue();
+			if (old != null) {
+				old.removeDocumentListener(this);
+			}
+			markAllHighlights.clear();
+			Document current = (Document)e.getNewValue();
+			if (current != null) {
+				current.addDocumentListener(this);
+			}
+		}
+	}
+
+
+	private static final class MarkAllHighlightInfo extends LayeredHighlightInfoImpl {
+
+		// Track the exclusive end explicitly so a deleted match can collapse to zero length
+		// without pulling in text that was inserted at its end.
+		private int startOffset;
+		private int endOffset;
+
+		MarkAllHighlightInfo(int start, int end) {
+			startOffset = start;
+			endOffset = end;
+		}
+
+		@Override
+		public int getStartOffset() {
+			return startOffset;
+		}
+
+		@Override
+		public int getEndOffset() {
+			return endOffset - 1; // LayeredHighlightInfoImpl expects an inclusive end.
 		}
 	}
 
