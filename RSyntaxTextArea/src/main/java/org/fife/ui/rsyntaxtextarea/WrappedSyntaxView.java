@@ -10,7 +10,6 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
-import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.font.FontRenderContext;
@@ -183,17 +182,9 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 */
 	private void childAllocation2(int line, int y, Rectangle alloc) {
 		alloc.x += getOffset(X_AXIS, line);
-		alloc.y += y;
+		alloc.y = y;
 		alloc.width = getSpan(X_AXIS, line);
 		alloc.height = getSpan(Y_AXIS, line);
-
-		// FIXME: This is required due to a bug that I can't track down.  The
-		// top margin is being added twice somewhere in wrapped views, so we
-		// have to adjust for it here.
-		Insets margin = host.getMargin();
-		if (margin!=null) {
-			alloc.y -= margin.top;
-		}
 
 	}
 

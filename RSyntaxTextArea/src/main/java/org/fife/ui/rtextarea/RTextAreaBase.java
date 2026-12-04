@@ -19,6 +19,7 @@ import java.awt.event.MouseListener;
 import java.awt.event.MouseMotionListener;
 import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
+import javax.swing.border.Border;
 import javax.swing.event.CaretEvent;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.TextUI;
@@ -857,6 +858,25 @@ try {
 			setBackground(Color.WHITE);
 		}
 
+	}
+
+
+	/**
+	 * Sets the border and updates the position of the current-line highlight.
+	 *
+	 * @param border The new border.
+	 */
+	@Override
+	public void setBorder(Border border) {
+		super.setBorder(border);
+		Caret caret = getCaret();
+		if (caret != null && mouseListener != null) {
+			if (caret.getDot() == 0) {
+				previousCaretY = currentCaretY = getInsets().top;
+			} else {
+				forceCurrentLineHighlightRepaint();
+			}
+		}
 	}
 
 
