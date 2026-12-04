@@ -9,6 +9,7 @@ import java.awt.Graphics;
 import java.awt.Rectangle;
 import java.util.*;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.Element;
 import javax.swing.text.Position;
 
 
@@ -95,26 +96,22 @@ class LineHighlightManager {
 		int count = lineHighlights==null ? 0 : lineHighlights.size();
 		if (count>0) {
 
-			int docLen = textArea.getDocument().getLength();
 			Rectangle vr = textArea.getVisibleRect();
-			int lineHeight = textArea.getLineHeight();
 
 			try {
 
 				for (int i=0; i<count; i++) {
 					LineHighlightInfo lhi = lineHighlights.get(i);
-					int offs = lhi.getOffset();
-					if (offs>=0 && offs<=docLen) {
-						int y = textArea.yForLineContaining(offs);
-						if (y>vr.y-lineHeight) {
-							if (y<vr.y+vr.height) {
-								g.setColor(lhi.getColor());
-								g.fillRect(0,y, textArea.getWidth(),lineHeight);
-							}
-							else {
-								break; // Out of visible rect
-							}
-						}
+					Rectangle bounds = getLineBounds(lhi.getOffset());
+					if (bounds == null) {
+						continue;
+					}
+					if (bounds.y >= vr.y + vr.height) {
+						break; // Out of visible rect
+					}
+					if (bounds.y + bounds.height > vr.y) {
+						g.setColor(lhi.getColor());
+						g.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
 					}
 				}
 
@@ -159,19 +156,35 @@ class LineHighlightManager {
 	 * @param lhi The highlight information.
 	 */
 	private void repaintLine(LineHighlightInfo lhi) {
-		int offs = lhi.getOffset();
-		// May be > length if they deleted text including the highlight
-		if (offs>=0 && offs<=textArea.getDocument().getLength()) {
-			try {
-				int y = textArea.yForLineContaining(offs);
-				if (y>-1) {
-					textArea.repaint(0, y,
-								textArea.getWidth(), textArea.getLineHeight());
-				}
-			} catch (BadLocationException ble) {
-				ble.printStackTrace(); // Never happens
+		try {
+			Rectangle bounds = getLineBounds(lhi.getOffset());
+			if (bounds != null) {
+				textArea.repaint(bounds);
 			}
+		} catch (BadLocationException ble) {
+			ble.printStackTrace(); // Never happens
 		}
+	}
+
+
+	private Rectangle getLineBounds(int offset) throws BadLocationException {
+		if (offset < 0 || offset > textArea.getDocument().getLength()) {
+			return null;
+		}
+		int start = offset;
+		int end = offset;
+		if (textArea.getLineWrap()) {
+			Element root = textArea.getDocument().getDefaultRootElement();
+			Element line = root.getElement(root.getElementIndex(offset));
+			start = line.getStartOffset();
+			end = line.getEndOffset() - 1;
+		}
+		int y = textArea.yForLineContaining(start);
+		if (y < 0) {
+			return null;
+		}
+		int lastRowY = end == start ? y : textArea.yForLineContaining(end);
+		return new Rectangle(0, y, textArea.getWidth(), lastRowY - y + textArea.getLineHeight());
 	}
 
 

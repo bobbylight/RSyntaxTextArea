@@ -7,6 +7,7 @@ package org.fife.ui.rsyntaxtextarea;
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.event.MouseEvent;
+import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -15,6 +16,7 @@ import java.util.Scanner;
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
+import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultHighlighter;
 
 import org.fife.ui.SwingRunnerExtension;
@@ -600,6 +602,32 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		Assertions.assertNull(newValue[0]);
 	}
 
+
+	@Test
+	void testLineHighlightCoversWrappedRows() throws BadLocationException {
+		String wrappedLine = "one two three four five six seven eight nine ten";
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_NONE,
+			wrappedLine + "\nnext");
+		textArea.setLineWrap(true);
+		textArea.setHighlightCurrentLine(false);
+		textArea.setSize(100, 160);
+		textArea.addLineHighlight(0, Color.MAGENTA);
+
+		Rectangle lastRow = textArea.modelToView2D(wrappedLine.length() - 1).getBounds();
+		Rectangle nextLine = textArea.modelToView2D(wrappedLine.length() + 1).getBounds();
+		Assertions.assertTrue(lastRow.y > textArea.modelToView2D(0).getY());
+
+		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(),
+			BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = image.createGraphics();
+		try {
+			textArea.paint(g);
+		} finally {
+			g.dispose();
+		}
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), image.getRGB(0, lastRow.y));
+		Assertions.assertNotEquals(Color.MAGENTA.getRGB(), image.getRGB(0, nextLine.y));
+	}
 
 	@Test
 	void testMarkOccurrences() {
