@@ -639,6 +639,33 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		Assertions.assertFalse(textArea.getMarkOccurrences());
 	}
 
+	@Test
+	void testMarkedOccurrencesChangedWhenHighlightsClear() {
+		String code = "aaaaaaaaa = aaaaaaaaa;\n";
+		RSyntaxTextArea textArea = new RSyntaxTextArea(code + "\n");
+		textArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SAS);
+		MarkOccurrencesSupport support = new MarkOccurrencesSupport();
+		support.install(textArea);
+		try {
+			textArea.setCaretPosition(2);
+			support.doMarkOccurrences();
+			Assertions.assertEquals(2, textArea.getMarkedOccurrences().size());
+
+			Runnable listener = Mockito.mock(Runnable.class);
+			textArea.addPropertyChangeListener(RSyntaxTextArea.MARKED_OCCURRENCES_CHANGED_PROPERTY,
+				e -> listener.run());
+			textArea.setCaretPosition(code.length());
+			support.doMarkOccurrences();
+			Assertions.assertTrue(textArea.getMarkedOccurrences().isEmpty());
+			verify(listener).run();
+
+			support.doMarkOccurrences();
+			verify(listener).run();
+		} finally {
+			support.uninstall();
+		}
+	}
+
 
 	@Test
 	void testMarkOccurrencesColor() {
