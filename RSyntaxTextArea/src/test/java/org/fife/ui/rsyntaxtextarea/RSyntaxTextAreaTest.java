@@ -6,15 +6,19 @@ package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
+import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 import javax.swing.*;
 import javax.swing.event.HyperlinkEvent;
 import javax.swing.event.HyperlinkListener;
+import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultHighlighter;
 
 import org.fife.ui.SwingRunnerExtension;
@@ -517,6 +521,50 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 
 		// TODO: Figure out a way to do the setup necessary for
 		// link generator events to fire
+	}
+
+
+	@Test
+	void testLinkScanningPreservesCustomCursor() throws BadLocationException {
+		String text = "plain text\n// https://example.com";
+		int plainOffset = 3;
+		int linkOffset = text.indexOf("example");
+		int modifiers = InputEvent.CTRL_DOWN_MASK;
+		Cursor crosshair = Cursor.getPredefinedCursor(Cursor.CROSSHAIR_CURSOR);
+		Cursor hand = Cursor.getPredefinedCursor(Cursor.HAND_CURSOR);
+
+		for (boolean editable : new boolean[] { true, false }) {
+			RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, text);
+			textArea.setSize(300, 80);
+			textArea.setEditable(editable);
+			textArea.setLinkScanningMask(modifiers);
+			textArea.setCursor(crosshair);
+			List<HyperlinkEvent.EventType> events = new ArrayList<>();
+			textArea.addHyperlinkListener(e -> events.add(e.getEventType()));
+
+			moveMouseToOffset(textArea, plainOffset, modifiers);
+			Assertions.assertSame(crosshair, textArea.getCursor());
+			Assertions.assertTrue(events.isEmpty());
+
+			moveMouseToOffset(textArea, linkOffset, modifiers);
+			Assertions.assertSame(hand, textArea.getCursor());
+			moveMouseToOffset(textArea, plainOffset, modifiers);
+			Assertions.assertSame(crosshair, textArea.getCursor());
+
+			moveMouseToOffset(textArea, linkOffset, modifiers);
+			moveMouseToOffset(textArea, linkOffset, 0);
+			Assertions.assertSame(crosshair, textArea.getCursor());
+			Assertions.assertEquals(List.of(HyperlinkEvent.EventType.ENTERED, HyperlinkEvent.EventType.EXITED,
+				HyperlinkEvent.EventType.ENTERED, HyperlinkEvent.EventType.EXITED), events);
+		}
+	}
+
+
+	private void moveMouseToOffset(RSyntaxTextArea textArea, int offset, int modifiers)
+			throws BadLocationException {
+		Rectangle bounds = textArea.modelToView2D(offset).getBounds();
+		textArea.dispatchEvent(new MouseEvent(textArea, MouseEvent.MOUSE_MOVED, 1L, modifiers,
+			bounds.x + 1, (int)bounds.getCenterY(), 0, false));
 	}
 
 
