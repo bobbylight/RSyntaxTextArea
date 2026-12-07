@@ -11,6 +11,7 @@ import javax.swing.text.*;
 
 import org.fife.ui.rsyntaxtextarea.folding.Fold;
 import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
+import org.fife.ui.rtextarea.DocumentRange;
 import org.fife.util.SwingUtils;
 
 
@@ -184,10 +185,9 @@ public class SyntaxView extends View implements TabExpander,
 	 * @return The x-coordinate representing the end of the painted text.
 	 */
 	private float drawLine(TokenPainter painter, Token token, Graphics2D g,
-			float x, float y, int line) {
+			float x, float y, boolean paintBG) {
 
 		float nextX = x;	// The x-value at the end of our text.
-		boolean paintBG = host.getPaintTokenBackgrounds(line, y);
 
 		while (token!=null && token.isPaintable() && nextX<clipEnd) {
 			nextX = painter.paint(token, g, nextX,y, host, this, clipStart,
@@ -219,10 +219,11 @@ public class SyntaxView extends View implements TabExpander,
 	 * @return The x-coordinate representing the end of the painted text.
 	 */
 	private float drawLineWithSelection(TokenPainter painter, Token token,
-			Graphics2D g, float x, float y, int selStart, int selEnd) {
+			Graphics2D g, float x, float y, int selStart, int selEnd, boolean paintBG) {
 
+		DocumentRange selection = new DocumentRange(selStart, selEnd);
 		while (token!=null && token.isPaintable() && x<clipEnd) {
-			x = drawTokenWithSelection(painter, token, g, x, y, selStart, selEnd, host, this, clipStart);
+			x = drawTokenWithSelection(painter, token, g, x, y, selection, host, this, clipStart, paintBG);
 			token = token.getNextToken();
 		}
 
@@ -254,11 +255,22 @@ public class SyntaxView extends View implements TabExpander,
 				Graphics2D g, float x, float y, int selStart, int selEnd,
 				RSyntaxTextArea host, TabExpander e, float clipStart) {
 
+		return drawTokenWithSelection(painter, token, g, x, y,
+			new DocumentRange(selStart, selEnd), host, e, clipStart, true);
+	}
+
+
+	static float drawTokenWithSelection(TokenPainter painter, Token token,
+			Graphics2D g, float x, float y, DocumentRange selection,
+			RSyntaxTextArea host, TabExpander e, float clipStart, boolean paintBG) {
+
 		boolean useSTC = host.getUseSelectedTextColor();
+		int selStart = selection.getStartOffset();
+		int selEnd = selection.getEndOffset();
 
 		// The token might be before or after the entire selection
 		if (selEnd <= token.getOffset() || selStart >= token.getEndOffset()) {
-			x = painter.paint(token, g, x,y, host, e, clipStart);
+			x = paintUnselectedToken(painter, token, g, x,y, host, e, clipStart, paintBG);
 		}
 
 		// If any part of a token is selected, we'll paint the entire thing multiple
@@ -281,7 +293,7 @@ public class SyntaxView extends View implements TabExpander,
 
 				// Render any chars not selected
 				g.setClip((int)selEndX, origClip.y, origClip.width - (int)(selEndX - origClip.x), origClip.height);
-				x = painter.paint(token, g, x, y, host, e, clipStart);
+				x = paintUnselectedToken(painter, token, g, x, y, host, e, clipStart, paintBG);
 
 				g.setClip(origClip);
 			}
@@ -303,7 +315,7 @@ public class SyntaxView extends View implements TabExpander,
 			int unselectedCharCount = Math.min(token.length(), selStart - token.getOffset());
 			float selStartX = painter.nextX(token, unselectedCharCount, tokenX, host, e);
 			g.setClip((int)tokenX, origClip.y, (int)(selStartX - tokenX), origClip.height);
-			painter.paint(token, g, tokenX, y, host, e, clipStart);
+			paintUnselectedToken(painter, token, g, tokenX, y, host, e, clipStart, paintBG);
 
 			// Render any chars selected
 			int selectedCharCount = Math.min(token.getEndOffset(), selEnd) - token.getOffset() - unselectedCharCount;
@@ -315,13 +327,29 @@ public class SyntaxView extends View implements TabExpander,
 			// Render any trailing chars unselected
 			if (token.getEndOffset() > selEnd) {
 				g.setClip((int)x, origClip.y, origClip.width - (int)(x - origClip.x), origClip.height);
-				x = painter.paint(token, g, tokenX, y, host, e, clipStart);
+				x = paintUnselectedToken(painter, token, g, tokenX, y, host, e, clipStart, paintBG);
 			}
 
 			g.setClip(origClip);
 		}
 
 		return x;
+	}
+
+
+	private static float paintUnselectedToken(TokenPainter painter, Token token,
+			Graphics2D g, float x, float y, RSyntaxTextArea host, TabExpander e,
+			float clipStart, boolean paintBG) {
+		return paintBG ? painter.paint(token, g, x, y, host, e, clipStart) :
+			painter.paint(token, g, x, y, host, e, clipStart, false);
+	}
+
+
+	static boolean paintBackgroundsBeforeHighlights(RSyntaxTextArea host, TokenPainter painter,
+			RSyntaxTextAreaHighlighter highlighter) {
+		return host.getHighlightSecondaryLanguages() && highlighter.hasOccurrenceHighlights() &&
+			(painter.getClass() == DefaultTokenPainter.class ||
+				painter.getClass() == VisibleWhitespaceTokenPainter.class);
 	}
 
 
@@ -741,6 +769,7 @@ public class SyntaxView extends View implements TabExpander,
 		//System.err.println("Painting lines: " + linesAbove + " to " + (endLine-1));
 
 		TokenPainter painter = host.getTokenPainter();
+		boolean backgroundsBeforeHighlights = paintBackgroundsBeforeHighlights(host, painter, h);
 		int line = linesAbove;
 		int clipBottom = (int)(clip.getY() + clip.getHeight()) + ascent;
 		//int count = 0;
@@ -763,17 +792,22 @@ public class SyntaxView extends View implements TabExpander,
 			//int endOffset = (line==lineCount ? lineElement.getEndOffset()-1 :
 			//							lineElement.getEndOffset()-1);
 			int endOffset = lineElement.getEndOffset()-1; // Why always "-1"?
+			token = document.getTokenListForLine(line);
+			boolean selected = selStart != selEnd && startOffset < selEnd && endOffset >= selStart;
+			boolean paintBG = selected || host.getPaintTokenBackgrounds(line, y);
+			if (paintBG && backgroundsBeforeHighlights) {
+				((DefaultTokenPainter)painter).paintTokenBackgrounds(token, g2d, x, y,
+					host, this, endOffset, selStart, selEnd);
+			}
 			h.paintLayeredHighlights(g2d, startOffset, endOffset,
 								a, host, this);
 
 			// Paint a line of text.
-			token = document.getTokenListForLine(line);
-			if (selStart==selEnd || startOffset>=selEnd ||
-					endOffset<selStart) {
-				drawLine(painter, token, g2d, x,y, line);
+			if (!selected) {
+				drawLine(painter, token, g2d, x,y, paintBG && !backgroundsBeforeHighlights);
 			}
 			else {
-				drawLineWithSelection(painter,token,g2d, x,y, selStart, selEnd);
+				drawLineWithSelection(painter,token,g2d, x,y, selStart, selEnd, !backgroundsBeforeHighlights);
 			}
 
 			// Paint parser highlights (typically squiggle-underlines) after

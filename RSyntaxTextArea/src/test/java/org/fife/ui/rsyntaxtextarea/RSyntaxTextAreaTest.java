@@ -27,6 +27,7 @@ import org.fife.ui.rsyntaxtextarea.modes.JavaTokenMaker;
 import org.fife.ui.rsyntaxtextarea.parser.AbstractParser;
 import org.fife.ui.rsyntaxtextarea.parser.ParseResult;
 import org.fife.ui.rsyntaxtextarea.parser.Parser;
+import org.fife.ui.rtextarea.SmartHighlightPainter;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentMatchers;
@@ -647,6 +648,63 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		textArea.setHyperlinksEnabled(true);
 		Assertions.assertTrue(textArea.getHyperlinksEnabled());
 		Assertions.assertNull(newValue[0]);
+	}
+
+
+	@Test
+	void testOccurrencesPaintOverSecondaryLanguageBackgrounds() throws BadLocationException {
+		for (boolean wrap : new boolean[] { false, true }) {
+			for (boolean whitespaceVisible : new boolean[] { false, true }) {
+				assertOccurrenceBackgrounds(wrap, whitespaceVisible);
+			}
+		}
+	}
+
+
+	private void assertOccurrenceBackgrounds(boolean wrap, boolean whitespaceVisible) throws BadLocationException {
+		String text = "<script>\nlet variableName = count;\ncount += 2;\n</script>";
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML, text);
+		textArea.setSize(wrap ? 120 : 300, 160);
+		textArea.setLineWrap(wrap);
+		textArea.setWhitespaceVisible(whitespaceVisible);
+		textArea.setHighlightCurrentLine(false);
+		textArea.setHighlightSecondaryLanguages(true);
+		textArea.setSecondaryLanguageBackground(1, Color.CYAN);
+		textArea.setSelectionColor(Color.BLUE);
+		int first = text.indexOf("count");
+		int second = text.lastIndexOf("count");
+		if (wrap) {
+			Assertions.assertTrue(textArea.modelToView2D(first).getY() >
+				textArea.modelToView2D(text.indexOf("let")).getY());
+		}
+		RSyntaxTextAreaHighlighter highlighter = (RSyntaxTextAreaHighlighter)textArea.getHighlighter();
+		SmartHighlightPainter painter = new SmartHighlightPainter(Color.MAGENTA);
+		highlighter.addMarkedOccurrenceHighlight(first, first + 5, painter);
+		highlighter.addMarkedOccurrenceHighlight(second, second + 5, painter);
+
+		assertRenderedBackgrounds(textArea, first, second, text.indexOf('2'), Color.MAGENTA);
+		textArea.select(first, first + 5);
+		textArea.getCaret().setSelectionVisible(true);
+		assertRenderedBackgrounds(textArea, first, second, text.indexOf('2'), Color.BLUE);
+	}
+
+
+	private static void assertRenderedBackgrounds(RSyntaxTextArea textArea, int first,
+			int second, int plain, Color firstColor) throws BadLocationException {
+		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(), BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = image.createGraphics();
+		try {
+			textArea.paint(g);
+		} finally {
+			g.dispose();
+		}
+		for (int offset : new int[] { first, second, plain }) {
+			Rectangle bounds = textArea.modelToView2D(offset).getBounds();
+			Color expected = offset == first ? firstColor : offset == second ? Color.MAGENTA : Color.CYAN;
+			Assertions.assertEquals(expected.getRGB(), image.getRGB(bounds.x + 1, bounds.y + 1),
+				"background at offset " + offset + ", wrapped=" + textArea.getLineWrap() +
+					", visible whitespace=" + textArea.isWhitespaceVisible());
+		}
 	}
 
 

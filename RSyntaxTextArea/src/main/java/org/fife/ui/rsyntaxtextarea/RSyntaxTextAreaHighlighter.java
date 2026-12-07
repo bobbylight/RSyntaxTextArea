@@ -158,6 +158,11 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 	}
 
 
+	boolean hasOccurrenceHighlights() {
+		return !markedOccurrences.isEmpty() || getMarkAllHighlightCount() > 0;
+	}
+
+
 	/**
 	 * Removes all parser highlights.
 	 *
