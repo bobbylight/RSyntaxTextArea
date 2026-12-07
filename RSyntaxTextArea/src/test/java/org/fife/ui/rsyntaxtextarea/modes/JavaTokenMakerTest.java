@@ -773,6 +773,7 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		for (String word : new String[] { "exports", "module", "open", "opens", "permits",
 				"provides", "record", "requires", "sealed", "to", "transitive", "uses", "var", "with", "yield" }) {
 			assertTokenType(word, "private int " + word + ";", TokenTypes.IDENTIFIER);
+			assertTokenType(word, "private int " + word, TokenTypes.IDENTIFIER);
 			assertTokenType(word, "int " + word + "() { return this." + word + "; }", TokenTypes.IDENTIFIER);
 			assertTokenType(word, "return object." + word + "(1);", TokenTypes.IDENTIFIER);
 			assertTokenType(word, "int value = switch (x) { case 0 -> " + word + "; default -> 0; };",
@@ -803,6 +804,53 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testContextualKeywordsInModuleDirectives() {
+		assertTokenType("module", "import module java.base;", TokenTypes.RESERVED_WORD);
+		assertTokenType("requires", "module sample { requires transitive sample.api; }", TokenTypes.RESERVED_WORD);
+		assertTokenType("transitive", "requires transitive sample.api;", TokenTypes.RESERVED_WORD);
+		assertTokenType("transitive", "requires sample.transitive", TokenTypes.IDENTIFIER);
+		assertTokenType("requires", "requires = 1;", TokenTypes.IDENTIFIER);
+		assertTokenType("opens", "opens sample.api to sample.client;", TokenTypes.RESERVED_WORD);
+		assertTokenType("to", "opens sample.api to sample.client;", TokenTypes.RESERVED_WORD);
+		assertTokenType("to", "exports to", TokenTypes.IDENTIFIER);
+		assertTokenType("with", "provides with", TokenTypes.IDENTIFIER);
+		assertTokenType("to", "return this.to", TokenTypes.IDENTIFIER);
+		assertTokenType("with", "return this.with", TokenTypes.IDENTIFIER);
+	}
+
+
+	@Test
+	void testContextualKeywordsInMultilineDeclarations() {
+		assertTokenType("open", "@Deprecated open", TokenTypes.RESERVED_WORD);
+		assertTokenType("module", "@Flag(1) module sample {", TokenTypes.RESERVED_WORD);
+		assertTokenType("record", "public record", TokenTypes.RESERVED_WORD);
+		assertTokenType("record", "class Outer { record Inner(int value) {} }", TokenTypes.RESERVED_WORD);
+		assertTokenType("sealed", "sealed abstract class Shape", TokenTypes.RESERVED_WORD);
+		assertTokenType("sealed", "sealed @Deprecated class Shape", TokenTypes.RESERVED_WORD);
+		assertTokenType("sealed", "sealed @Flag(value = (1 +", TokenTypes.RESERVED_WORD);
+		assertTokenType("permits", "permits Circle, Square", TokenTypes.RESERVED_WORD);
+		assertTokenType("var", "var", TokenTypes.DATA_TYPE);
+	}
+
+
+	@Test
+	void testContextualKeywordsBeforeUnfinishedCommentsAndTextBlocks() {
+		assertTokenType("record", "public record /* incomplete comment", TokenTypes.RESERVED_WORD);
+		assertTokenType("record", "public record /** incomplete documentation", TokenTypes.RESERVED_WORD);
+		assertTokenType("var", "var text = \"\"\"", TokenTypes.DATA_TYPE);
+	}
+
+
+	@Test
+	void testYieldInStatementsAndAssignments() {
+		assertTokenType("yield", "do yield value; while (condition);", TokenTypes.RESERVED_WORD_2);
+		assertTokenType("yield", "yield -value;", TokenTypes.RESERVED_WORD_2);
+		assertTokenType("yield", "yield = 1;", TokenTypes.IDENTIFIER);
+		assertTokenType("yield", "yield += 1;", TokenTypes.IDENTIFIER);
+	}
+
+
+	@Test
 	void testNonSealedCanBeAnExpressionWithoutSpaces() {
 		TokenMaker maker = createTokenMaker();
 		Token token = maker.getTokenList(createSegment("non-sealed"), TokenTypes.NULL, 12);
@@ -824,7 +872,7 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		TokenMaker maker = createTokenMaker();
 		Token token = maker.getTokenList(createSegment(line), TokenTypes.NULL, 0);
 		boolean found = false;
-		for (; token.isPaintable(); token = token.getNextToken()) {
+		for (; token != null && token.isPaintable(); token = token.getNextToken()) {
 			if (word.equals(token.getLexeme())) {
 				Assertions.assertEquals(expectedType, token.getType(), line);
 				found = true;

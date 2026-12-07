@@ -41,7 +41,7 @@ final class JavaContextualKeywords {
 		Token previous = null;
 		Token moduleDirective = null;
 		boolean typeHeader = false;
-		for (Token token = first; token.isPaintable(); token = token.getNextToken()) {
+		for (Token token = first; token != null && token.isPaintable(); token = token.getNextToken()) {
 			if (token.isCommentOrWhitespace()) {
 				continue;
 			}
