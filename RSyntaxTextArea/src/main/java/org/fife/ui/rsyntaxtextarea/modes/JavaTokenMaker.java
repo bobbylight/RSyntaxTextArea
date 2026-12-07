@@ -4845,6 +4845,9 @@ public class JavaTokenMaker extends AbstractJFlexCTokenMaker {
 	}
 
 
+	private boolean contextualKeywords;
+
+
 	/**
 	 * Adds the token specified to the current linked list of tokens.
 	 *
@@ -4893,6 +4896,10 @@ public class JavaTokenMaker extends AbstractJFlexCTokenMaker {
 	@Override
 	public void addToken(char[] array, int start, int end, int tokenType,
 						int startOffset, boolean hyperlink) {
+		if (!contextualKeywords && (tokenType == TokenTypes.RESERVED_WORD ||
+				tokenType == TokenTypes.RESERVED_WORD_2 || tokenType == TokenTypes.DATA_TYPE)) {
+			contextualKeywords = JavaContextualKeywords.isContextualWord(array, start, end);
+		}
 		super.addToken(array, start,end, tokenType, startOffset, hyperlink);
 		zzStartRead = zzMarkedPos;
 	}
@@ -4920,6 +4927,7 @@ public class JavaTokenMaker extends AbstractJFlexCTokenMaker {
 
 		text = stripTrailingNewlines(text);
 		resetTokenList();
+		contextualKeywords = false;
 		this.offsetShift = -text.offset + startOffset;
 
 		// Start off in the proper state.
@@ -4945,7 +4953,11 @@ public class JavaTokenMaker extends AbstractJFlexCTokenMaker {
 		try {
 			yyreset(zzReader);
 			yybegin(state);
-			return yylex();
+			Token tokens = yylex();
+			if (contextualKeywords) {
+				JavaContextualKeywords.classify(tokens);
+			}
+			return tokens;
 		} catch (IOException ioe) {
 			ioe.printStackTrace();
 			return new TokenImpl();
