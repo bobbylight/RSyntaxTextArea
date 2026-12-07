@@ -77,8 +77,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 
 	/**
-	 * Creates a new WrappedSyntaxView.  Lines will be wrapped
-	 * on character boundaries.
+	 * Creates a new WrappedSyntaxView.
 	 *
 	 * @param elem the element underlying the view
 	 */
@@ -97,9 +96,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * This is called by the nested wrapped line
 	 * views to determine the break location.  This can
 	 * be reimplemented to alter the breaking behavior.
-	 * It will either break at word or character boundaries
-	 * depending upon the break argument given at
-	 * construction.
+	 * Long tokens are split at whitespace where possible.
 	 */
 	protected int calculateBreakPosition(int p0, Token tokenList, float x0) {
 		//System.err.println("------ beginning calculateBreakPosition() --------");
@@ -117,20 +114,15 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 		currentWidth = Math.max(currentWidth, MIN_WIDTH);
 		Token t = tokenList;
 		while (t!=null && t.isPaintable()) {
-			// FIXME:  Replace the code below with the commented-out line below.  This will
-			// allow long tokens to be broken at embedded spaces (such as MLC's).  But it
-			// currently throws BadLocationExceptions sometimes...
 			float tokenWidth = t.getWidth(textArea, this, x0);
 			if (tokenWidth>currentWidth) {
-				// If the current token alone is too long for this line,
-				// break at a character boundary.
 				if (p==p0) {
-					return t.getOffsetBeforeX(textArea, this, 0, currentWidth);
+					int fitOffset = t.getOffsetBeforeX(textArea, this, 0, currentWidth);
+					return findBreakInToken(t, fitOffset);
 				}
 				// Return the first non-whitespace char (i.e., don't start
 				// off the continuation of a wrapped line with whitespace).
 				return t.isWhitespace() ? p+t.length() : p;
-				//return getBreakLocation(t, fm, x0, currentWidth, this);
 			}
 			currentWidth -= tokenWidth;
 			x0 += tokenWidth;
@@ -146,14 +138,23 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 		return p + 1;
 	}
 
-	//private int getBreakLocation(Token t, FontMetrics fm, int x0, int x,
-	//								TabExpander e) {
-	//	Segment s = new Segment();
-	//	s.array = t.text;
-	//	s.offset = t.getTextOffset();
-	//	s.count = t.textCount;
-	//	return t.offset + Utilities.getBreakLocation(s, fm, x0, x, e, t.offset);
-	//}
+	private static int findBreakInToken(Token token, int fitOffset) {
+		int tokenStart = token.getOffset();
+		int wordBreak = -1;
+		// Include whitespace at the right edge, as we do for whitespace tokens.
+		for (int i = Math.min(fitOffset - tokenStart, token.length() - 1); i >= 0; i--) {
+			if (RSyntaxUtilities.isWhitespace(token.charAt(i))) {
+				if (wordBreak < 0) {
+					wordBreak = tokenStart + i + 1;
+				}
+			}
+			else if (wordBreak >= 0) {
+				// There is a word before this break, so the row is not just indentation.
+				return wordBreak;
+			}
+		}
+		return fitOffset;
+	}
 
 	/**
 	 * Gives notification from the document that attributes were changed
