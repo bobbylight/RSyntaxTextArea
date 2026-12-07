@@ -123,6 +123,32 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testWrapLongComment() throws BadLocationException {
+		assertFirstWrap("// alpha beta gamma delta", "// alpha be", "// alpha ");
+		assertFirstWrap("// alpha beta gamma delta", "// alpha", "// alpha ");
+		assertFirstWrap("//alphabetagammadelta", "//alphabet", "//alphabet");
+	}
+
+
+	private static void assertFirstWrap(String comment, String fittingText, String firstRow)
+		throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, comment);
+		textArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 16));
+		textArea.setBorder(null);
+		Token token = textArea.getTokenListForLine(0);
+		int width = textArea.getFontMetricsForToken(token).stringWidth(fittingText);
+		textArea.setSize(width, 120);
+		textArea.setLineWrap(true);
+
+		double firstRowY = textArea.modelToView2D(0).getY();
+		Assertions.assertEquals(firstRowY, textArea.modelToView2D(firstRow.length() - 1).getY());
+		Assertions.assertEquals(firstRowY + textArea.getLineHeight(),
+			textArea.modelToView2D(firstRow.length()).getY());
+	}
+
+
+	@Test
 	void testInitialCurrentLineHighlightWithTopBorder() {
 		RSyntaxTextArea textArea = createTextArea("first line\nsecond line");
 		textArea.setCurrentLineHighlightColor(Color.MAGENTA);
