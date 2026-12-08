@@ -115,8 +115,12 @@ class FontUtilTest {
 	@Test
 	void testGetDefaultMonospacedFont_overriddenDefault() {
 		Font font = new Font(Font.SERIF, Font.ITALIC, 5);
-		UIManager.put(FontUtil.DEFAULT_FONT_KEY, font);
-		Assertions.assertEquals(font, FontUtil.getDefaultMonospacedFont());
+		Object previous = UIManager.put(FontUtil.DEFAULT_FONT_KEY, font);
+		try {
+			Assertions.assertEquals(font, FontUtil.getDefaultMonospacedFont());
+		} finally {
+			UIManager.put(FontUtil.DEFAULT_FONT_KEY, previous);
+		}
 	}
 
 
