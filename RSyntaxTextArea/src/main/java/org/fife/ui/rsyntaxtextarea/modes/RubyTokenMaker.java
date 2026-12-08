@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/RubyTokenMaker.flex
 
 /*
- * 09/11/2008
- *
- * RubyTokenMaker.java - Scanner for Ruby
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

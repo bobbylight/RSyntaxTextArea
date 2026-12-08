@@ -3,8 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/DockerTokenMaker.flex
 
 /*
- * 11/24/2015
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

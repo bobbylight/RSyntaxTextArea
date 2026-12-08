@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/JavaScriptTokenMaker.flex
 
 /*
- * 02/05/2012
- *
- * JavaScriptTokenMaker.java - Parses a document into JavaScript tokens.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

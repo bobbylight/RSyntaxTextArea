@@ -1,8 +1,4 @@
 /*
- * 09/28/2007
- *
- * GroovyTokenMaker.java - Scanner for the Groovy programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

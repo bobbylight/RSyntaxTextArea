@@ -1,8 +1,4 @@
 /*
- * 01/26/2008
- *
- * PerlTokenMaker.java - Scanner for Perl
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

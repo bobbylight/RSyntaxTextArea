@@ -1,8 +1,4 @@
 /*
- * 02/25/2005
- *
- * SASTokenMaker.java - Scanner for SAS files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

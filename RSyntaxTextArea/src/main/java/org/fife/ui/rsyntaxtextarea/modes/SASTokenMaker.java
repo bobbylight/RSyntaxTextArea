@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/SASTokenMaker.flex
 
 /*
- * 02/25/2005
- *
- * SASTokenMaker.java - Scanner for SAS files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

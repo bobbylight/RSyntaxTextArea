@@ -3,9 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/PowerShellTokenMaker.flex
 
 /*
- * 27/02/2025
- * PowerShellTokenMaker.java - Scanner for the PowerShell scripting language.
- *
  * This library is distributed under a modified BSD license. See the included
  * LICENSE file for details.
  */

@@ -1,8 +1,4 @@
 /*
- * 12/06/2005
- *
- * PythonTokenMaker.java - Token maker for the Python programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

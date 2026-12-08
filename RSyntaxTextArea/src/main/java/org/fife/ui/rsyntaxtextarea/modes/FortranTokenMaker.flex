@@ -1,8 +1,4 @@
 /*
- * 03/23/2005
- *
- * FortranTokenMaker.java - Scanner for the Fortran programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

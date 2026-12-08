@@ -1,8 +1,4 @@
 /*
- * 03/19/2019
- *
- * CsvTokenMaker.java - Token maker for CSV files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/XMLTokenMaker.flex
 
 /*
- * 01/24/2005
- *
- * XMLTokenMaker.java - Generates tokens for XML syntax highlighting.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

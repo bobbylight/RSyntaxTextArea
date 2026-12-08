@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/JsonTokenMaker.flex
 
 /*
- * 12/23/2012
- *
- * JsonTokenMaker.java - Scanner for JSON.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

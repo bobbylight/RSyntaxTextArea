@@ -1,8 +1,4 @@
 /*
- * 11/13/2004
- *
- * JavaTokenMaker.java - Scanner for the Java programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

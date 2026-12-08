@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/ActionScriptTokenMaker.flex
 
 /*
- * 04/27/2010
- *
- * ActionScriptTokenMaker.java - Scanner for ActionScript.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/DartTokenMaker.flex
 
 /*
- * 09/01/2014
- *
- * DartTokenMaker.java - Token parser for Dart.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

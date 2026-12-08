@@ -1,8 +1,4 @@
 /*
- * 09/03/2005
- *
- * CSSTokenMaker.java - Token maker for CSS 3 files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

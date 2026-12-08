@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/PHPTokenMaker.flex
 
 /*
- * 01/28/2009
- *
- * PHPTokenMaker.java - Generates tokens for PHP syntax highlighting.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

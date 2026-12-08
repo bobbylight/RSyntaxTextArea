@@ -1,8 +1,4 @@
 /*
- * 11/07/2008
- *
- * PlainTextTokenMaker.flex - Scanner for plain text files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

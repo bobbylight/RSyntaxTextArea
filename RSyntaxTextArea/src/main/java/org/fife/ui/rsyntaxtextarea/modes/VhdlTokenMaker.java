@@ -3,16 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/VhdlTokenMaker.flex
 
 /*
- * ORIGINAL VERSION SOURCE LINK
- * https://github.com/logisim-evolution/
- *
- *
- * THIS IS MY VERSION
- * File current version https://github.com/Var7600/VHDL_GENERATOR
- *
- *
- * VhdlTokenMaker.java - Scanner for the VHDL hardware description language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -28,7 +18,12 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 
 
 /**
- * A parser for the VHDL hardware description programming language.
+ * A parser for the VHDL hardware description programming language.<p>
+ *
+ * Originally based on the VHDL support in
+ * <a href="https://github.com/logisim-evolution/">Logisim-evolution</a>.
+ * The current version is maintained at
+ * <a href="https://github.com/Var7600/VHDL-GENERATOR">VHDL-GENERATOR</a>.
  *
  * @author DOUDOU DIAWARA
  * @version 0.0

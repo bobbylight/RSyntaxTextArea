@@ -1,8 +1,4 @@
 /*
- * 11/18/2009
- *
- * BBCodeTokenMaker.java - Generates tokens for BBCode syntax highlighting.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
