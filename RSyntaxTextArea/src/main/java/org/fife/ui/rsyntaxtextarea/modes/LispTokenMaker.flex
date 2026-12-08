@@ -1,8 +1,4 @@
 /*
- * 11/13/2004
- *
- * LispTokenMaker.java - Scanner for the Lisp programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

@@ -1,8 +1,4 @@
 /*
- * 07/14/2006
- *
- * LuaTokenMaker.java - Scanner for the Lua programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

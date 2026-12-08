@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/ClojureTokenMaker.flex
 
 /*
- * 12/23/2010
- *
- * ClojureTokenMaker.java - Scanner for Clojure.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

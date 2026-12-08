@@ -3,11 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/CSharpTokenMaker.flex
 
 /*
- * 11/13/2004
- *
- * CSharpTokenMaker.java - An object that can take a chunk of text and return
- * a linked list of tokens representing it in the C# programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

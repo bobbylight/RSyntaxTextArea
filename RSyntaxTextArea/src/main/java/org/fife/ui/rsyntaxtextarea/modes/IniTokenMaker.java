@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/IniTokenMaker.flex
 
 /*
- * 11/04/2016
- *
- * IniTokenMaker.java - Scanner for .ini files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

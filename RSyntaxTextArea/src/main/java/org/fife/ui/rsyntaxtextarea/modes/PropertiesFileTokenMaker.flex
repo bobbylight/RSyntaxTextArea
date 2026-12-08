@@ -1,8 +1,4 @@
 /*
- * 03/21/2005
- *
- * PropertiesFileTokenMaker.java - Scanner for properties files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

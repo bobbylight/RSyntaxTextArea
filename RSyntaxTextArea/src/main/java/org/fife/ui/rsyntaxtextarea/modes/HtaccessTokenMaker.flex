@@ -1,8 +1,4 @@
 /*
- * 06/30/2013
- *
- * HtaccessTokenMaker.java - Token generator for .htaccess files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

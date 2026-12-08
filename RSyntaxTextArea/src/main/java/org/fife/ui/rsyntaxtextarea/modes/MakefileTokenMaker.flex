@@ -1,8 +1,4 @@
 /*
- * 09/20/2008
- *
- * MakefileTokenMaker.java - Scanner for makefiles.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

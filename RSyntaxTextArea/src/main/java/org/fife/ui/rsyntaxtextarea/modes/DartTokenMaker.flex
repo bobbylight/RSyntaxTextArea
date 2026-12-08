@@ -1,8 +1,4 @@
 /*
- * 09/01/2014
- *
- * DartTokenMaker.java - Token parser for Dart.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

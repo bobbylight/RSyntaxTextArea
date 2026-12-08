@@ -1,6 +1,4 @@
 /*
- * MarkdownTokenMaker.java - Generates tokens for Markdown syntax highlighting.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

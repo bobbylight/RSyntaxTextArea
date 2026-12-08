@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/MxmlTokenMaker.flex
 
 /*
- * 01/21/2011
- *
- * MxmlTokenMaker.java - Generates tokens for MXML syntax highlighting.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

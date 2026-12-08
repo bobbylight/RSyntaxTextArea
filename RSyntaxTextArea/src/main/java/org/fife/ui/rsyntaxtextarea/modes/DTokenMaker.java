@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/DTokenMaker.flex
 
 /*
- * 09/08/2014
- *
- * DTokenMaker.java - Scanner for the D programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

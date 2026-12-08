@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/LatexTokenMaker.flex
 
 /*
- * 04/24/2012
- *
- * LatexTokenMaker.java - Scanner for LaTeX.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

@@ -3,10 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/DelphiTokenMaker.flex
 
 /*
- * 7/28/2009
- *
- * DelphiTokenMaker.java - Scanner for the Delphi programming language.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

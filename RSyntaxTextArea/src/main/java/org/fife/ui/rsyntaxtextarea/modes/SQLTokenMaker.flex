@@ -1,8 +1,4 @@
 /*
- * 02/15/2005
- *
- * SQLTokenMaker.java - Scanner for SQL.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

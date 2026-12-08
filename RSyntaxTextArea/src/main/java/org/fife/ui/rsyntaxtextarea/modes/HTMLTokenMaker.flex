@@ -1,8 +1,4 @@
 /*
- * 01/24/2005
- *
- * HTMLTokenMaker.java - Generates tokens for HTML syntax highlighting.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

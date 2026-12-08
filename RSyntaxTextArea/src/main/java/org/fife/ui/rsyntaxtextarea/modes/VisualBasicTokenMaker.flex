@@ -1,8 +1,4 @@
 /*
- * 03/24/2013
- *
- * VisualBasicTokenMaker.java - Scanner for Visual Basic
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

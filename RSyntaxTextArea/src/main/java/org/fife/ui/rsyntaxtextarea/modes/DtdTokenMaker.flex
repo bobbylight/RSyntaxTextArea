@@ -1,8 +1,4 @@
 /*
- * 04/12/2012
- *
- * DtdTokenMaker.java - Generates tokens for DTD syntax highlighting.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */

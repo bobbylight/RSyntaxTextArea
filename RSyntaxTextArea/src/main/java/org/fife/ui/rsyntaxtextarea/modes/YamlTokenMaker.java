@@ -3,8 +3,6 @@
 // source: src/main/java/org/fife/ui/rsyntaxtextarea/modes/YamlTokenMaker.flex
 
 /*
- * 12/29/2016
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
