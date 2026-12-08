@@ -40,6 +40,7 @@ final class JavaContextualKeywords {
 	static void classify(Token first) {
 		Token previous = null;
 		Token moduleDirective = null;
+		Token annotationNameEnd = null;
 		boolean typeHeader = false;
 		for (Token token = first; token != null && token.isPaintable(); token = token.getNextToken()) {
 			if (token.isCommentOrWhitespace()) {
@@ -53,7 +54,8 @@ final class JavaContextualKeywords {
 					isContextualWord(token.getTextArray(), start, start + token.length() - 1)) {
 				String word = token.getLexeme();
 				Token next = nextCodeToken(token);
-				if (!isKeyword(word, previous, next, moduleDirective, typeHeader)) {
+				if (!isKeyword(word, previous, next, moduleDirective, typeHeader,
+						previous != null && previous == annotationNameEnd)) {
 					if ("non-sealed".equals(word)) {
 						splitNonSealed((TokenImpl)token);
 					}
@@ -64,6 +66,9 @@ final class JavaContextualKeywords {
 				else if (MODULE_DIRECTIVES.contains(word)) {
 					moduleDirective = token;
 				}
+			}
+			else if (token.getType() == TokenTypes.ANNOTATION) {
+				annotationNameEnd = annotationNameEnd(token);
 			}
 			else if (token.is(TokenTypes.RESERVED_WORD, "class") || token.is(TokenTypes.RESERVED_WORD, "interface")) {
 				typeHeader = true;
@@ -83,18 +88,19 @@ final class JavaContextualKeywords {
 
 
 	private static boolean isKeyword(String word, Token previous, Token next,
-			Token moduleDirective, boolean typeHeader) {
+			Token moduleDirective, boolean typeHeader, boolean afterAnnotation) {
 		boolean startsStatement = previous == null || startsStatementAfter(previous);
 		boolean nameFollows = next == null || Character.isJavaIdentifierStart(Character.codePointAt(
 			next.getTextArray(), next.getTextOffset(), next.getTextOffset() + next.length()));
 		boolean qualified = is(previous, ".");
+		boolean declarationStart = afterAnnotation || canStartDeclaration(previous);
 
 		switch (word) {
 			case "open":
-				return !qualified && (is(next, "module") || next == null && canStartDeclaration(previous));
+				return !qualified && (is(next, "module") || next == null && declarationStart);
 			case "module":
 				return !qualified && nameFollows &&
-					(canStartDeclaration(previous) || is(previous, "open") || is(previous, "import"));
+					(declarationStart || is(previous, "open") || is(previous, "import"));
 			case "exports":
 			case "opens":
 			case "provides":
@@ -113,10 +119,10 @@ final class JavaContextualKeywords {
 			case "permits":
 				return !qualified && nameFollows && (typeHeader || startsStatement);
 			case "record":
-				return !qualified && nameFollows && canStartDeclaration(previous);
+				return !qualified && nameFollows && declarationStart;
 			case "sealed":
 			case "non-sealed":
-				return !qualified && canStartDeclaration(previous) && classOrInterfaceFollows(next);
+				return !qualified && declarationStart && classOrInterfaceFollows(next);
 			case "var":
 				return !qualified && (next == null ? startsStatement : nameFollows);
 			case "yield":
@@ -161,7 +167,10 @@ final class JavaContextualKeywords {
 				return true;
 			}
 			if (token.getType() == TokenTypes.ANNOTATION) {
-				token = nextCodeToken(token);
+				if (token.length() == 1) {
+					return false;
+				}
+				token = nextCodeToken(annotationNameEnd(token));
 				if (is(token, "(")) {
 					int depth = 1;
 					while ((token = nextCodeToken(token)) != null && depth > 0) {
@@ -182,6 +191,22 @@ final class JavaContextualKeywords {
 			}
 		}
 		return true; // The declaration may continue on the next line.
+	}
+
+
+	private static Token annotationNameEnd(Token annotation) {
+		Token end = annotation;
+		Token dot = nextCodeToken(end);
+		while (is(dot, ".")) {
+			Token name = nextCodeToken(dot);
+			if (name == null || !Character.isJavaIdentifierStart(Character.codePointAt(
+					name.getTextArray(), name.getTextOffset(), name.getTextOffset() + name.length()))) {
+				break;
+			}
+			end = name;
+			dot = nextCodeToken(end);
+		}
+		return end;
 	}
 
 

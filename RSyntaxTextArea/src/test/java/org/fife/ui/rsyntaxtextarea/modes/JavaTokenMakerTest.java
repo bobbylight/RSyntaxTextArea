@@ -834,6 +834,17 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testContextualKeywordsWithQualifiedAnnotations() {
+		assertTokenType("sealed", "sealed @com.example.Marker interface Shape {", TokenTypes.RESERVED_WORD);
+		assertTokenType("sealed", "@com.example.Marker sealed class Shape {", TokenTypes.RESERVED_WORD);
+		assertTokenType("module", "@com.example.Marker module demo {}", TokenTypes.RESERVED_WORD);
+		assertTokenType("record", "@com.example.Marker record Point(int x) {}", TokenTypes.RESERVED_WORD);
+		assertTokenType("sealed", "sealed @com.example.Marker(1) abstract class Shape {", TokenTypes.RESERVED_WORD);
+		assertTokenType("sealed", "sealed @com.example.Marker int value;", TokenTypes.IDENTIFIER);
+	}
+
+
+	@Test
 	void testContextualKeywordsBeforeUnfinishedCommentsAndTextBlocks() {
 		assertTokenType("record", "public record /* incomplete comment", TokenTypes.RESERVED_WORD);
 		assertTokenType("record", "public record /** incomplete documentation", TokenTypes.RESERVED_WORD);
