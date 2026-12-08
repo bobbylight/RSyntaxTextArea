@@ -130,6 +130,12 @@ final class JavaContextualKeywords {
 
 
 	private static boolean startsExpression(Token token) {
+		if (is(token, "++") || is(token, "--")) {
+			// A following operand distinguishes a yield statement from yield++ or yield--.
+			Token operand = nextCodeToken(token);
+			return operand != null && (is(operand, "(") || Character.isJavaIdentifierStart(Character.codePointAt(
+				operand.getTextArray(), operand.getTextOffset(), operand.getTextOffset() + operand.length())));
+		}
 		switch (token.getType()) {
 			case TokenTypes.LITERAL_CHAR:
 			case TokenTypes.LITERAL_STRING_DOUBLE_QUOTE:

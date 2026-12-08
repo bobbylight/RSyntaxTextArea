@@ -845,6 +845,11 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	void testYieldInStatementsAndAssignments() {
 		assertTokenType("yield", "do yield value; while (condition);", TokenTypes.RESERVED_WORD_2);
 		assertTokenType("yield", "yield -value;", TokenTypes.RESERVED_WORD_2);
+		assertTokenType("yield", "yield ++value;", TokenTypes.RESERVED_WORD_2);
+		assertTokenType("yield", "yield -- /* operand */ value;", TokenTypes.RESERVED_WORD_2);
+		assertTokenType("yield", "yield ++this.value;", TokenTypes.RESERVED_WORD_2);
+		assertTokenType("yield", "yield++;", TokenTypes.IDENTIFIER);
+		assertTokenType("yield", "yield--;", TokenTypes.IDENTIFIER);
 		assertTokenType("yield", "yield = 1;", TokenTypes.IDENTIFIER);
 		assertTokenType("yield", "yield += 1;", TokenTypes.IDENTIFIER);
 	}
