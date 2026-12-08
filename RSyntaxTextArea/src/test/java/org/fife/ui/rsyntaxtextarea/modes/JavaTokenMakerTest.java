@@ -841,6 +841,11 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		assertTokenType("record", "@com.example.Marker record Point(int x) {}", TokenTypes.RESERVED_WORD);
 		assertTokenType("sealed", "sealed @com.example.Marker(1) abstract class Shape {", TokenTypes.RESERVED_WORD);
 		assertTokenType("sealed", "sealed @com.example.Marker int value;", TokenTypes.IDENTIFIER);
+		assertTokenType("open", "@com.example.Marker open", TokenTypes.RESERVED_WORD);
+		assertTokenType("open", "this.open", TokenTypes.IDENTIFIER);
+		assertTokenType("sealed", "sealed @", TokenTypes.IDENTIFIER);
+		assertTokenType("sealed", "sealed @com.", TokenTypes.IDENTIFIER);
+		assertTokenType("sealed", "sealed @com. /* comment */ 1", TokenTypes.IDENTIFIER);
 	}
 
 
@@ -859,6 +864,8 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		assertTokenType("yield", "yield ++value;", TokenTypes.RESERVED_WORD_2);
 		assertTokenType("yield", "yield -- /* operand */ value;", TokenTypes.RESERVED_WORD_2);
 		assertTokenType("yield", "yield ++this.value;", TokenTypes.RESERVED_WORD_2);
+		assertTokenType("yield", "yield ++(value);", TokenTypes.RESERVED_WORD_2);
+		assertTokenType("yield", "yield++", TokenTypes.IDENTIFIER);
 		assertTokenType("yield", "yield++;", TokenTypes.IDENTIFIER);
 		assertTokenType("yield", "yield--;", TokenTypes.IDENTIFIER);
 		assertTokenType("yield", "yield = 1;", TokenTypes.IDENTIFIER);
