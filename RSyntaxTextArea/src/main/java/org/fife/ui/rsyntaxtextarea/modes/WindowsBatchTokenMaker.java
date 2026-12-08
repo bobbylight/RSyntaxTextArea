@@ -1,8 +1,4 @@
 /*
- * 03/07/2004
- *
- * WindowsBatchTokenMaker.java - Scanner for Windows batch files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -58,8 +54,9 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 			// really is...
 			case TokenTypes.IDENTIFIER:
 				int value = wordsToHighlight.get(segment, start,end);
-				if (value!=-1)
+				if (value!=-1) {
 					tokenType = value;
+				}
 				break;
 		}
 
@@ -268,7 +265,7 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 		currentTokenStart = offset;
 		currentTokenType  = startTokenType;
 
-//beginning:
+		//beginning:
 		for (int i=offset; i<end; i++) {
 
 			char c = array[i];
@@ -313,7 +310,7 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 							// If this will be the first token added, it is
 							// a new-style comment or a label
 							if (firstToken==null) {
-								if (i<end-1 && array[i+1]==':') { // new-style comment
+								if (i<end-1 && array[i+1] == ':') { // new-style comment
 									currentTokenType = TokenTypes.COMMENT_EOL;
 								}
 								else { // Label
@@ -391,7 +388,7 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 							// If the previous (whitespace) token was the first token
 							// added, this is a new-style comment or a label
 							if (firstToken.getNextToken()==null) {
-								if (i<end-1 && array[i+1]==':') { // new-style comment
+								if (i<end-1 && array[i+1] == ':') { // new-style comment
 									currentTokenType = TokenTypes.COMMENT_EOL;
 								}
 								else { // Label
@@ -437,9 +434,9 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 						case '\t':
 							// Check for REM comments.
 							if (i-currentTokenStart==3 &&
-								(array[i-3]=='r' || array[i-3]=='R') &&
-								(array[i-2]=='e' || array[i-2]=='E') &&
-								(array[i-1]=='m' || array[i-1]=='M')) {
+								(array[i-3] == 'r' || array[i-3] == 'R') &&
+								(array[i-2] == 'e' || array[i-2] == 'E') &&
+								(array[i-1] == 'm' || array[i-1] == 'M')) {
 									currentTokenType = TokenTypes.COMMENT_EOL;
 									break;
 							}
@@ -464,9 +461,9 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 						case '\\':
 							// Check for REM comments.
 							if (i-currentTokenStart==3 &&
-								(array[i-3]=='r' || array[i-3]=='R') &&
-								(array[i-2]=='e' || array[i-2]=='E') &&
-								(array[i-1]=='m' || array[i-1]=='M')) {
+								(array[i-3] == 'r' || array[i-3] == 'R') &&
+								(array[i-2] == 'e' || array[i-2] == 'E') &&
+								(array[i-1] == 'm' || array[i-1] == 'M')) {
 									currentTokenType = TokenTypes.COMMENT_EOL;
 							}
 							break;
@@ -587,7 +584,7 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 								// Can be terminated with "%%", or (essentially) a space.
 								// substring chars are valid
 								if (c=='%') {
-									if (i<end-1 && array[i+1]=='%') {
+									if (i<end-1 && array[i+1] == '%') {
 										i++;
 										addToken(text, currentTokenStart,i, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
 										currentTokenType = TokenTypes.NULL;
@@ -618,9 +615,9 @@ public class WindowsBatchTokenMaker extends AbstractTokenMaker {
 
 				// Check for REM comments.
 				if (end-currentTokenStart==3 &&
-					(array[end-3]=='r' || array[end-3]=='R') &&
-					(array[end-2]=='e' || array[end-2]=='E') &&
-					(array[end-1]=='m' || array[end-1]=='M')) {
+					(array[end-3] == 'r' || array[end-3] == 'R') &&
+					(array[end-2] == 'e' || array[end-2] == 'E') &&
+					(array[end-1] == 'm' || array[end-1] == 'M')) {
 						currentTokenType = TokenTypes.COMMENT_EOL;
 				}
 

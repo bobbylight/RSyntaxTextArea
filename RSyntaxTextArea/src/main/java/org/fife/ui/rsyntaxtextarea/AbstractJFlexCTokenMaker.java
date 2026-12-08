@@ -1,9 +1,4 @@
 /*
- * 01/25/2009
- *
- * AbstractJFlexCTokenMaker.java - Base class for token makers that use curly
- * braces to denote code blocks, such as C, C++, Java, Perl, etc.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -33,14 +28,14 @@ import org.fife.ui.rtextarea.RTextArea;
  */
 public abstract class AbstractJFlexCTokenMaker extends AbstractJFlexTokenMaker {
 
-	private final Action INSERT_BREAK_ACTION;
+	private final Action insertBreakAction;
 
 	private static final Pattern MLC_PATTERN =
 			Pattern.compile("([ \\t]*)(/?[\\*]+)([ \\t]*)");
 
 
 	protected AbstractJFlexCTokenMaker() {
-		INSERT_BREAK_ACTION = createInsertBreakAction();
+		insertBreakAction = createInsertBreakAction();
 	}
 
 
@@ -84,7 +79,7 @@ public abstract class AbstractJFlexCTokenMaker extends AbstractJFlexTokenMaker {
 	 */
 	@Override
 	public Action getInsertBreakAction() {
-		return INSERT_BREAK_ACTION;
+		return insertBreakAction;
 	}
 
 

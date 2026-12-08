@@ -1,16 +1,11 @@
 /*
- * 03/23/2005
- *
- * AbstractJFlexTokenMaker.java - Base class for token makers generated from
- * programs such as JFlex.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
 package org.fife.ui.rsyntaxtextarea;
 
-import javax.swing.text.Segment;
 import java.io.IOException;
+import javax.swing.text.Segment;
 
 
 /**
@@ -39,14 +34,6 @@ public abstract class AbstractJFlexTokenMaker extends TokenMakerBase {
 
 
 	/**
-	 * Closes the input stream.  This method is defined for test purposes.
-	 *
-	 * @throws IOException If an IO error occurs.
-	 */
-	public abstract void yyclose() throws IOException;
-
-
-	/**
 	 * Starts a new JFlex state and changes the current language index.
 	 *
 	 * @param state The new JFlex state to enter.
@@ -58,17 +45,54 @@ public abstract class AbstractJFlexTokenMaker extends TokenMakerBase {
 	}
 
 
+	/**
+	 * Closes the input stream.  This method is defined for test purposes.
+	 *
+	 * @throws IOException If an IO error occurs.
+	 */
+	public abstract void yyclose() throws IOException;
+
+
+	/**
+	 * Returns the character at the specified position from the beginning of
+	 * the matched text.
+	 *
+	 * @param pos The position of the character to fetch, relative to the
+	 *        start of the matched text.
+	 * @return The character at the specified position.
+	 */
 	public abstract char yycharat(int pos);
 
 
+	/**
+	 * Returns the length of the matched text.
+	 *
+	 * @return The length of the matched text.
+	 */
 	public abstract int yylength();
 
 
+	/**
+	 * Pushes the specified number of characters back into the input stream.
+	 * They will be read again by the next call of the scanning method.
+	 *
+	 * @param count The number of characters to push back.
+	 */
 	public abstract void yypushback(int count);
 
 
+	/**
+	 * Returns the current JFlex lexical state.
+	 *
+	 * @return The current lexical state.
+	 */
 	public abstract int yystate();
 
 
+	/**
+	 * Returns the text matched by the current regular expression.
+	 *
+	 * @return The matched text.
+	 */
 	public abstract String yytext();
 }

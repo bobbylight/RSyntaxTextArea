@@ -1,8 +1,4 @@
 /*
- * 03/16/2004
- *
- * UnixShellTokenMaker.java - Scanner for UNIX shell scripts.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -27,9 +23,9 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 	private static final String SEPARATORS2 = ".,;";
 
 	/**
-	 * Characters that are part of "$<char>" shell variables; e.g., {@code "$_"}.
+	 * Characters that can follow a {@code $} to form a special shell variable, such as {@code $_}.
 	 */
-	private static final String shellVariables = "#-?$!*@_";
+	private static final String SHELL_VARIABLES = "#-?$!*@_";
 
 
 	private int currentTokenStart;
@@ -62,8 +58,9 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 			// as "identifiers," we have to see what the token really is...
 			case TokenTypes.IDENTIFIER:
 				int value = wordsToHighlight.get(segment, start,end);
-				if (value!=-1)
+				if (value!=-1) {
 					tokenType = value;
+				}
 				break;
 			case TokenTypes.WHITESPACE:
 			case TokenTypes.SEPARATOR:
@@ -434,7 +431,7 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 		currentTokenType  = startTokenType;
 		boolean backslash = false;
 
-//beginning:
+		//beginning:
 		for (int i=offset; i<end; i++) {
 
 			char c = array[i];
@@ -805,7 +802,7 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 					// First check if the variable name is enclosed in '{' and '}' characters.
 					if (c=='{') {
 						while (++i<end) {
-							if (array[i]=='}') {
+							if (array[i] == '}') {
 								addToken(text, currentTokenStart,i, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
 								currentTokenType = TokenTypes.NULL;
 								break;
@@ -816,12 +813,12 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 							currentTokenType = TokenTypes.NULL;
 						}
 						break;
-					} // End of if (i<end-1 && array[i+1]=='{').
+					} // End of if (i<end-1 && array[i+1] == '{').
 
 					// If we didn't find the '{' character, find the end of the variable...
 					while (i<end) {
 						c = array[i];	// Not needed the first iteration, but can't think of a better way to do it...
-						if (!RSyntaxUtilities.isLetterOrDigit(c) && shellVariables.indexOf(c)==-1 && c!='_') {
+						if (!RSyntaxUtilities.isLetterOrDigit(c) && SHELL_VARIABLES.indexOf(c)==-1 && c!='_') {
 							addToken(text, currentTokenStart,i-1, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
 							i--;
 							currentTokenType = TokenTypes.NULL;
@@ -840,8 +837,9 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 
 				case TokenTypes.COMMENT_EOL:
 					// If we got here, then the line != "#" only, so check for "#!".
-					if (c=='!')
+					if (c=='!') {
 						currentTokenType = TokenTypes.PREPROCESSOR;
+					}
 					i = end - 1;
 					addToken(text, currentTokenStart,i, currentTokenType, newStartOffset+currentTokenStart);
 					// We need to set token type to null so at the bottom we don't add one more token.
@@ -901,10 +899,10 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 								currentTokenStart = i;
 
 								// First check if the variable name is enclosed in '{' and '}' characters.
-								if (i<end-1 && array[i+1]=='{') {
+								if (i<end-1 && array[i+1] == '{') {
 									i++; // Now we're on the '{' char.
 									while (++i<end) {
-										if (array[i]=='}') {
+										if (array[i] == '}') {
 											addToken(text, currentTokenStart,i, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
 											i++;
 											if (i<end) {
@@ -926,7 +924,7 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 												currentTokenType = TokenTypes.LITERAL_BACKQUOTE;
 												break; // So we don't hit the condition below.
 											}
-										} // End of if (array[i]=='}').
+										} // End of if (array[i] == '}').
 									} // End of while (++i<end).
 									if (i==end) { // Happens when '}' wasn't found...
 										addToken(text, currentTokenStart,end-1, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
@@ -934,17 +932,18 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 										currentTokenType = TokenTypes.LITERAL_BACKQUOTE;
 										break;
 									}
-								} // End of if (i<end-1 && array[i+1]=='{').
+								} // End of if (i<end-1 && array[i+1] == '{').
 
 								// If we reached the end of the variable, get out.
-								if (currentTokenType==TokenTypes.NULL || currentTokenType==TokenTypes.LITERAL_BACKQUOTE)
+								if (currentTokenType==TokenTypes.NULL || currentTokenType==TokenTypes.LITERAL_BACKQUOTE) {
 									break;
+								}
 
 								// If we didn't find the '{' character, find the end of the variable...
 								// Increment first to skip the '$'.
 								while (++i<end) {
 									c = array[i];
-									if (!RSyntaxUtilities.isLetterOrDigit(c) && shellVariables.indexOf(c)==-1 && c!='_') {
+									if (!RSyntaxUtilities.isLetterOrDigit(c) && SHELL_VARIABLES.indexOf(c)==-1 && c!='_') {
 										addToken(text, currentTokenStart,i-1, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
 										if (c=='`') { // The only rub.
 											addToken(text, i,i, TokenTypes.LITERAL_BACKQUOTE, newStartOffset+i);
@@ -1010,10 +1009,10 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 								currentTokenStart = i;
 
 								// First check if the variable name is enclosed in '{' and '}' characters.
-								if (i<end-1 && array[i+1]=='{') {
+								if (i<end-1 && array[i+1] == '{') {
 									i++; // Now we're on the '{' char.
 									while (++i<end) {
-										if (array[i]=='}') {
+										if (array[i] == '}') {
 											addToken(text, currentTokenStart,i, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
 											i++;
 											if (i<end) {
@@ -1035,7 +1034,7 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 												currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
 												break; // So we don't hit the condition below.
 											}
-										} // End of if (array[i]=='}').
+										} // End of if (array[i] == '}').
 									} // End of while (++i<end).
 									if (i==end) { // Happens when '}' wasn't found...
 										addToken(text, currentTokenStart,end-1, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
@@ -1043,17 +1042,18 @@ public class UnixShellTokenMaker extends AbstractTokenMaker {
 										currentTokenType = TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
 										break;
 									}
-								} // End of if (i<end-1 && array[i+1]=='{').
+								} // End of if (i<end-1 && array[i+1] == '{').
 
 								// If we reached the end of the variable, get out.
-								if (currentTokenType==TokenTypes.NULL || currentTokenType==TokenTypes.LITERAL_STRING_DOUBLE_QUOTE)
+								if (currentTokenType==TokenTypes.NULL || currentTokenType==TokenTypes.LITERAL_STRING_DOUBLE_QUOTE) {
 									break;
+								}
 
 								// If we didn't find the '{' character, find the end of the variable...
 								// Increment first to skip the '$'.
 								while (++i<end) {
 									c = array[i];
-									if (!RSyntaxUtilities.isLetterOrDigit(c) && shellVariables.indexOf(c)==-1 && c!='_') {
+									if (!RSyntaxUtilities.isLetterOrDigit(c) && SHELL_VARIABLES.indexOf(c)==-1 && c!='_') {
 										addToken(text, currentTokenStart,i-1, TokenTypes.VARIABLE, newStartOffset+currentTokenStart);
 										if (c=='"') { // The only rub.
 											addToken(text, i,i, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, newStartOffset+i);
