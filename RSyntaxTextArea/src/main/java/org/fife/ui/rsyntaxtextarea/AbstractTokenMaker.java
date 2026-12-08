@@ -1,8 +1,4 @@
 /*
- * 11/07/2004
- *
- * AbstractTokenMaker.java - An abstract implementation of TokenMaker.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -15,10 +11,9 @@ package org.fife.ui.rsyntaxtextarea;
  * be overridden for every language for which you want to provide
  * syntax highlighting.<p>
  *
- * @see Token
- *
  * @author Robert Futrell
  * @version 0.2
+ * @see Token
  */
 public abstract class AbstractTokenMaker extends TokenMakerBase {
 

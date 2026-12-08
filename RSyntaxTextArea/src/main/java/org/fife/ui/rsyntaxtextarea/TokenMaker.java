@@ -1,9 +1,4 @@
 /*
- * 02/24/2004
- *
- * TokenMaker.java - An object that can take a chunk of text and return a
- * linked list of <code>Token</code>s representing it.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
@@ -18,11 +13,10 @@ import javax.swing.text.Segment;
  * a linked list of <code>Token</code>s for syntax highlighting
  * in a particular language.
  *
- * @see Token
- * @see AbstractTokenMaker
- *
  * @author Robert Futrell
  * @version 0.2
+ * @see Token
+ * @see AbstractTokenMaker
  */
 public interface TokenMaker {
 

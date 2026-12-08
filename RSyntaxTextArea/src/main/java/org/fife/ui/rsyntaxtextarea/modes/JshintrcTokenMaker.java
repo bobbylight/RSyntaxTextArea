@@ -1,8 +1,4 @@
 /*
- * 03/15/2015
- *
- * JshintrcTokenMaker.java - Scanner for .jshintrc files.
- *
  * This library is distributed under a modified BSD license.  See the included
  * LICENSE file for details.
  */
