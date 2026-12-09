@@ -686,6 +686,12 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		textArea.select(first, first + 5);
 		textArea.getCaret().setSelectionVisible(true);
 		assertRenderedBackgrounds(textArea, first, second, text.indexOf('2'), Color.BLUE);
+
+		textArea.select(first + 1, first + 4);
+		BufferedImage image = paintTextArea(textArea);
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, first));
+		Assertions.assertEquals(Color.BLUE.getRGB(), getBackgroundPixel(textArea, image, first + 1));
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, first + 4));
 	}
 
 

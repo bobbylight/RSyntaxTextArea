@@ -221,17 +221,41 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 	@Test
 	void testPaintMarkAllOverSyntaxStyleBackground() throws BadLocationException {
-		String text = "int count = 2;";
+		String text = "int count = (2);";
 		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, text);
 		textArea.setSize(300, 80);
 		textArea.setHighlightCurrentLine(false);
 		textArea.setHighlightSecondaryLanguages(false);
 		textArea.getSyntaxScheme().getStyle(TokenTypes.IDENTIFIER).background = Color.CYAN;
+		textArea.getSyntaxScheme().getStyle(TokenTypes.SEPARATOR).background = Color.CYAN;
 		textArea.setMarkAllHighlightColor(Color.MAGENTA);
 		int start = text.indexOf("count");
 		textArea.markAll(List.of(new DocumentRange(start, start + "count".length())));
+		textArea.setAnimateBracketMatching(false);
+		textArea.setMatchedBracketBGColor(Color.YELLOW);
+		textArea.setMatchedBracketBorderColor(Color.YELLOW);
+		textArea.setCaretPosition(text.indexOf('(') + 1);
+		textArea.doBracketMatching();
 
-		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, paintTextArea(textArea), start));
+		BufferedImage image = paintTextArea(textArea);
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, start));
+		Assertions.assertEquals(Color.YELLOW.getRGB(), getBackgroundPixel(textArea, image, text.indexOf(')')));
+	}
+
+
+	@Test
+	void testPaintWithCustomTokenPainterKeepsExistingPaintOrder() throws BadLocationException {
+		String text = "<script>\ncount += 2;\n</script>";
+		for (boolean wrap : new boolean[] { false, true }) {
+			RSyntaxTextArea textArea = createScriptTextArea(text);
+			textArea.setLineWrap(wrap);
+			textArea.setTokenPainterFactory(area -> new DefaultTokenPainter() { });
+			int start = text.indexOf("count");
+			textArea.getHighlighter().addHighlight(start, start + "count".length(),
+				new SmartHighlightPainter(Color.MAGENTA));
+
+			Assertions.assertEquals(Color.CYAN.getRGB(), getBackgroundPixel(textArea, paintTextArea(textArea), start));
+		}
 	}
 
 
