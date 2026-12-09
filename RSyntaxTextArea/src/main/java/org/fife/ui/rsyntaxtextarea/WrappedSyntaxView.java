@@ -45,7 +45,6 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 												RSTAView {
 
 	private static final DocumentRange NO_SELECTION = new DocumentRange(0, 0);
-
     private int tabBase;
     private float tabSize;
 
@@ -1021,7 +1020,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		}
 
-		// update font metrics which may be used by the child views
+		// Wrapped lines use these font metrics to calculate tab stops.
 		updateMetrics();
 
 	}
