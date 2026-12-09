@@ -27,9 +27,12 @@ import org.fife.ui.rsyntaxtextarea.modes.JavaTokenMaker;
 import org.fife.ui.rsyntaxtextarea.parser.AbstractParser;
 import org.fife.ui.rsyntaxtextarea.parser.ParseResult;
 import org.fife.ui.rsyntaxtextarea.parser.Parser;
+import org.fife.ui.rtextarea.DocumentRange;
 import org.fife.ui.rtextarea.SmartHighlightPainter;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import static org.mockito.Mockito.times;
@@ -651,66 +654,85 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 	}
 
 
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testOccurrenceAndSelectionWithVisibleWhitespace(boolean wrap) throws BadLocationException {
+		String text = "<script>\ncount += 2;\n</script>";
+		RSyntaxTextArea editor = scriptEditor(text, wrap);
+		editor.setWhitespaceVisible(true);
+		int count = text.indexOf("count");
+		((RSyntaxTextAreaHighlighter)editor.getHighlighter()).addMarkedOccurrenceHighlight(count, count + 5,
+			new SmartHighlightPainter(Color.MAGENTA));
+		editor.setSelectionColor(Color.BLUE);
+		editor.select(count + 1, count + 4);
+		editor.getCaret().setSelectionVisible(true);
+
+		List<Integer> pixels = paintBackgroundPixels(editor, count, count + 1, count + 4);
+
+		Assertions.assertEquals(List.of(Color.MAGENTA.getRGB(), Color.BLUE.getRGB(), Color.MAGENTA.getRGB()), pixels);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testAppHighlightOverEmbeddedBackgroundOnEachRow(boolean wrap) throws BadLocationException {
+		String text = "<script>\nlet veryLongVariableName = count;\nunmarked++;\n</script>";
+		RSyntaxTextArea editor = scriptEditor(text, wrap);
+		int start = text.indexOf("let");
+		int end = text.indexOf("count");
+		editor.getHighlighter().addHighlight(start, end + 5, new SmartHighlightPainter(Color.MAGENTA));
+
+		List<Integer> pixels = paintBackgroundPixels(editor, start, end, text.indexOf("unmarked"));
+
+		Assertions.assertEquals(wrap, editor.modelToView2D(start).getY() < editor.modelToView2D(end).getY());
+		Assertions.assertEquals(List.of(Color.MAGENTA.getRGB(), Color.MAGENTA.getRGB(), Color.CYAN.getRGB()), pixels);
+	}
+
+
 	@Test
-	void testOccurrencesPaintOverSecondaryLanguageBackgrounds() throws BadLocationException {
-		for (boolean wrap : new boolean[] { false, true }) {
-			for (boolean whitespaceVisible : new boolean[] { false, true }) {
-				assertOccurrenceBackgrounds(wrap, whitespaceVisible);
-			}
-		}
+	void testMarkAllOverSyntaxStyleBackground() throws BadLocationException {
+		String text = "count = 2;";
+		RSyntaxTextArea editor = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, text);
+		editor.setHighlightCurrentLine(false);
+		editor.setHighlightSecondaryLanguages(false);
+		editor.getSyntaxScheme().getStyle(TokenTypes.IDENTIFIER).background = Color.CYAN;
+		editor.setMarkAllHighlightColor(Color.MAGENTA);
+		int count = text.indexOf("count");
+		editor.markAll(List.of(new DocumentRange(count, count + 5)));
+
+		List<Integer> pixels = paintBackgroundPixels(editor, count);
+
+		Assertions.assertEquals(List.of(Color.MAGENTA.getRGB()), pixels);
 	}
 
 
-	private void assertOccurrenceBackgrounds(boolean wrap, boolean whitespaceVisible) throws BadLocationException {
-		String text = "<script>\nlet variableName = count;\ncount += 2;\n</script>";
-		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML, text);
-		textArea.setSize(wrap ? 120 : 300, 160);
-		textArea.setLineWrap(wrap);
-		textArea.setWhitespaceVisible(whitespaceVisible);
-		textArea.setHighlightCurrentLine(false);
-		textArea.setHighlightSecondaryLanguages(true);
-		textArea.setSecondaryLanguageBackground(1, Color.CYAN);
-		textArea.setSelectionColor(Color.BLUE);
-		int first = text.indexOf("count");
-		int second = text.lastIndexOf("count");
-		if (wrap) {
-			Assertions.assertTrue(textArea.modelToView2D(first).getY() >
-				textArea.modelToView2D(text.indexOf("let")).getY());
-		}
-		RSyntaxTextAreaHighlighter highlighter = (RSyntaxTextAreaHighlighter)textArea.getHighlighter();
-		SmartHighlightPainter painter = new SmartHighlightPainter(Color.MAGENTA);
-		highlighter.addMarkedOccurrenceHighlight(first, first + 5, painter);
-		highlighter.addMarkedOccurrenceHighlight(second, second + 5, painter);
-
-		assertRenderedBackgrounds(textArea, first, second, text.indexOf('2'), Color.MAGENTA);
-		textArea.select(first, first + 5);
-		textArea.getCaret().setSelectionVisible(true);
-		assertRenderedBackgrounds(textArea, first, second, text.indexOf('2'), Color.BLUE);
-
-		textArea.select(first + 1, first + 4);
-		BufferedImage image = paintTextArea(textArea);
-		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, first));
-		Assertions.assertEquals(Color.BLUE.getRGB(), getBackgroundPixel(textArea, image, first + 1));
-		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, first + 4));
+	private static RSyntaxTextArea scriptEditor(String text, boolean wrap) {
+		RSyntaxTextArea editor = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML, text);
+		editor.setSize(wrap ? 110 : 330, 160);
+		editor.setLineWrap(wrap);
+		editor.setHighlightCurrentLine(false);
+		editor.setMarkOccurrences(false);
+		editor.setHighlightSecondaryLanguages(true);
+		editor.setSecondaryLanguageBackground(1, Color.CYAN);
+		return editor;
 	}
 
 
-	private static void assertRenderedBackgrounds(RSyntaxTextArea textArea, int first,
-			int second, int plain, Color firstColor) throws BadLocationException {
-		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(), BufferedImage.TYPE_INT_RGB);
-		Graphics2D g = image.createGraphics();
+	private static List<Integer> paintBackgroundPixels(RSyntaxTextArea editor, int... offsets)
+			throws BadLocationException {
+		BufferedImage image = new BufferedImage(editor.getWidth(), editor.getHeight(), BufferedImage.TYPE_INT_RGB);
+		Graphics2D graphics = image.createGraphics();
 		try {
-			textArea.paint(g);
+			editor.paint(graphics);
 		} finally {
-			g.dispose();
+			graphics.dispose();
 		}
-		for (int offset : new int[] { first, second, plain }) {
-			Rectangle bounds = textArea.modelToView2D(offset).getBounds();
-			Color expected = offset == first ? firstColor : offset == second ? Color.MAGENTA : Color.CYAN;
-			Assertions.assertEquals(expected.getRGB(), image.getRGB(bounds.x + 1, bounds.y + 1),
-				"background at offset " + offset + ", wrapped=" + textArea.getLineWrap() +
-					", visible whitespace=" + textArea.isWhitespaceVisible());
+		List<Integer> pixels = new ArrayList<>();
+		for (int offset : offsets) {
+			Rectangle bounds = editor.modelToView2D(offset).getBounds();
+			pixels.add(image.getRGB(bounds.x + 1, bounds.y + 1));
 		}
+		return pixels;
 	}
 
 

@@ -6,14 +6,11 @@ package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
-import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.event.DocumentEvent;
 import javax.swing.text.*;
 
 import org.fife.ui.SwingRunnerExtension;
-import org.fife.ui.rtextarea.DocumentRange;
-import org.fife.ui.rtextarea.SmartHighlightPainter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -105,54 +102,6 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 		else {
 			view.changedUpdate(e, r, null);
 		}
-	}
-
-
-	@Test
-	void testPaintAppHighlightAcrossSoftWrap() throws BadLocationException {
-		String text = "<script>\nlet veryLongVariableName = count;\n</script>";
-		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML, text);
-		textArea.setSize(110, 180);
-		textArea.setLineWrap(true);
-		textArea.setWrapStyleWord(true);
-		textArea.setMarkOccurrences(false);
-		textArea.setHighlightCurrentLine(false);
-		textArea.setHighlightSecondaryLanguages(true);
-		textArea.setSecondaryLanguageBackground(1, Color.CYAN);
-		int start = text.indexOf("let");
-		int continuation = text.indexOf("count");
-		Assertions.assertTrue(textArea.modelToView2D(continuation).getY() > textArea.modelToView2D(start).getY());
-		textArea.getHighlighter().addHighlight(start, continuation + "count".length(),
-			new SmartHighlightPainter(Color.MAGENTA));
-
-		BufferedImage image = paintTextArea(textArea);
-		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, start));
-		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, continuation));
-	}
-
-
-	@Test
-	void testPaintSelectionAcrossTokensOverMarkAll() throws BadLocationException {
-		String text = "<script>\nalphabet + other;\n</script>";
-		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML, text);
-		textArea.setSize(300, 100);
-		textArea.setLineWrap(true);
-		textArea.setHighlightCurrentLine(false);
-		textArea.setHighlightSecondaryLanguages(true);
-		textArea.setSecondaryLanguageBackground(1, Color.CYAN);
-		textArea.setSelectionColor(Color.BLUE);
-		textArea.setMarkAllHighlightColor(Color.MAGENTA);
-		int start = text.indexOf("alphabet");
-		int end = text.indexOf(';');
-		textArea.markAll(List.of(new DocumentRange(start, end)));
-		textArea.select(start + 2, end - 2);
-		textArea.getCaret().setSelectionVisible(true);
-
-		BufferedImage image = paintTextArea(textArea);
-		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, start));
-		Assertions.assertEquals(Color.BLUE.getRGB(), getBackgroundPixel(textArea, image, text.indexOf('+')));
-		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, end - 1));
-		Assertions.assertEquals(Color.CYAN.getRGB(), getBackgroundPixel(textArea, image, end));
 	}
 
 

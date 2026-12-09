@@ -6,8 +6,6 @@ package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.awt.image.BufferedImage;
-import javax.swing.text.BadLocationException;
 
 import org.fife.ui.rtextarea.AbstractRTextAreaTest;
 import org.fife.ui.rtextarea.RTextArea;
@@ -94,24 +92,5 @@ public abstract class AbstractRSyntaxTextAreaTest extends AbstractRTextAreaTest 
 		textArea.setPaintTabLines(true);
 		textArea.setBounds(0, 0, 80, 80);
 		return textArea;
-	}
-
-
-	static BufferedImage paintTextArea(RSyntaxTextArea textArea) {
-		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(), BufferedImage.TYPE_INT_RGB);
-		Graphics2D g = image.createGraphics();
-		try {
-			textArea.paint(g);
-		} finally {
-			g.dispose();
-		}
-		return image;
-	}
-
-
-	static int getBackgroundPixel(RSyntaxTextArea textArea, BufferedImage image, int offset)
-			throws BadLocationException {
-		Rectangle bounds = textArea.modelToView2D(offset).getBounds();
-		return image.getRGB(bounds.x + 1, bounds.y + 1);
 	}
 }

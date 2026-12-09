@@ -27,7 +27,6 @@ import javax.swing.text.TabExpander;
 import javax.swing.text.View;
 import javax.swing.text.ViewFactory;
 
-import org.fife.ui.rsyntaxtextarea.RSyntaxTextAreaHighlighter.LayeredHighlightRanges;
 import org.fife.ui.rsyntaxtextarea.TokenUtils.TokenSubList;
 import org.fife.ui.rsyntaxtextarea.folding.Fold;
 import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
@@ -44,6 +43,8 @@ import org.fife.util.SwingUtils;
  */
 public class WrappedSyntaxView extends BoxView implements TabExpander,
 												RSTAView {
+
+	private static final DocumentRange NO_SELECTION = new DocumentRange(0, 0);
 
     private int tabBase;
     private float tabSize;
@@ -67,8 +68,6 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * Cached for each paint() call so each drawView() call has access to it.
 	 */
 	private RSyntaxTextArea host;
-	private final LayeredHighlightRanges highlightRanges = new LayeredHighlightRanges();
-	private LayeredHighlightRanges paintHighlights;
 	private FontMetrics metrics;
 	private TokenImpl tempToken;
 	private TokenImpl lineCountTempToken;
@@ -197,14 +196,14 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * Draws a single view (i.e., a line of text for a wrapped view),
 	 * wrapping the text onto multiple lines if necessary.
 	 *
-	 * @param painter The painter to use to render tokens.
+	 * @param basePainter The painter to use to render tokens.
 	 * @param g The graphics context in which to paint.
 	 * @param r The rectangle in which to paint.
 	 * @param view The <code>View</code> to paint.
 	 * @param fontHeight The height of the font being used.
 	 * @param y The y-coordinate at which to begin painting.
 	 */
-	protected void drawView(TokenPainter painter, Graphics2D g, Rectangle r,
+	protected void drawView(TokenPainter basePainter, Graphics2D g, Rectangle r,
 						View view, int fontHeight, int y, int line) {
 
 		float x = r.x;
@@ -233,21 +232,17 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 		}
 
 		// Loop through all tokens in this view and paint them!
-		LayeredHighlightRanges highlights = getPaintHighlights(painter, h);
 		while (token!=null && token.isPaintable()) {
 
 			int p = calculateBreakPosition(p0, token, x);
 			x = r.x;
 
 			boolean paintBG = host.getPaintTokenBackgrounds(line, y);
-			boolean backgroundsBeforeHighlights = paintBG && highlights != null && highlights.intersects(p0, p);
-			if (backgroundsBeforeHighlights) {
-				((DefaultTokenPainter)painter).paintTokenBackgrounds(token, g, x, y, host, this, p, 0, 0);
-			}
-			h.paintLayeredHighlights(g, p0,p, r, host, this);
+			TokenPainter painter = h.paintRowHighlights(basePainter, token, g, x, y, p0, p, r, this,
+				paintBG ? NO_SELECTION : null);
 
 			while (token!=null && token.isPaintable() && token.getEndOffset()-1<p) {//<=p) {
-				x = painter.paint(token, g, x,y, host, this, 0, paintBG && !backgroundsBeforeHighlights);
+				x = painter.paint(token, g, x,y, host, this, 0, paintBG);
 				token = token.getNextToken();
 			}
 
@@ -256,7 +251,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				tempToken.set(drawSeg.array, tokenOffset-start, p-1-start,
 						tokenOffset, token.getType());
 				tempToken.setLanguageIndex(token.getLanguageIndex());
-				painter.paint(tempToken, g, x,y, host, this, 0, paintBG && !backgroundsBeforeHighlights);
+				painter.paint(tempToken, g, x,y, host, this, 0, paintBG);
 				tempToken.copyFrom(token);
 				tempToken.makeStartAt(p);
 				token = new TokenImpl(tempToken);
@@ -282,7 +277,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * the text onto multiple lines if necessary.  Any selected text is
 	 * rendered with the editor's "selected text" color.
 	 *
-	 * @param painter The painter to use to render tokens.
+	 * @param basePainter The painter to use to render tokens.
 	 * @param g The graphics context in which to paint.
 	 * @param r The rectangle in which to paint.
 	 * @param view The <code>View</code> to paint.
@@ -291,7 +286,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * @param selStart The start of the selection.
 	 * @param selEnd The end of the selection.
 	 */
-	protected void drawViewWithSelection(TokenPainter painter, Graphics2D g,
+	protected void drawViewWithSelection(TokenPainter basePainter, Graphics2D g,
 				Rectangle r, View view, int fontHeight, int y, int selStart,
 				int selEnd) {
 
@@ -323,22 +318,15 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 		}
 
 		// Loop through all tokens in this view and paint them!
-		LayeredHighlightRanges highlights = getPaintHighlights(painter, h);
 		while (token!=null && token.isPaintable()) {
 
 			int p = calculateBreakPosition(p0, token, x);
 			x = r.x;
 
-			boolean backgroundsBeforeHighlights = highlights != null && highlights.intersects(p0, p);
-			if (backgroundsBeforeHighlights) {
-				((DefaultTokenPainter)painter).paintTokenBackgrounds(token, g, x, y,
-					host, this, p, selStart, selEnd);
-			}
-			h.paintLayeredHighlights(g, p0,p, r, host, this);
+			TokenPainter painter = h.paintRowHighlights(basePainter, token, g, x, y, p0, p, r, this, selection);
 
 			while (token!=null && token.isPaintable() && token.getEndOffset()-1<p) {//<=p) {
-				x = SyntaxView.drawTokenWithSelection(painter, token, g, x, y, selection,
-					host, this, 0, !backgroundsBeforeHighlights);
+				x = SyntaxView.drawTokenWithSelection(painter, token, g, x, y, selStart, selEnd, host, this, 0);
 				token = token.getNextToken();
 			}
 
@@ -357,7 +345,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 					if (selStart>token.getOffset()) {
 						tempToken.copyFrom(token);
 						tempToken.textCount = selStart - tempToken.getOffset();
-						x = paintUnselectedToken(painter, tempToken, g, x, y, !backgroundsBeforeHighlights);
+						x = painter.paint(tempToken,g,x,y,host, this);
 						tempToken.textCount = token.length();
 						tempToken.makeStartAt(selStart);
 						// Clone required since token and tempToken must be
@@ -378,7 +366,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 						tempToken.textCount = token.length();
 						tempToken.makeStartAt(token.getOffset() + selCount);
 						token = tempToken;
-						x = paintUnselectedToken(painter, token, g, x, y, !backgroundsBeforeHighlights);
+						x = painter.paint(token, g, x,y, host, this);
 					}
 
 				}
@@ -392,7 +380,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 					tempToken.textCount = token.length();
 					tempToken.makeStartAt(selEnd);
 					token = tempToken;
-					x = paintUnselectedToken(painter, token, g, x, y, !backgroundsBeforeHighlights);
+					x = painter.paint(token, g, x,y, host, this);
 				}
 
 				// This token is entirely selected
@@ -403,7 +391,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 				// This token is entirely unselected
 				else {
-					x = paintUnselectedToken(painter, token, g, x, y, !backgroundsBeforeHighlights);
+					x = painter.paint(token, g, x,y, host, this);
 				}
 
 				token = new TokenImpl(orig);
@@ -423,21 +411,6 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 		if (host.getEOLMarkersVisible()) {
 			SyntaxView.drawEOLMarker(host, g, x, (float) y-fontHeight);
 		}
-	}
-
-
-	private float paintUnselectedToken(TokenPainter painter, Token token,
-			Graphics2D g, float x, float y, boolean paintBG) {
-		return paintBG ? painter.paint(token, g, x, y, host, this) :
-			painter.paint(token, g, x, y, host, this, 0, false);
-	}
-
-
-	private LayeredHighlightRanges getPaintHighlights(TokenPainter painter, RSyntaxTextAreaHighlighter highlighter) {
-		if (!SyntaxView.isBuiltInPainter(painter)) {
-			return null;
-		}
-		return paintHighlights != null ? paintHighlights : highlighter.collectLayeredHighlights(highlightRanges);
 	}
 
 
@@ -858,24 +831,12 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 							(Rectangle)a : a.getBounds();
 		tabBase = alloc.x;
 
+		Graphics2D g2d = (Graphics2D)g;
 		host = (RSyntaxTextArea)getContainer();
-		TokenPainter painter = host.getTokenPainter();
-		LayeredHighlightRanges previousHighlights = paintHighlights;
-		LayeredHighlightRanges ranges = previousHighlights == null ? highlightRanges : new LayeredHighlightRanges();
-		paintHighlights = SyntaxView.isBuiltInPainter(painter) ?
-			((RSyntaxTextAreaHighlighter)host.getHighlighter()).collectLayeredHighlights(ranges) : null;
-		try {
-			paintRows((Graphics2D)g, alloc, painter);
-		} finally {
-			paintHighlights = previousHighlights;
-		}
-	}
-
-
-	private void paintRows(Graphics2D g, Rectangle alloc, TokenPainter painter) {
 		int ascent = host.getMaxAscent();
 		int fontHeight = host.getLineHeight();
 		FoldManager fm = host.getFoldManager();
+		TokenPainter painter = host.getTokenPainter();
 		Element root = getElement();
 
 		// Whether token styles should always be painted, even in selections
@@ -913,12 +874,12 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				View view = getView(i);
 				if (selStart==selEnd || startOffset>=selEnd ||
 						endOffset<selStart) {
-					drawView(painter, g, alloc, view, fontHeight,
+					drawView(painter, g2d, alloc, view, fontHeight,
 							tempRect.y+ascent, i);
 				}
 				else {
 					//System.out.println("Drawing line with selection: " + i);
-					drawViewWithSelection(painter, g, alloc, view, fontHeight,
+					drawViewWithSelection(painter, g2d, alloc, view, fontHeight,
 							tempRect.y+ascent, selStart, selEnd);
 				}
 			}
