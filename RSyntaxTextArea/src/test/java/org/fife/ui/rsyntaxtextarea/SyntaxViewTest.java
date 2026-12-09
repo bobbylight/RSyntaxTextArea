@@ -5,11 +5,15 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.util.List;
 import javax.swing.*;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Position;
 
 import org.fife.ui.SwingRunnerExtension;
+import org.fife.ui.rtextarea.DocumentRange;
+import org.fife.ui.rtextarea.SmartHighlightPainter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -181,6 +185,68 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 		SyntaxView view = (SyntaxView) textArea.getUI().getRootView(textArea).getView(0);
 		Assertions.assertEquals(0, view.nextTabStop(0, 0), 0.001);
+	}
+
+
+	@Test
+	void testPaintAppHighlightOverEmbeddedBackground() throws BadLocationException {
+		String text = "<script>\ncount += 2;\nother += 3;\n</script>";
+		RSyntaxTextArea textArea = createScriptTextArea(text);
+		int start = text.indexOf("count");
+		int nextLine = text.indexOf("other");
+		SmartHighlightPainter painter = new SmartHighlightPainter(Color.MAGENTA);
+		textArea.getHighlighter().addHighlight(start + 1, start + 2, painter);
+		textArea.getHighlighter().addHighlight(start, nextLine + "other".length(), painter);
+		int closingTag = text.indexOf("</script>");
+		textArea.getHighlighter().addHighlight(closingTag, closingTag + 2, painter);
+
+		BufferedImage image = paintTextArea(textArea);
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, start));
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, nextLine));
+	}
+
+
+	@Test
+	void testPaintMarkAllOverSyntaxStyleBackground() throws BadLocationException {
+		String text = "int count = 2;";
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, text);
+		textArea.setSize(300, 80);
+		textArea.setHighlightCurrentLine(false);
+		textArea.setHighlightSecondaryLanguages(false);
+		textArea.getSyntaxScheme().getStyle(TokenTypes.IDENTIFIER).background = Color.CYAN;
+		textArea.setMarkAllHighlightColor(Color.MAGENTA);
+		int start = text.indexOf("count");
+		textArea.markAll(List.of(new DocumentRange(start, start + "count".length())));
+
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, paintTextArea(textArea), start));
+	}
+
+
+	@Test
+	void testPaintKeepsEmbeddedBackgroundOnRowWithoutHighlights() throws BadLocationException {
+		String text = "<script>\ncount += 2;\nother += 3;\n</script>";
+		RSyntaxTextArea textArea = createScriptTextArea(text);
+		int unmarked = text.indexOf("other");
+		BufferedImage before = paintTextArea(textArea);
+
+		int start = text.indexOf("count");
+		textArea.getHighlighter().addHighlight(start, start + "count".length(),
+			new SmartHighlightPainter(Color.MAGENTA));
+		BufferedImage after = paintTextArea(textArea);
+
+		Assertions.assertEquals(Color.CYAN.getRGB(), getBackgroundPixel(textArea, before, unmarked));
+		Assertions.assertEquals(Color.CYAN.getRGB(), getBackgroundPixel(textArea, after, unmarked));
+	}
+
+
+	private static RSyntaxTextArea createScriptTextArea(String text) {
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML, text);
+		textArea.setSize(300, 100);
+		textArea.setMarkOccurrences(false);
+		textArea.setHighlightCurrentLine(false);
+		textArea.setHighlightSecondaryLanguages(true);
+		textArea.setSecondaryLanguageBackground(1, Color.CYAN);
+		return textArea;
 	}
 
 

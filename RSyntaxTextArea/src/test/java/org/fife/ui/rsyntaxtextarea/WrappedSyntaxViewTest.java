@@ -11,6 +11,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.text.*;
 
 import org.fife.ui.SwingRunnerExtension;
+import org.fife.ui.rtextarea.SmartHighlightPainter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -102,6 +103,29 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 		else {
 			view.changedUpdate(e, r, null);
 		}
+	}
+
+
+	@Test
+	void testPaintAppHighlightAcrossSoftWrap() throws BadLocationException {
+		String text = "<script>\nlet veryLongVariableName = count;\n</script>";
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML, text);
+		textArea.setSize(110, 180);
+		textArea.setLineWrap(true);
+		textArea.setWrapStyleWord(true);
+		textArea.setMarkOccurrences(false);
+		textArea.setHighlightCurrentLine(false);
+		textArea.setHighlightSecondaryLanguages(true);
+		textArea.setSecondaryLanguageBackground(1, Color.CYAN);
+		int start = text.indexOf("let");
+		int continuation = text.indexOf("count");
+		Assertions.assertTrue(textArea.modelToView2D(continuation).getY() > textArea.modelToView2D(start).getY());
+		textArea.getHighlighter().addHighlight(start, continuation + "count".length(),
+			new SmartHighlightPainter(Color.MAGENTA));
+
+		BufferedImage image = paintTextArea(textArea);
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, start));
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), getBackgroundPixel(textArea, image, continuation));
 	}
 
 

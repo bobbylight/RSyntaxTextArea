@@ -8,13 +8,16 @@ import java.awt.Color;
 import java.awt.Graphics;
 import java.awt.Shape;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import javax.swing.plaf.TextUI;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import javax.swing.text.Element;
+import javax.swing.text.Highlighter.Highlight;
 import javax.swing.text.JTextComponent;
+import javax.swing.text.LayeredHighlighter.LayerPainter;
 import javax.swing.text.View;
 
 import org.fife.ui.rsyntaxtextarea.parser.Parser;
@@ -158,8 +161,118 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 	}
 
 
-	boolean hasOccurrenceHighlights() {
-		return !markedOccurrences.isEmpty() || getMarkAllHighlightCount() > 0;
+	LayeredHighlightRanges collectLayeredHighlights(LayeredHighlightRanges ranges) {
+		Highlight[] swingHighlights = getHighlights();
+		ranges.occurrences.reset(markedOccurrences.size());
+		ranges.markAll.reset(getMarkAllHighlightCount());
+		ranges.swing.reset(swingHighlights.length);
+		markedOccurrences.forEach(highlight -> ranges.occurrences.addStoredHighlight(highlight));
+		forEachMarkAllHighlight(highlight -> ranges.markAll.addStoredHighlight(highlight));
+		for (Highlight highlight : swingHighlights) {
+			if (highlight.getPainter() instanceof LayerPainter) {
+				ranges.swing.add(highlight.getStartOffset(), highlight.getEndOffset());
+			}
+		}
+		ranges.occurrences.merge();
+		ranges.markAll.merge();
+		ranges.swing.merge();
+		return ranges;
+	}
+
+
+	static final class LayeredHighlightRanges {
+
+		private final HighlightRanges occurrences = new HighlightRanges();
+		private final HighlightRanges markAll = new HighlightRanges();
+		private final HighlightRanges swing = new HighlightRanges();
+
+		boolean intersects(int start, int end) {
+			return occurrences.intersects(start, end) || markAll.intersects(start, end) || swing.intersects(start, end);
+		}
+	}
+
+
+	/**
+	 * Overlapping ranges are merged so each visible row can use a binary search.
+	 * Each entry stores the start in the high bits and the exclusive end in the low bits.
+	 */
+	private static final class HighlightRanges {
+
+		private static final long[] EMPTY = new long[0];
+
+		private long[] ranges = EMPTY;
+		private int size;
+		private boolean needsMerge;
+
+		private void reset(int capacity) {
+			if (capacity == 0) {
+				ranges = EMPTY;
+			}
+			else if (ranges.length < capacity) {
+				ranges = new long[capacity];
+			}
+			size = 0;
+			needsMerge = false;
+		}
+
+		private void addStoredHighlight(Highlight highlight) {
+			add(highlight.getStartOffset(), highlight.getEndOffset() + 1);
+		}
+
+		private void add(int start, int end) {
+			if (start < end) {
+				if (size > 0 && start <= endOf(ranges[size - 1])) {
+					needsMerge = true;
+				}
+				ranges[size++] = range(start, end);
+			}
+		}
+
+		private static long range(int start, int end) {
+			return ((long)start << 32) | end;
+		}
+
+		private static int startOf(long range) {
+			return (int)(range >>> 32);
+		}
+
+		private static int endOf(long range) {
+			return (int)range;
+		}
+
+		private void merge() {
+			if (!needsMerge) {
+				return;
+			}
+			Arrays.sort(ranges, 0, size);
+			int merged = 0;
+			for (int i = 0; i < size; i++) {
+				long range = ranges[i];
+				if (merged > 0 && startOf(range) <= endOf(ranges[merged - 1])) {
+					long previous = ranges[merged - 1];
+					ranges[merged - 1] = range(startOf(previous), Math.max(endOf(previous), endOf(range)));
+				}
+				else {
+					ranges[merged++] = range;
+				}
+			}
+			size = merged;
+		}
+
+		private boolean intersects(int start, int end) {
+			int low = 0;
+			int high = size;
+			while (low < high) {
+				int middle = low + (high - low) / 2;
+				if (startOf(ranges[middle]) < end) {
+					low = middle + 1;
+				}
+				else {
+					high = middle;
+				}
+			}
+			return low > 0 && start < endOf(ranges[low - 1]);
+		}
 	}
 
 

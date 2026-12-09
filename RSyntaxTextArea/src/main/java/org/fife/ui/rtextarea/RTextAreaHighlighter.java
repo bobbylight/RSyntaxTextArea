@@ -10,6 +10,7 @@ import java.awt.Rectangle;
 import java.awt.Shape;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 import javax.swing.plaf.TextUI;
 import javax.swing.plaf.basic.BasicTextUI.BasicHighlighter;
 import javax.swing.text.BadLocationException;
@@ -177,6 +178,11 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 				}
 			}
 		}
+	}
+
+
+	protected void forEachMarkAllHighlight(Consumer<HighlightInfo> consumer) {
+		markAllHighlights.forEach(consumer);
 	}
 
 

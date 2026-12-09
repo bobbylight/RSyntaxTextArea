@@ -12,6 +12,8 @@ import javax.swing.text.TabExpander;
  * Renders tokens in an instance of {@link RSyntaxTextArea}.  One instance
  * may render tokens "regularly," another may render visible whitespace, for
  * example.
+ * The editor invokes application-supplied painters after layered highlights.
+ * Backgrounds drawn by these painters can cover those highlights.
  *
  * @author Robert Futrell
  * @version 1.0

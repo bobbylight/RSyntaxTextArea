@@ -9,6 +9,7 @@ import java.awt.geom.Rectangle2D;
 import javax.swing.event.*;
 import javax.swing.text.*;
 
+import org.fife.ui.rsyntaxtextarea.RSyntaxTextAreaHighlighter.LayeredHighlightRanges;
 import org.fife.ui.rsyntaxtextarea.folding.Fold;
 import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
 import org.fife.ui.rtextarea.DocumentRange;
@@ -69,12 +70,7 @@ public class SyntaxView extends View implements TabExpander,
 	private float clipStart;
 	private float clipEnd;
 
-	/**
-	 * Temporary token used when we need to "modify" tokens for rendering
-	 * purposes.  Since tokens returned from RSyntaxDocuments are treated as
-	 * immutable, we use this temporary token to do that work.
-	 */
-	private TokenImpl tempToken;
+	private final LayeredHighlightRanges highlightRanges = new LayeredHighlightRanges();
 
 
 	/**
@@ -84,7 +80,6 @@ public class SyntaxView extends View implements TabExpander,
 	 */
 	public SyntaxView(Element elem) {
 		super(elem);
-		tempToken = new TokenImpl();
 	}
 
 
@@ -345,11 +340,9 @@ public class SyntaxView extends View implements TabExpander,
 	}
 
 
-	static boolean paintBackgroundsBeforeHighlights(RSyntaxTextArea host, TokenPainter painter,
-			RSyntaxTextAreaHighlighter highlighter) {
-		return host.getHighlightSecondaryLanguages() && highlighter.hasOccurrenceHighlights() &&
-			(painter.getClass() == DefaultTokenPainter.class ||
-				painter.getClass() == VisibleWhitespaceTokenPainter.class);
+	static boolean isBuiltInPainter(TokenPainter painter) {
+		return painter.getClass() == DefaultTokenPainter.class ||
+			painter.getClass() == VisibleWhitespaceTokenPainter.class;
 	}
 
 
@@ -769,7 +762,8 @@ public class SyntaxView extends View implements TabExpander,
 		//System.err.println("Painting lines: " + linesAbove + " to " + (endLine-1));
 
 		TokenPainter painter = host.getTokenPainter();
-		boolean backgroundsBeforeHighlights = paintBackgroundsBeforeHighlights(host, painter, h);
+		LayeredHighlightRanges highlights = isBuiltInPainter(painter) ?
+				h.collectLayeredHighlights(highlightRanges) : null;
 		int line = linesAbove;
 		int clipBottom = (int)(clip.getY() + clip.getHeight()) + ascent;
 		//int count = 0;
@@ -795,7 +789,9 @@ public class SyntaxView extends View implements TabExpander,
 			token = document.getTokenListForLine(line);
 			boolean selected = selStart != selEnd && startOffset < selEnd && endOffset >= selStart;
 			boolean paintBG = selected || host.getPaintTokenBackgrounds(line, y);
-			if (paintBG && backgroundsBeforeHighlights) {
+			boolean backgroundsBeforeHighlights = paintBG && highlights != null &&
+				highlights.intersects(startOffset, endOffset);
+			if (backgroundsBeforeHighlights) {
 				((DefaultTokenPainter)painter).paintTokenBackgrounds(token, g2d, x, y,
 					host, this, endOffset, selStart, selEnd);
 			}
