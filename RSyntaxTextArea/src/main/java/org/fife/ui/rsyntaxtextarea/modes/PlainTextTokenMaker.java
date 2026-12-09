@@ -615,7 +615,7 @@ public class PlainTextTokenMaker extends AbstractJFlexTokenMaker {
 	 *
 	 * @param reader   the new input stream
 	 */
-	public final void yyreset(java.io.Reader reader) {
+	public final void yyreset(Reader reader) {
 		// 's' has been updated.
 		zzBuffer = s.array;
 		// The buffer is the segment's array, so it's always "full".  zzEndRead
