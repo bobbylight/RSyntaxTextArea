@@ -40,6 +40,7 @@ final class JavaContextualKeywords {
 	static void classify(Token first) {
 		Token previous = null;
 		Token moduleDirective = null;
+		Token annotation = null;
 		Token annotationNameEnd = null;
 		boolean typeHeader = false;
 		for (Token token = first; token != null && token.isPaintable(); token = token.getNextToken()) {
@@ -54,8 +55,7 @@ final class JavaContextualKeywords {
 					isContextualWord(token.getTextArray(), start, start + token.length() - 1)) {
 				String word = token.getLexeme();
 				Token next = nextCodeToken(token);
-				if (!isKeyword(word, previous, next, moduleDirective, typeHeader,
-						previous != null && previous == annotationNameEnd)) {
+				if (!isKeyword(word, previous, next, moduleDirective, typeHeader)) {
 					if ("non-sealed".equals(word)) {
 						splitNonSealed((TokenImpl)token);
 					}
@@ -68,6 +68,7 @@ final class JavaContextualKeywords {
 				}
 			}
 			else if (token.getType() == TokenTypes.ANNOTATION) {
+				annotation = token;
 				annotationNameEnd = annotationNameEnd(token);
 			}
 			else if (token.is(TokenTypes.RESERVED_WORD, "class") || token.is(TokenTypes.RESERVED_WORD, "interface")) {
@@ -77,7 +78,8 @@ final class JavaContextualKeywords {
 				moduleDirective = null;
 				typeHeader = false;
 			}
-			previous = token;
+			// A qualified annotation name counts as the annotation itself for what follows.
+			previous = token == annotationNameEnd ? annotation : token;
 		}
 	}
 
@@ -88,12 +90,11 @@ final class JavaContextualKeywords {
 
 
 	private static boolean isKeyword(String word, Token previous, Token next,
-			Token moduleDirective, boolean typeHeader, boolean afterAnnotation) {
+			Token moduleDirective, boolean typeHeader) {
 		boolean startsStatement = previous == null || startsStatementAfter(previous);
-		boolean nameFollows = next == null || Character.isJavaIdentifierStart(Character.codePointAt(
-			next.getTextArray(), next.getTextOffset(), next.getTextOffset() + next.length()));
+		boolean nameFollows = next == null || startsIdentifier(next);
 		boolean qualified = is(previous, ".");
-		boolean declarationStart = afterAnnotation || canStartDeclaration(previous);
+		boolean declarationStart = canStartDeclaration(previous);
 
 		switch (word) {
 			case "open":
@@ -139,8 +140,7 @@ final class JavaContextualKeywords {
 		if (is(token, "++") || is(token, "--")) {
 			// A following operand distinguishes a yield statement from yield++ or yield--.
 			Token operand = nextCodeToken(token);
-			return operand != null && (is(operand, "(") || Character.isJavaIdentifierStart(Character.codePointAt(
-				operand.getTextArray(), operand.getTextOffset(), operand.getTextOffset() + operand.length())));
+			return operand != null && (is(operand, "(") || startsIdentifier(operand));
 		}
 		switch (token.getType()) {
 			case TokenTypes.LITERAL_CHAR:
@@ -199,14 +199,19 @@ final class JavaContextualKeywords {
 		Token dot = nextCodeToken(end);
 		while (is(dot, ".")) {
 			Token name = nextCodeToken(dot);
-			if (name == null || !Character.isJavaIdentifierStart(Character.codePointAt(
-					name.getTextArray(), name.getTextOffset(), name.getTextOffset() + name.length()))) {
+			if (name == null || !startsIdentifier(name)) {
 				break;
 			}
 			end = name;
 			dot = nextCodeToken(end);
 		}
 		return end;
+	}
+
+
+	private static boolean startsIdentifier(Token token) {
+		return Character.isJavaIdentifierStart(Character.codePointAt(
+			token.getTextArray(), token.getTextOffset(), token.getTextOffset() + token.length()));
 	}
 
 
