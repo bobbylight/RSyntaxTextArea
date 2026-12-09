@@ -39,7 +39,10 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 
 	/**
 	 * Marked occurrences in the document (to be painted separately from
-	 * other highlights).
+	 * other highlights).  These don't overlap, and are kept sorted by offset
+	 * so painting a line can binary search for the ones on it.  Document
+	 * edits move their positions without reordering them, so their end
+	 * offsets stay sorted too.
 	 */
 	private List<SyntaxLayeredHighlightInfoImpl> markedOccurrences;
 
@@ -86,7 +89,13 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 		// the highlight to be absorbed into the highlight (default Highlight
 		// behavior).
 		i.setEndOffset(doc.createPosition(end-1));
-		markedOccurrences.add(i);
+		// Occurrences are usually added in document order, but e.g. the
+		// markup markers add a closing tag before its opening tag
+		int index = markedOccurrences.size();
+		while (index > 0 && markedOccurrences.get(index - 1).getStartOffset() > start) {
+			index--;
+		}
+		markedOccurrences.add(index, i);
 		mapper.damageRange(textArea, start, end);
 		return i;
 	}
@@ -245,8 +254,54 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 	@Override
 	public void paintLayeredHighlights(Graphics g, int lineStart, int lineEnd,
 						Shape viewBounds, JTextComponent editor, View view) {
-		paintListLayered(g, lineStart,lineEnd, viewBounds, editor, view, markedOccurrences);
+		paintMarkedOccurrences(g, lineStart, lineEnd, viewBounds, editor, view);
 		super.paintLayeredHighlights(g, lineStart, lineEnd, viewBounds, editor, view);
+	}
+
+
+	/**
+	 * Paints the "marked occurrences" highlights on a line.  This paints the
+	 * same highlights as {@code paintListLayered()} would, but since
+	 * {@link #markedOccurrences} is sorted, it only looks at the ones on the
+	 * line, instead of all of them.  A large file can have many thousands.
+	 *
+	 * @param g The graphics context.
+	 * @param lineStart The starting offset of the line.
+	 * @param lineEnd The end offset of the line.
+	 * @param viewBounds The bounds of the view.
+	 * @param editor The parent text component.
+	 * @param view The view instance being rendered.
+	 */
+	private void paintMarkedOccurrences(Graphics g, int lineStart, int lineEnd,
+			Shape viewBounds, JTextComponent editor, View view) {
+
+		// Find the first occurrence ending after the line starts
+		int low = 0;
+		int high = markedOccurrences.size();
+		while (low < high) {
+			int mid = (low + high) >>> 1;
+			if (markedOccurrences.get(mid).getEndOffset() + 1 > lineStart) { // "+1" as in paintListLayered()
+				high = mid;
+			}
+			else {
+				low = mid + 1;
+			}
+		}
+
+		// Paint the ones that start before the line ends
+		int startsBefore = Math.max(lineEnd, lineStart + 1);
+		for (int i = low; i < markedOccurrences.size(); i++) {
+			SyntaxLayeredHighlightInfoImpl info = markedOccurrences.get(i);
+			int highlightStart = info.getStartOffset();
+			if (highlightStart >= startsBefore) {
+				break;
+			}
+			int highlightEnd = info.getEndOffset() + 1;
+			if ((lineStart < highlightStart && lineEnd > highlightStart) ||
+					(lineStart >= highlightStart && lineStart < highlightEnd)) {
+				info.paintLayeredHighlights(g, lineStart, lineEnd, viewBounds, editor, view);
+			}
+		}
 	}
 
 
