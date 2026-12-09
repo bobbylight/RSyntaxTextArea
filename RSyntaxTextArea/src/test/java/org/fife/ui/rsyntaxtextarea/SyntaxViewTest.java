@@ -207,6 +207,19 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testPaintZeroLengthAppHighlightOverEmbeddedBackground() throws BadLocationException {
+		String text = "<script>\ncount += 2;\n</script>";
+		RSyntaxTextArea textArea = createScriptTextArea(text);
+		int offset = text.indexOf("count") + 1;
+		textArea.getHighlighter().addHighlight(offset, offset, new SmartHighlightPainter(Color.MAGENTA));
+
+		BufferedImage image = paintTextArea(textArea);
+		Rectangle bounds = textArea.modelToView2D(offset).getBounds();
+		Assertions.assertEquals(Color.MAGENTA.getRGB(), image.getRGB(bounds.x, bounds.y + 1));
+	}
+
+
+	@Test
 	void testPaintMarkAllOverSyntaxStyleBackground() throws BadLocationException {
 		String text = "int count = 2;";
 		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, text);

@@ -220,7 +220,8 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 		}
 
 		private void add(int start, int end) {
-			if (start < end) {
+			// Swing paints zero-length layered highlights strictly inside a row.
+			if (start <= end) {
 				if (size > 0 && start <= endOf(ranges[size - 1])) {
 					needsMerge = true;
 				}
