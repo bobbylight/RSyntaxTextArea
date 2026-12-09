@@ -74,7 +74,7 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 			throw new BadLocationException("Invalid mark all range", start);
 		}
 		TextUI mapper = textArea.getUI();
-		MarkAllHighlightInfo i = new MarkAllHighlightInfo(start, end);
+		MarkAllHighlightInfo i = new MarkAllHighlightInfo(doc.createPosition(start), end);
 		i.setPainter(p);
 		markAllHighlights.add(i);
 		mapper.damageRange(textArea, start, end);
@@ -127,7 +127,7 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 		List<DocumentRange> list = new ArrayList<>(
 			markAllHighlights.size());
 		for (MarkAllHighlightInfo info : markAllHighlights) {
-			list.add(new DocumentRange(info.startOffset, info.endOffset));
+			list.add(new DocumentRange(info.getStartOffset(), info.endOffset));
 		}
 		return list;
 	}
@@ -206,10 +206,16 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 			int offset = e.getOffset();
 			int length = e.getLength();
 			for (MarkAllHighlightInfo highlight : markAllHighlights) {
-				if (offset <= highlight.startOffset) {
-					highlight.startOffset += length;
-					highlight.endOffset += length;
-				} else if (offset < highlight.endOffset) {
+				// Swing positions at offset zero stay fixed when text is inserted there.
+				if (offset == 0 && highlight.getStartOffset() == 0) {
+					try {
+						highlight.start = e.getDocument().createPosition(length);
+					} catch (BadLocationException ble) {
+						throw new IllegalStateException("Invalid document insertion length", ble);
+					}
+				}
+				// The end of an empty range moves with its start.
+				if (offset < highlight.endOffset || offset < highlight.getStartOffset()) {
 					highlight.endOffset += length;
 				}
 			}
@@ -220,12 +226,12 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 			int start = e.getOffset();
 			int end = start + e.getLength();
 			markAllHighlights.removeIf(highlight -> {
-				if (start <= highlight.startOffset && end >= highlight.endOffset) {
+				int newEnd = offsetAfterRemoval(highlight.endOffset, start, end);
+				if (newEnd == start && highlight.getStartOffset() >= newEnd) {
 					repaintListHighlight(highlight);
 					return true;
 				}
-				highlight.startOffset = offsetAfterRemoval(highlight.startOffset, start, end);
-				highlight.endOffset = offsetAfterRemoval(highlight.endOffset, start, end);
+				highlight.endOffset = newEnd;
 				return false;
 			});
 		}
@@ -250,19 +256,19 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 
 	private static final class MarkAllHighlightInfo extends LayeredHighlightInfoImpl {
 
+		private Position start;
 		// Track the exclusive end explicitly so a deleted match can collapse to zero length
 		// without pulling in text that was inserted at its end.
-		private int startOffset;
 		private int endOffset;
 
-		MarkAllHighlightInfo(int start, int end) {
-			startOffset = start;
+		MarkAllHighlightInfo(Position start, int end) {
+			this.start = start;
 			endOffset = end;
 		}
 
 		@Override
 		public int getStartOffset() {
-			return startOffset;
+			return start.getOffset();
 		}
 
 		@Override
