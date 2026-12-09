@@ -1021,6 +1021,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		}
 
+		// update font metrics which may be used by the child views
 		updateMetrics();
 
 	}
