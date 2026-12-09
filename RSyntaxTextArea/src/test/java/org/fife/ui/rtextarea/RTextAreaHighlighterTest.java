@@ -10,6 +10,7 @@ import java.util.List;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import javax.swing.text.View;
+import javax.swing.undo.UndoManager;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -97,6 +98,37 @@ class RTextAreaHighlighterTest extends AbstractRTextAreaTest {
 		Assertions.assertEquals(1, ranges.size());
 		DocumentRange range = ranges.getFirst();
 		Assertions.assertEquals(new DocumentRange(1, 3), range);
+	}
+
+
+	@Test
+	void testInsertingBeforeMatchAtDocumentStart() {
+		textArea.setHighlighter(h);
+		textArea.setText("needle tail");
+		SearchContext context = new SearchContext("needle");
+		context.setMarkAll(true);
+		SearchEngine.markAll(textArea, context);
+
+		textArea.insert("new ", 0);
+
+		Assertions.assertEquals(List.of(new DocumentRange(4, 10)), h.getMarkAllHighlightRanges());
+	}
+
+
+	@Test
+	void testUndoDeletionAcrossHighlightStartRestoresRange() throws BadLocationException {
+		textArea.setHighlighter(h);
+		textArea.setText("left needle tail");
+		h.addMarkAllHighlight(5, 11, new ChangeableHighlightPainter());
+		Document doc = textArea.getDocument();
+		UndoManager undoManager = new UndoManager();
+		doc.addUndoableEditListener(undoManager);
+
+		doc.remove(3, 4);
+		Assertions.assertEquals(List.of(new DocumentRange(3, 7)), h.getMarkAllHighlightRanges());
+
+		undoManager.undo();
+		Assertions.assertEquals(List.of(new DocumentRange(5, 11)), h.getMarkAllHighlightRanges());
 	}
 
 
