@@ -330,23 +330,21 @@ public class RTextAreaUI extends BasicTextAreaUI {
 	 * method is inappropriately named.  The Rectangle
 	 * returned has nothing to do with visibility.
 	 * The component must have a non-zero positive size for
-	 * this translation to be computed.
+	 * this translation to be computed.<p>
+	 *
+	 * This is overridden only to make the method visible to other classes
+	 * in this package, such as gutter components. It must not compute its
+	 * own value: the width returned must match the width
+	 * {@code BasicTextUI.getPreferredSize()} gives the root view (which
+	 * excludes the caret margin). Otherwise, the root view is resized back
+	 * and forth by 1 pixel on every layout and paint, and a wrapping view
+	 * re-wraps every line in the document each time.
 	 *
 	 * @return the bounding box for the root view
 	 */
 	@Override
 	protected Rectangle getVisibleEditorRect() {
-		Rectangle alloc = textArea.getBounds();
-		if ((alloc.width > 0) && (alloc.height > 0)) {
-			alloc.x = alloc.y = 0;
-			Insets insets = textArea.getInsets();
-			alloc.x += insets.left;
-			alloc.y += insets.top;
-			alloc.width -= insets.left + insets.right;
-			alloc.height -= insets.top + insets.bottom;
-			return alloc;
-		}
-		return null;
+		return super.getVisibleEditorRect();
 	}
 
 

@@ -7,6 +7,7 @@ package org.fife.ui.rsyntaxtextarea;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 import javax.swing.BorderFactory;
+import javax.swing.UIManager;
 import javax.swing.event.DocumentEvent;
 import javax.swing.text.*;
 
@@ -130,6 +131,20 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 	}
 
 
+	/**
+	 * Returns the width {@code BasicTextUI} reserves at the right edge of the
+	 * text area for the caret, computed the same way it does.
+	 */
+	private static int getCaretMargin(RSyntaxTextArea textArea) {
+		Object width = textArea.getClientProperty("caretWidth");
+		if (!(width instanceof Number)) {
+			width = UIManager.get("Caret.width");
+		}
+		int margin = width instanceof Number ? ((Number)width).intValue() : -1;
+		return margin >= 0 ? margin : 1;
+	}
+
+
 	private static void assertFirstWrap(String comment, String fittingText, String firstRow)
 		throws BadLocationException {
 
@@ -138,7 +153,7 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 		textArea.setBorder(null);
 		Token token = textArea.getTokenListForLine(0);
 		int width = textArea.getFontMetricsForToken(token).stringWidth(fittingText);
-		textArea.setSize(width, 120);
+		textArea.setSize(width + getCaretMargin(textArea), 120);
 		textArea.setLineWrap(true);
 
 		double firstRowY = textArea.modelToView2D(0).getY();
@@ -229,6 +244,27 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 			getRootView(textArea).getView(0);
 
 		Assertions.assertTrue(view.getPreferredSpan(View.Y_AXIS) > 0);
+	}
+
+
+	/**
+	 * Layout ({@code getPreferredSize()}) and painting/model-to-view
+	 * ({@code getVisibleEditorRect()}) must give the root view the same
+	 * width. If they differ (even by the 1px caret margin), the view's width
+	 * ping-pongs on every layout/paint cycle and every line is re-wrapped.
+	 */
+	@Test
+	void testWidthStableBetweenLayoutAndModelToView() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createWrappingTextArea();
+		WrappedSyntaxView view = (WrappedSyntaxView)textArea.getUI().
+			getRootView(textArea).getView(0);
+
+		textArea.getPreferredSize(); // Sizes the root view, as layout would
+		int widthAfterLayout = view.getWidth();
+
+		textArea.modelToView2D(0); // Sizes the root view via getVisibleEditorRect()
+		Assertions.assertEquals(widthAfterLayout, view.getWidth());
 	}
 
 
