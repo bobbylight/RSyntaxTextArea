@@ -75,6 +75,18 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 */
 	private static final int MIN_WIDTH = 20;
 
+	/**
+	 * Whether {@link #calculateBreakPosition(int, Token, float)} has been
+	 * overridden.  If it has, we can't use {@link #fitsOnOneRow(int, int)}
+	 * since the subclass may break lines differently.
+	 */
+	private final boolean breakPositionOverridden;
+
+	/**
+	 * Used by {@link #fitsOnOneRow(int, int)}.
+	 */
+	private final Segment fitSeg;
+
 
 	/**
 	 * Creates a new WrappedSyntaxView.
@@ -86,8 +98,10 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 		tempToken = new TokenImpl();
 		s = new Segment();
 		drawSeg = new Segment();
+		fitSeg = new Segment();
 		tempRect = new Rectangle();
 		lineCountTempToken = new TokenImpl();
+		breakPositionOverridden = overridesCalculateBreakPosition(getClass());
 	}
 
 
@@ -102,16 +116,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 		//System.err.println("------ beginning calculateBreakPosition() --------");
 		int p = p0;
 		RSyntaxTextArea textArea = (RSyntaxTextArea)getContainer();
-		float currentWidth = getWidth();
-		if (currentWidth==Integer.MAX_VALUE) {
-			currentWidth = getPreferredSpan(X_AXIS);
-		}
-		// Make sure width>0; this is a huge hack to fix a bug where
-		// loading text into an RTextArea before it is visible if word wrap
-		// is enabled causes an infinite loop in calculateBreakPosition()
-		// because of the 0-width!  We cannot simply check in setSize()
-		// because the width is set to 0 somewhere else too somehow...
-		currentWidth = Math.max(currentWidth, MIN_WIDTH);
+		float currentWidth = getWrapWidth();
 		Token t = tokenList;
 		while (t!=null && t.isPaintable()) {
 			float tokenWidth = t.getWidth(textArea, this, x0);
@@ -136,6 +141,83 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		//		return p;
 		return p + 1;
+	}
+
+	/**
+	 * Returns whether the text in a range of the document is guaranteed to
+	 * fit on a single row.  This is decided from upper bounds on character
+	 * widths, without tokenizing or measuring the text, so it is much faster
+	 * than {@link #calculateBreakPosition(int, Token, float)}.  It
+	 * returns {@code false} whenever it can't be sure; the caller should then
+	 * measure the line.
+	 *
+	 * @param p0 The start offset of the text.
+	 * @param p1 The end offset of the text (exclusive), not including the
+	 *        line's newline.
+	 * @return Whether the text is guaranteed to fit on one row.
+	 */
+	boolean fitsOnOneRow(int p0, int p1) {
+
+		if (breakPositionOverridden) {
+			return false;
+		}
+		RSyntaxTextArea textArea = (RSyntaxTextArea)getContainer();
+		if (textArea == null) {
+			return false;
+		}
+
+		// Lines are measured from x == 0, which may be left of tabBase
+		TextWidthUpperBound bound = TextWidthUpperBound.create(textArea,
+			tabSize + Math.max(0, tabBase));
+		if (bound == null) {
+			return false;
+		}
+
+		try {
+			getDocument().getText(p0, p1 - p0, fitSeg);
+		} catch (BadLocationException ble) { // Never happens
+			return false;
+		}
+
+		float available = getWrapWidth();
+		return bound.getUpperBound(fitSeg, available) <= available;
+	}
+
+	/**
+	 * Returns whether a class overrides
+	 * {@link #calculateBreakPosition(int, Token, float)}.
+	 *
+	 * @param clazz The class, which is this class or a subclass.
+	 * @return Whether the method is overridden.
+	 */
+	private static boolean overridesCalculateBreakPosition(Class<?> clazz) {
+		for (Class<?> c = clazz; c != WrappedSyntaxView.class; c = c.getSuperclass()) {
+			try {
+				c.getDeclaredMethod("calculateBreakPosition", int.class, Token.class, float.class);
+				return true;
+			} catch (NoSuchMethodException e) {
+				// Keep looking up the hierarchy
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Returns the width available for each row of wrapped text.
+	 *
+	 * @return The width.
+	 */
+	private float getWrapWidth() {
+		float width = getWidth();
+		if (width==Integer.MAX_VALUE) {
+			width = getPreferredSpan(X_AXIS);
+		}
+		// Make sure width>0; this is a huge hack to fix a bug where
+		// loading text into an RTextArea before it is visible if word wrap
+		// is enabled causes an infinite loop in calculateBreakPosition()
+		// because of the 0-width!  We cannot simply check in setSize()
+		// because the width is set to 0 somewhere else too somehow...
+		return Math.max(width, MIN_WIDTH);
 	}
 
 	private static int findBreakInToken(Token token, int fitOffset) {
@@ -1118,6 +1200,12 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			int nlines = 0;
 			int startOffset = getStartOffset();
 			int p1 = getEndOffset();
+
+			// Most lines in most documents are short enough that they
+			// obviously fit; skip tokenizing and measuring them.
+			if (fitsOnOneRow(startOffset, p1 - 1)) {
+				return 1;
+			}
 
 			// Get the token list for this line so we don't have to keep
 			// recomputing it if this logical line spans multiple physical

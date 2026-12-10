@@ -12,6 +12,7 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.text.*;
 
 import org.fife.ui.SwingRunnerExtension;
+import org.fife.ui.rtextarea.RTextAreaUI;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -397,5 +398,177 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 		Rectangle r = new Rectangle(0, 0, 100, 100);
 		view.yForLine(r, 0);
+	}
+
+
+	@Test
+	void testFitsOnOneRow_shortAsciiLine() {
+		RSyntaxTextArea textArea = createRowCountTextArea("abc", false, false);
+		Assertions.assertTrue(getView(textArea).fitsOnOneRow(0, 3));
+	}
+
+
+	@Test
+	void testFitsOnOneRow_lineTooLong() {
+		String text = repeat("x", 500);
+		RSyntaxTextArea textArea = createRowCountTextArea(text, false, false);
+		Assertions.assertFalse(getView(textArea).fitsOnOneRow(0, text.length()));
+	}
+
+
+	@Test
+	void testFitsOnOneRow_unusuallyWideChars() {
+		// U+FDFD is one of the widest glyphs in Unicode; U+12000 is cuneiform
+		for (String text : new String[] { "a﷽", "a𒀀" }) {
+			RSyntaxTextArea textArea = createRowCountTextArea(text, false, false);
+			Assertions.assertFalse(getView(textArea).fitsOnOneRow(0, text.length()), text);
+		}
+	}
+
+
+	@Test
+	void testFitsOnOneRow_calculateBreakPositionOverridden() {
+		RSyntaxTextArea textArea = createRowCountTextArea("abc", false, true);
+		Assertions.assertFalse(getView(textArea).fitsOnOneRow(0, 3));
+	}
+
+
+	/**
+	 * The {@code fitsOnOneRow()} shortcut must never change the number of rows
+	 * a line wraps to.  This compares the row count of each line against a
+	 * view that always tokenizes and measures each line.
+	 */
+	@Test
+	void testRowCountsMatchFullMeasurement() {
+		assertRowCountsMatchFullMeasurement(false);
+	}
+
+
+	/**
+	 * Like {@link #testRowCountsMatchFullMeasurement()}, but some token types
+	 * are rendered in a larger, bold font.
+	 */
+	@Test
+	void testRowCountsMatchFullMeasurement_largerFontForSomeTokens() {
+		assertRowCountsMatchFullMeasurement(true);
+	}
+
+
+	private static void assertRowCountsMatchFullMeasurement(boolean largerKeywordFont) {
+
+		String[] samples = {
+			"x", "ab cd ", "public ", "\tx", "\t\tab ", "工", "工中 ",
+			"𠀀", // U+20000, a CJK Extension B character
+			"😀 ", // An emoji
+			"a\t工\t11796 ", // Like the file in issue #736
+		};
+		StringBuilder sb = new StringBuilder();
+		for (String sample : samples) {
+			for (int count = 0; count <= 40; count++) {
+				sb.append(repeat(sample, count)).append('\n');
+			}
+		}
+		String text = sb.toString();
+
+		RSyntaxTextArea textArea = createRowCountTextArea(text, largerKeywordFont, false);
+		RSyntaxTextArea reference = createRowCountTextArea(text, largerKeywordFont, true);
+		WrappedSyntaxView view = getView(textArea);
+		WrappedSyntaxView referenceView = getView(reference);
+
+		int shortcutCount = 0;
+		int multiRowCount = 0;
+		for (int i = 0; i < view.getViewCount(); i++) {
+			int rows = getRowCount(textArea, view, i);
+			Element line = textArea.getDocument().getDefaultRootElement().getElement(i);
+			int lineIndex = i;
+			Assertions.assertEquals(getRowCount(reference, referenceView, i), rows,
+				() -> "Row count differs for line " + lineIndex + ": '" +
+					text.substring(line.getStartOffset(), line.getEndOffset() - 1) + "'");
+			if (view.fitsOnOneRow(line.getStartOffset(), line.getEndOffset() - 1)) {
+				shortcutCount++;
+			}
+			if (rows > 1) {
+				multiRowCount++;
+			}
+		}
+
+		// Sanity checks that both code paths were exercised
+		Assertions.assertTrue(shortcutCount > 0, "Shortcut never used");
+		Assertions.assertTrue(multiRowCount > 0, "No lines wrapped");
+	}
+
+
+	/**
+	 * Creates a wrapping text area for row count tests.
+	 *
+	 * @param text The text.
+	 * @param largerKeywordFont Whether to render keywords in a larger, bold
+	 *        font.
+	 * @param alwaysMeasure If {@code true}, the view will override
+	 *        {@code calculateBreakPosition()}, which turns off the
+	 *        {@code fitsOnOneRow()} shortcut.
+	 * @return The text area.
+	 */
+	private static RSyntaxTextArea createRowCountTextArea(String text,
+			boolean largerKeywordFont, boolean alwaysMeasure) {
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea() {
+			@Override
+			public Graphics getGraphics() {
+				return createTestGraphics();
+			}
+
+			@Override
+			protected RTextAreaUI createRTextAreaUI() {
+				return new RSyntaxTextAreaUI(this) {
+					@Override
+					public View create(Element elem) {
+						if (!alwaysMeasure || !getRTextArea().getLineWrap()) {
+							return super.create(elem);
+						}
+						return new WrappedSyntaxView(elem) {
+							@Override
+							protected int calculateBreakPosition(int p0, Token tokenList, float x0) {
+								return super.calculateBreakPosition(p0, tokenList, x0);
+							}
+						};
+					}
+				};
+			}
+		};
+
+		textArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVA);
+		textArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
+		if (largerKeywordFont) {
+			SyntaxScheme scheme = (SyntaxScheme)textArea.getSyntaxScheme().clone();
+			scheme.getStyle(TokenTypes.RESERVED_WORD).font =
+				new Font(Font.SERIF, Font.BOLD, 22);
+			textArea.setSyntaxScheme(scheme);
+		}
+		textArea.setBorder(null);
+		textArea.setBounds(0, 0, 300, 800);
+		textArea.setLineWrap(true);
+		textArea.addNotify();
+		textArea.setText(text);
+
+		// Size the view as layout would, so row counts are computed
+		textArea.getPreferredSize();
+		return textArea;
+	}
+
+
+	private static int getRowCount(RSyntaxTextArea textArea, WrappedSyntaxView view, int line) {
+		return Math.round(view.getView(line).getPreferredSpan(View.Y_AXIS) /
+			textArea.getLineHeight());
+	}
+
+
+	private static WrappedSyntaxView getView(RSyntaxTextArea textArea) {
+		return (WrappedSyntaxView)textArea.getUI().getRootView(textArea).getView(0);
+	}
+
+
+	private static String repeat(String s, int count) {
+		return s.repeat(count);
 	}
 }
