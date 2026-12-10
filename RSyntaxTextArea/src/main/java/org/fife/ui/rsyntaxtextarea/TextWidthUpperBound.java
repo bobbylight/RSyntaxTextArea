@@ -84,8 +84,26 @@ final class TextWidthUpperBound {
 	 * @param text The text, which should not include a newline.
 	 * @return The upper bound.  This is {@code Float.POSITIVE_INFINITY} if
 	 *         the text contains a character whose width can't be bounded.
+	 * @see #getUpperBound(Segment, float)
 	 */
 	float getUpperBound(Segment text) {
+		return getUpperBound(text, Float.POSITIVE_INFINITY);
+	}
+
+
+	/**
+	 * Returns an upper bound on the width of text, stopping early once it
+	 * exceeds a limit.  This is faster than {@link #getUpperBound(Segment)}
+	 * when the caller only needs to know whether text fits within a width.
+	 *
+	 * @param text The text, which should not include a newline.
+	 * @param limit If the bound is found to exceed this value, computation
+	 *        stops early and {@code Float.POSITIVE_INFINITY} is returned.
+	 * @return The upper bound.  This is {@code Float.POSITIVE_INFINITY} if
+	 *         it exceeds {@code limit}, or if the text contains a character
+	 *         whose width can't be bounded.
+	 */
+	float getUpperBound(Segment text, float limit) {
 
 		float width = 0;
 		char[] array = text.array;
@@ -108,6 +126,9 @@ final class TextWidthUpperBound {
 			}
 			else {
 				width += maxNonAsciiAdvance;
+			}
+			if (width > limit) {
+				return Float.POSITIVE_INFINITY;
 			}
 		}
 

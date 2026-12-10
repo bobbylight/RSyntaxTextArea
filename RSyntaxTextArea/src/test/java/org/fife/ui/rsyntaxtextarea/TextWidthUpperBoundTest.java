@@ -147,6 +147,19 @@ class TextWidthUpperBoundTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testGetUpperBound_limit() {
+		TextWidthUpperBound bound = createBound(false);
+		String text = "abcde";
+		float width = getUpperBound(bound, text);
+
+		Assertions.assertEquals(width, bound.getUpperBound(new Segment(text.toCharArray(),
+			0, text.length()), width)); // Bound equal to limit is fine
+		Assertions.assertEquals(Float.POSITIVE_INFINITY, bound.getUpperBound(
+			new Segment(text.toCharArray(), 0, text.length()), width - 1));
+	}
+
+
+	@Test
 	void testGetUpperBound_segmentWithOffset() {
 		TextWidthUpperBound bound = createBound(false);
 		char[] array = ("\t\t" + "xyz" + CJK + "\t\t").toCharArray();
