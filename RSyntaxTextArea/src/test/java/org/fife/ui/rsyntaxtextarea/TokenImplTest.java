@@ -334,4 +334,83 @@ class TokenImplTest {
 		TokenImpl token = new TokenImpl(ch, 0, 2, 0, TokenTypes.RESERVED_WORD, 0);
 		Assertions.assertFalse(token.isComment());
 	}
+
+	@Test
+	void testMakeStartAt_nonZeroArrayAndDocumentOffsets() {
+		TokenImpl token = new TokenImpl("xyyieldz".toCharArray(), 2, 6,
+			100, TokenTypes.IDENTIFIER, 0);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> token.makeStartAt(99));
+		Assertions.assertThrows(IllegalArgumentException.class, () -> token.makeStartAt(105));
+		token.makeStartAt(102);
+		Assertions.assertEquals("eld", token.getLexeme());
+		Assertions.assertEquals(102, token.getOffset());
+		Assertions.assertEquals(105, token.getEndOffset());
+		Assertions.assertEquals(4, token.documentToToken(102));
+		Assertions.assertEquals(102, token.tokenToDocument(4));
+	}
+
+
+	@Test
+	void testMoveOffset_boundaries() {
+		TokenImpl token = new TokenImpl("yield".toCharArray(), 0, 4,
+			100, TokenTypes.IDENTIFIER, 0);
+		Assertions.assertThrows(IllegalArgumentException.class, () -> token.moveOffset(-1));
+		Assertions.assertThrows(IllegalArgumentException.class, () -> token.moveOffset(6));
+		token.moveOffset(0);
+		Assertions.assertEquals("yield", token.getLexeme());
+		token.moveOffset(2);
+		Assertions.assertEquals("eld", token.getLexeme());
+		token.moveOffset(3);
+		Assertions.assertEquals(0, token.length());
+		Assertions.assertEquals(105, token.getOffset());
+	}
+
+
+	@Test
+	void testEqualsAndHashCode_tokenMetadata() {
+		TokenImpl token = new TokenImpl("yield".toCharArray(), 0, 4,
+			100, TokenTypes.IDENTIFIER, 0);
+		TokenImpl copy = new TokenImpl(token);
+		Assertions.assertEquals(token, token);
+		Assertions.assertNotEquals(token, "yield");
+		Assertions.assertEquals(token, copy);
+		Assertions.assertEquals(token.hashCode(), copy.hashCode());
+		copy.setHyperlink(true);
+		Assertions.assertNotEquals(token, copy);
+		copy.setHyperlink(false);
+		copy.setLanguageIndex(1);
+		Assertions.assertNotEquals(token, copy);
+		copy.setLanguageIndex(0);
+		copy.setType(TokenTypes.RESERVED_WORD);
+		Assertions.assertNotEquals(token, copy);
+		copy.setType(TokenTypes.IDENTIFIER);
+		copy.setOffset(101);
+		Assertions.assertNotEquals(token, copy);
+		Assertions.assertEquals(new TokenImpl(), new TokenImpl());
+		Assertions.assertEquals(new TokenImpl().hashCode(), new TokenImpl().hashCode());
+	}
+
+
+	@Test
+	void testGetLastNonCommentNonWhitespaceToken() {
+		TokenImpl first = createTokenList(TokenTypes.IDENTIFIER, TokenTypes.RESERVED_WORD,
+			TokenTypes.WHITESPACE, TokenTypes.COMMENT_DOCUMENTATION, TokenTypes.COMMENT_EOL,
+			TokenTypes.COMMENT_MULTILINE, TokenTypes.COMMENT_KEYWORD, TokenTypes.COMMENT_MARKUP,
+			TokenTypes.NULL);
+		Assertions.assertSame(first.getNextToken(), first.getLastNonCommentNonWhitespaceToken());
+		Assertions.assertNull(first.getNextToken().getNextToken().getLastNonCommentNonWhitespaceToken());
+		Assertions.assertNull(new TokenImpl().getLastNonCommentNonWhitespaceToken());
+	}
+
+
+	@Test
+	void testStartsWith_nonZeroArrayOffset() {
+		TokenImpl token = new TokenImpl("xyyieldz".toCharArray(), 2, 6,
+			100, TokenTypes.IDENTIFIER, 0);
+		Assertions.assertTrue(token.startsWith("yi".toCharArray()));
+		Assertions.assertTrue(token.startsWith("yield".toCharArray()));
+		Assertions.assertFalse(token.startsWith("ya".toCharArray()));
+		Assertions.assertFalse(token.startsWith("yields".toCharArray()));
+		Assertions.assertTrue(token.startsWith(new char[0]));
+	}
 }
