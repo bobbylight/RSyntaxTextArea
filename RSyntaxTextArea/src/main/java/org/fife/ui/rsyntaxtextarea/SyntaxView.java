@@ -552,7 +552,8 @@ public class SyntaxView extends View implements TabExpander,
 				int hiddenCount = fm.getHiddenLineCountAbove(line);
 				line -= hiddenCount;
 			}
-			r = new Rectangle2D.Float((float) alloc.getX(), (float) (alloc.getY() + line*lineHeight),
+			float lineY = (float) (alloc.getY() + line * lineHeight);
+			r = new Rectangle2D.Float((float) alloc.getX(), lineY,
 				(float) alloc.getWidth(), lineHeight);
 		}
 		return r;
