@@ -5,9 +5,12 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.util.Random;
 import javax.swing.*;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.Document;
 import javax.swing.text.Position;
+import javax.swing.text.View;
 
 import org.fife.ui.SwingRunnerExtension;
 import org.junit.jupiter.api.Assertions;
@@ -400,5 +403,297 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 			tokenListCount++;
 			return super.getTokenListForLine(line);
 		}
+	}
+
+
+	/**
+	 * Asserts that a view's preferred width is that of its longest line,
+	 * measuring every line from scratch.
+	 */
+	private static void assertPreferredWidthIsLongestLine(RSyntaxTextArea textArea, String message) {
+		SyntaxView view = (SyntaxView)textArea.getUI().getRootView(textArea).getView(0);
+		RSyntaxDocument doc = (RSyntaxDocument)textArea.getDocument();
+		float longest = 0;
+		for (int i = 0; i < doc.getDefaultRootElement().getElementCount(); i++) {
+			Token tokens = doc.getTokenListForLine(i);
+			longest = Math.max(longest, RSyntaxUtilities.getTokenListWidth(tokens, textArea, view));
+		}
+		float expected = longest + textArea.getRightHandSideCorrection();
+		Assertions.assertEquals(expected, view.getPreferredSpan(View.X_AXIS), 0.001f, message);
+	}
+
+
+	private static float getPreferredWidth(RSyntaxTextArea textArea) {
+		return textArea.getUI().getRootView(textArea).getView(0).getPreferredSpan(View.X_AXIS);
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_typingOnLongestLine() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+		float before = getPreferredWidth(textArea);
+
+		textArea.getDocument().insertString(textArea.getLineEndOffset(1) - 1, " grows", null);
+
+		Assertions.assertTrue(getPreferredWidth(textArea) > before);
+		assertPreferredWidthIsLongestLine(textArea, "After typing on the longest line");
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_typingOnOtherLine() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+		float before = getPreferredWidth(textArea);
+
+		// Still not the longest
+		textArea.getDocument().insertString(textArea.getLineEndOffset(0) - 1, "er", null);
+		Assertions.assertEquals(before, getPreferredWidth(textArea), 0.001f);
+
+		// Now the longest
+		textArea.getDocument().insertString(textArea.getLineEndOffset(0) - 1, " and now the longest", null);
+		Assertions.assertTrue(getPreferredWidth(textArea) > before);
+		assertPreferredWidthIsLongestLine(textArea, "After another line becomes the longest");
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_deletingFromLongestLine() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+		Document doc = textArea.getDocument();
+
+		// Still the longest
+		doc.remove(textArea.getLineStartOffset(1), 4);
+		assertPreferredWidthIsLongestLine(textArea, "After deleting from the longest line");
+
+		// Now "medium line" is the longest
+		doc.remove(textArea.getLineStartOffset(1), 6);
+		assertPreferredWidthIsLongestLine(textArea, "After the longest line becomes shorter than another");
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_removingLongestLine() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+		float before = getPreferredWidth(textArea);
+
+		textArea.getDocument().remove(textArea.getLineStartOffset(1),
+			textArea.getLineStartOffset(2) - textArea.getLineStartOffset(1));
+
+		Assertions.assertTrue(getPreferredWidth(textArea) < before);
+		assertPreferredWidthIsLongestLine(textArea, "After removing the longest line");
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_splittingAndJoiningLongestLine() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+		Document doc = textArea.getDocument();
+		float before = getPreferredWidth(textArea);
+
+		int split = textArea.getLineStartOffset(1) + 4;
+		doc.insertString(split, "\n", null);
+		Assertions.assertTrue(getPreferredWidth(textArea) < before);
+		assertPreferredWidthIsLongestLine(textArea, "After splitting the longest line");
+
+		doc.remove(split, 1);
+		Assertions.assertEquals(before, getPreferredWidth(textArea), 0.001f);
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_pastingLines() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+
+		textArea.getDocument().insertString(textArea.getLineStartOffset(1),
+			"one\na new line that is longer than the others\ntwo\n", null);
+
+		assertPreferredWidthIsLongestLine(textArea, "After pasting lines");
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_removingAllText() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+
+		textArea.getDocument().remove(0, textArea.getDocument().getLength());
+
+		Assertions.assertEquals(textArea.getRightHandSideCorrection(), getPreferredWidth(textArea), 0.001f);
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_undoAndRedo() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+		textArea.discardAllEdits();
+		float before = getPreferredWidth(textArea);
+
+		int start = textArea.getLineStartOffset(1);
+		textArea.getDocument().remove(start, textArea.getLineStartOffset(2) - start);
+		float afterRemove = getPreferredWidth(textArea);
+		Assertions.assertTrue(afterRemove < before);
+
+		textArea.undoLastAction();
+		Assertions.assertEquals(before, getPreferredWidth(textArea), 0.001f);
+
+		textArea.redoLastAction();
+		Assertions.assertEquals(afterRemove, getPreferredWidth(textArea), 0.001f);
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_fontGetsSmaller() {
+
+		RSyntaxTextArea textArea = createTextArea("short\nthe longest line\nmedium line");
+		textArea.addNotify(); // setFont() only refreshes font metrics if displayable
+		Font font = textArea.getFont();
+		float before = getPreferredWidth(textArea);
+
+		textArea.setFont(font.deriveFont(font.getSize2D() / 2));
+
+		Assertions.assertTrue(getPreferredWidth(textArea) < before);
+		assertPreferredWidthIsLongestLine(textArea, "After making the font smaller");
+	}
+
+
+	@Test
+	void testGetPreferredSpan_x_randomEdits() throws BadLocationException {
+
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < 40; i++) {
+			sb.append("int value").append(i).append(" = ").append("x".repeat(i % 7 * 5)).append(";\n");
+		}
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, sb.toString());
+		String[] inserts = { "a", "word ", "\n", "\t", "several words of text", "two\nlines", "x\ny\nz\n" };
+		assertRandomEdits(textArea, inserts);
+	}
+
+
+	/**
+	 * Like {@link #testGetPreferredSpan_x_randomEdits()}, but with CJK text
+	 * and keywords in a larger font.  Upper bounds on these lines' widths are
+	 * much looser than for ASCII text in a single font, so more lines are
+	 * left unmeasured or measured late.
+	 */
+	@Test
+	void testGetPreferredSpan_x_randomEdits_cjkAndLargerFontForSomeTokens()
+			throws BadLocationException {
+
+		String cjk = "\u5DE5"; // CJK character
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < 40; i++) {
+			sb.append("int value").append(i).append(" = ").append(cjk.repeat(i % 7 * 3)).append(";\n");
+		}
+		RSyntaxTextArea textArea = createLongestLineTextArea(
+			new RSyntaxDocument(SyntaxConstants.SYNTAX_STYLE_JAVA), true);
+		textArea.setText(sb.toString());
+		String[] inserts = { "a", "public ", "\n", "\t", "\u5DE5\u5DE5\u5DE5", // CJK characters
+			"\uD840\uDC00", // U+20000, a CJK Extension B character
+			"public static final", "two\nlines", "x\ny\nz\n" };
+		assertRandomEdits(textArea, inserts);
+	}
+
+
+	private static void assertRandomEdits(RSyntaxTextArea textArea, String[] inserts)
+			throws BadLocationException {
+
+		Document doc = textArea.getDocument();
+		Random random = new Random(42);
+		for (int i = 0; i < 300; i++) {
+			int length = doc.getLength();
+			String description;
+			if (length > 0 && random.nextBoolean()) {
+				int offs = random.nextInt(length);
+				int count = 1 + random.nextInt(Math.min(length - offs, random.nextBoolean() ? 3 : 60));
+				doc.remove(offs, count);
+				description = "remove(" + offs + ", " + count + ")";
+			}
+			else {
+				int offs = random.nextInt(length + 1);
+				String text = inserts[random.nextInt(inserts.length)];
+				doc.insertString(offs, text, null);
+				description = "insertString(" + offs + ", \"" + text + "\")";
+			}
+			assertPreferredWidthIsLongestLine(textArea, "After edit " + i + ": " + description);
+		}
+	}
+
+
+	@Test
+	void testEdit_typingOnShortLineMeasuresNoLines() throws BadLocationException {
+
+		CountingDocument doc = new CountingDocument();
+		RSyntaxTextArea textArea = createLongestLineTextArea(doc, false);
+		textArea.getPreferredSize(); // Lay out the view, as Swing would
+		textArea.setText(getManyShortLinesAndOneLongLine());
+
+		doc.tokenListCount = 0;
+		doc.insertString(textArea.getLineStartOffset(10), "x", null);
+
+		Assertions.assertEquals(0, doc.tokenListCount);
+		assertLongestLineWidthIsMax(textArea);
+	}
+
+
+	@Test
+	void testEdit_deletingFromLongestLineMeasuresFewLines() throws BadLocationException {
+
+		CountingDocument doc = new CountingDocument();
+		RSyntaxTextArea textArea = createLongestLineTextArea(doc, false);
+		textArea.getPreferredSize(); // Lay out the view, as Swing would
+		textArea.setText(getManyShortLinesAndOneLongLine());
+
+		int longest = textArea.getLineCount() - 2; // The last line is empty
+		for (int i = 0; i < 5; i++) {
+			doc.tokenListCount = 0;
+			doc.remove(textArea.getLineEndOffset(longest) - 2, 1);
+			Assertions.assertTrue(doc.tokenListCount < 10,
+				"Too many lines measured: " + doc.tokenListCount);
+			assertLongestLineWidthIsMax(textArea);
+		}
+	}
+
+
+	/**
+	 * Removing the longest line may measure many lines, since none of the
+	 * others were measured yet.  Those widths are then cached, so removing
+	 * the next longest line doesn't measure them again.
+	 */
+	@Test
+	void testEdit_removingLongestLinesMeasuresEachLineAtMostOnce() throws BadLocationException {
+
+		CountingDocument doc = new CountingDocument();
+		RSyntaxTextArea textArea = createLongestLineTextArea(doc, false);
+		textArea.getPreferredSize(); // Lay out the view, as Swing would
+		textArea.setText(getManyShortLinesAndOneLongLine());
+
+		for (int i = 0; i < 5; i++) {
+			int longest = getLongestLine(textArea);
+			doc.tokenListCount = 0;
+			textArea.replaceRange("", textArea.getLineStartOffset(longest),
+				textArea.getLineEndOffset(longest));
+			if (i > 0) {
+				Assertions.assertTrue(doc.tokenListCount < 10,
+					"Too many lines measured on removal " + i + ": " + doc.tokenListCount);
+			}
+			assertLongestLineWidthIsMax(textArea);
+		}
+	}
+
+
+	private static String getManyShortLinesAndOneLongLine() {
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < 1000; i++) {
+			sb.append("short line ").append(i).append('\n');
+		}
+		sb.append("a much, much longer line than all of the others\n");
+		return sb.toString();
 	}
 }
