@@ -221,4 +221,184 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 		SyntaxView view = (SyntaxView) textArea.getUI().getRootView(textArea).getView(0);
 		view.paint(createTestGraphics(), textArea.getVisibleRect());
 	}
+
+
+	/**
+	 * Skipping lines that can't be the longest must never change the longest
+	 * line's width.  This checks it against measuring every line.
+	 */
+	@Test
+	void testLongestLineWidth_matchesFullMeasurement() throws BadLocationException {
+		assertLongestLineWidthMatchesFullMeasurement(false);
+	}
+
+
+	/**
+	 * Like {@link #testLongestLineWidth_matchesFullMeasurement()}, but some
+	 * token types are rendered in a larger, bold font.
+	 */
+	@Test
+	void testLongestLineWidth_matchesFullMeasurement_largerFontForSomeTokens()
+			throws BadLocationException {
+		assertLongestLineWidthMatchesFullMeasurement(true);
+	}
+
+
+	/**
+	 * The line with the largest width bound is measured first.  Here that's
+	 * the CJK line (non-ASCII chars get a generous bound), but the ASCII line
+	 * is really longer, so it must still be measured.
+	 */
+	@Test
+	void testLongestLineWidth_longestLineDoesNotHaveLargestBound() {
+
+		String cjkLine = "工".repeat(20);
+		String asciiLine = "x".repeat(40);
+
+		for (String text : new String[] {
+				cjkLine + "\n" + asciiLine + "\n",
+				asciiLine + "\n" + cjkLine + "\n" }) {
+			RSyntaxTextArea textArea = createLongestLineTextArea(
+				new RSyntaxDocument(SyntaxConstants.SYNTAX_STYLE_NONE), false);
+			textArea.setText(text);
+			assertLongestLineWidthIsMax(textArea);
+		}
+	}
+
+
+	@Test
+	void testLongestLineWidth_skipsLinesThatCannotBeLongest() {
+
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < 1000; i++) {
+			sb.append("short line ").append(i).append('\n');
+		}
+		sb.append("a much, much longer line than all of the others\n");
+
+		CountingDocument doc = new CountingDocument();
+		RSyntaxTextArea textArea = createLongestLineTextArea(doc, false);
+		// Lay out the view, as Swing does before text is loaded into a
+		// visible text area
+		textArea.getPreferredSize();
+		doc.tokenListCount = 0;
+		textArea.setText(sb.toString());
+
+		Assertions.assertTrue(doc.tokenListCount < 100,
+			"Too many lines measured: " + doc.tokenListCount);
+		assertLongestLineWidthIsMax(textArea);
+	}
+
+
+	private static void assertLongestLineWidthMatchesFullMeasurement(
+			boolean largerKeywordFont) throws BadLocationException {
+
+		// The longest line is not the one with the most chars, and is in
+		// the middle of the document
+		String[] samples = {
+			"x", "ab cd ", "public ", "\tx",
+			"\u5DE5", // CJK character
+			"\uD840\uDC00", // U+20000, a CJK Extension B character
+			"\uD83D\uDE00 ", // An emoji
+			"a\t\u5DE5\t11796 ", // Like the file in issue #736
+		};
+		StringBuilder sb = new StringBuilder();
+		for (int count = 0; count <= 20; count++) {
+			for (String sample : samples) {
+				sb.append(sample.repeat(count)).append('\n');
+			}
+		}
+
+		RSyntaxTextArea textArea = createLongestLineTextArea(
+			new RSyntaxDocument(SyntaxConstants.SYNTAX_STYLE_JAVA), largerKeywordFont);
+
+		// Initial text
+		textArea.setText(sb.toString());
+		assertLongestLineWidthIsMax(textArea);
+
+		// Pasting many lines in the middle
+		String pasted = sb.toString().replace("x", "xx");
+		textArea.insert(pasted, textArea.getLineStartOffset(textArea.getLineCount() / 2));
+		assertLongestLineWidthIsMax(textArea);
+
+		// Removing the longest line forces a recalculation
+		int longest = getLongestLine(textArea);
+		textArea.replaceRange("", textArea.getLineStartOffset(longest),
+			textArea.getLineEndOffset(longest));
+		assertLongestLineWidthIsMax(textArea);
+	}
+
+
+	private static void assertLongestLineWidthIsMax(RSyntaxTextArea textArea) {
+		// Lay out the view as Swing would.  This matters since inserting some
+		// text (e.g. supplementary characters) makes Swing rebuild the views,
+		// and a new view computes its longest line when it is first sized.
+		textArea.getPreferredSize();
+		SyntaxView view = getView(textArea);
+		float max = getLineWidth(textArea, getLongestLine(textArea));
+		Assertions.assertEquals(max, view.getLongLineWidth(), 0.001f);
+	}
+
+
+	private static RSyntaxTextArea createLongestLineTextArea(RSyntaxDocument doc,
+			boolean largerKeywordFont) {
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea(doc) {
+			@Override
+			public Graphics getGraphics() {
+				return createTestGraphics();
+			}
+		};
+
+		// Font metrics are only refreshed once the text area is displayable
+		textArea.addNotify();
+		textArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
+		if (largerKeywordFont) {
+			SyntaxScheme scheme = (SyntaxScheme)textArea.getSyntaxScheme().clone();
+			scheme.getStyle(TokenTypes.RESERVED_WORD).font =
+				new Font(Font.SERIF, Font.BOLD, 22);
+			textArea.setSyntaxScheme(scheme);
+		}
+		return textArea;
+	}
+
+
+	private static int getLongestLine(RSyntaxTextArea textArea) {
+		int longest = 0;
+		for (int i = 1; i < textArea.getLineCount(); i++) {
+			if (getLineWidth(textArea, i) > getLineWidth(textArea, longest)) {
+				longest = i;
+			}
+		}
+		return longest;
+	}
+
+
+	private static float getLineWidth(RSyntaxTextArea textArea, int line) {
+		return RSyntaxUtilities.getTokenListWidth(textArea.getTokenListForLine(line),
+			textArea, getView(textArea));
+	}
+
+
+	private static SyntaxView getView(RSyntaxTextArea textArea) {
+		return (SyntaxView)textArea.getUI().getRootView(textArea).getView(0);
+	}
+
+
+	/**
+	 * Counts how many lines are tokenized, which is done to measure them.
+	 */
+	private static class CountingDocument extends RSyntaxDocument {
+
+		private int tokenListCount;
+
+		CountingDocument() {
+			super(SyntaxConstants.SYNTAX_STYLE_NONE);
+		}
+
+		@Override
+		public Token getTokenListForLine(int line) {
+			tokenListCount++;
+			return super.getTokenListForLine(line);
+		}
+	}
 }

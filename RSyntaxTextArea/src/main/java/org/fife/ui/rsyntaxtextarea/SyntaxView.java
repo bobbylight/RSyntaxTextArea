@@ -100,16 +100,7 @@ public class SyntaxView extends View implements TabExpander,
 		font = c.getFont();
 		metrics = c.getFontMetrics(font);
 		tabSize = (float) getTabSize() * SwingUtils.charWidth(metrics, ' ');
-		Element lines = getElement();
-		int n = lines.getElementCount();
-		for (int i=0; i<n; i++) {
-			Element line = lines.getElement(i);
-			float w = getLineWidth(i);
-			if (w > longLineWidth) {
-				longLineWidth = w;
-				longLine = line;
-			}
-		}
+		possiblyUpdateLongLines(0, getElement().getElementCount());
 	}
 
 
@@ -333,6 +324,17 @@ public class SyntaxView extends View implements TabExpander,
 	 */
 	private float getEOLMarkerWidth(RSyntaxTextArea textArea) {
 		return metrics.stringWidth(textArea.getEOLMarker());
+	}
+
+
+	/**
+	 * Returns the width of the longest line.  This is package-private for
+	 * unit tests.
+	 *
+	 * @return The width of the longest line.
+	 */
+	float getLongLineWidth() {
+		return longLineWidth;
 	}
 
 
@@ -838,6 +840,66 @@ public class SyntaxView extends View implements TabExpander,
 
 
 	/**
+	 * If any line in a range is longer than the current longest line, then
+	 * the longest line is updated.<p>
+	 *
+	 * Measuring lines is expensive, so this first computes a cheap upper
+	 * bound on each line's width, and only measures the lines that could be
+	 * wider than the longest line found so far.  The line with the largest
+	 * bound is measured first, since it's likely the longest, so that most
+	 * other lines can be skipped.
+	 *
+	 * @param firstLine The first line in the range.
+	 * @param count The number of lines in the range.
+	 * @return <code>true</code> iff the current longest line was updated.
+	 */
+	private boolean possiblyUpdateLongLines(int firstLine, int count) {
+
+		Element lines = getElement();
+		boolean updated = false;
+
+		// Lines are measured from x == 0, which may be left of tabBase, and
+		// nextTabStop() adds an extra pixel per tab.
+		TextWidthUpperBound bound = TextWidthUpperBound.create(
+			(RSyntaxTextArea)getContainer(), tabSize + 1 + Math.max(0, tabBase));
+		if (bound == null || count <= 1) {
+			for (int i = firstLine; i < firstLine + count; i++) {
+				updated |= possiblyUpdateLongLine(lines.getElement(i), i);
+			}
+			return updated;
+		}
+
+		float[] upperBounds = new float[count];
+		int widest = 0;
+		Document doc = getDocument();
+		Segment seg = new Segment();
+		for (int i = 0; i < count; i++) {
+			Element line = lines.getElement(firstLine + i);
+			int start = line.getStartOffset();
+			try {
+				doc.getText(start, line.getEndOffset() - 1 - start, seg);
+				upperBounds[i] = bound.getUpperBound(seg);
+			} catch (BadLocationException ble) { // Never happens
+				upperBounds[i] = Float.POSITIVE_INFINITY;
+			}
+			if (upperBounds[i] > upperBounds[widest]) {
+				widest = i;
+			}
+		}
+
+		updated = possiblyUpdateLongLine(lines.getElement(firstLine + widest),
+			firstLine + widest);
+		for (int i = 0; i < count; i++) {
+			if (i != widest && upperBounds[i] > longLineWidth) {
+				updated |= possiblyUpdateLongLine(lines.getElement(firstLine + i),
+					firstLine + i);
+			}
+		}
+		return updated;
+	}
+
+
+	/**
 	 * Gives notification that something was removed from the document
 	 * in a location that this view is responsible for.
 	 *
@@ -878,9 +940,7 @@ public class SyntaxView extends View implements TabExpander,
 			// lines were added or removed...
 			if (added != null) {
 				int addedAt = ec.getIndex(); // FIXME: Is this correct?????
-				for (int i = 0; i < added.length; i++) {
-					possiblyUpdateLongLine(added[i], addedAt+i);
-				}
+				possiblyUpdateLongLines(addedAt, added.length);
 			}
 			if (removed != null) {
 				for (Element element : removed) {
