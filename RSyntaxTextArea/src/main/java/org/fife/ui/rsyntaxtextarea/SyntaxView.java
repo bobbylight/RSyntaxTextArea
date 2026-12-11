@@ -11,6 +11,7 @@ import javax.swing.text.*;
 
 import org.fife.ui.rsyntaxtextarea.folding.Fold;
 import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
+import org.fife.ui.rtextarea.DocumentRange;
 import org.fife.util.SwingUtils;
 
 
@@ -69,21 +70,12 @@ public class SyntaxView extends View implements TabExpander,
 	private float clipEnd;
 
 	/**
-	 * Temporary token used when we need to "modify" tokens for rendering
-	 * purposes.  Since tokens returned from RSyntaxDocuments are treated as
-	 * immutable, we use this temporary token to do that work.
-	 */
-	private TokenImpl tempToken;
-
-
-	/**
 	 * Constructs a new <code>SyntaxView</code> wrapped around an element.
 	 *
 	 * @param elem The element representing the text to display.
 	 */
 	public SyntaxView(Element elem) {
 		super(elem);
-		tempToken = new TokenImpl();
 	}
 
 
@@ -735,6 +727,7 @@ public class SyntaxView extends View implements TabExpander,
 		// Whether token styles should always be painted, even in selections
 		int selStart = host.getSelectionStart();
 		int selEnd = host.getSelectionEnd();
+		DocumentRange selection = new DocumentRange(selStart, selEnd);
 
 		RSyntaxTextAreaHighlighter h =
 					(RSyntaxTextAreaHighlighter)host.getHighlighter();
@@ -742,7 +735,7 @@ public class SyntaxView extends View implements TabExpander,
 		Token token;
 		//System.err.println("Painting lines: " + linesAbove + " to " + (endLine-1));
 
-		TokenPainter painter = host.getTokenPainter();
+		TokenPainter basePainter = host.getTokenPainter();
 		int line = linesAbove;
 		int clipBottom = (int)(clip.getY() + clip.getHeight()) + ascent;
 		//int count = 0;
@@ -765,13 +758,11 @@ public class SyntaxView extends View implements TabExpander,
 			//int endOffset = (line==lineCount ? lineElement.getEndOffset()-1 :
 			//							lineElement.getEndOffset()-1);
 			int endOffset = lineElement.getEndOffset()-1; // Why always "-1"?
-			h.paintLayeredHighlights(g2d, startOffset, endOffset,
-								a, host, this);
-
-			// Paint a line of text.
 			token = document.getTokenListForLine(line);
-			if (selStart==selEnd || startOffset>=selEnd ||
-					endOffset<selStart) {
+			boolean selected = selStart != selEnd && startOffset < selEnd && endOffset >= selStart;
+			TokenPainter painter = h.paintRowHighlights(basePainter, token, g2d, x, y, startOffset, endOffset,
+				a, this, selected || host.getPaintTokenBackgrounds(line, y) ? selection : null);
+			if (!selected) {
 				drawLine(painter, token, g2d, x,y, line);
 			}
 			else {

@@ -27,8 +27,12 @@ import org.fife.ui.rsyntaxtextarea.modes.JavaTokenMaker;
 import org.fife.ui.rsyntaxtextarea.parser.AbstractParser;
 import org.fife.ui.rsyntaxtextarea.parser.ParseResult;
 import org.fife.ui.rsyntaxtextarea.parser.Parser;
+import org.fife.ui.rtextarea.DocumentRange;
+import org.fife.ui.rtextarea.SmartHighlightPainter;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import static org.mockito.Mockito.times;
@@ -647,6 +651,88 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		textArea.setHyperlinksEnabled(true);
 		Assertions.assertTrue(textArea.getHyperlinksEnabled());
 		Assertions.assertNull(newValue[0]);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testOccurrenceAndSelectionWithVisibleWhitespace(boolean wrap) throws BadLocationException {
+		String text = "<script>\ncount += 2;\n</script>";
+		RSyntaxTextArea editor = scriptEditor(text, wrap);
+		editor.setWhitespaceVisible(true);
+		int count = text.indexOf("count");
+		((RSyntaxTextAreaHighlighter)editor.getHighlighter()).addMarkedOccurrenceHighlight(count, count + 5,
+			new SmartHighlightPainter(Color.MAGENTA));
+		editor.setSelectionColor(Color.BLUE);
+		editor.select(count + 1, count + 4);
+		editor.getCaret().setSelectionVisible(true);
+
+		List<Integer> pixels = paintBackgroundPixels(editor, count, count + 1, count + 4);
+
+		Assertions.assertEquals(List.of(Color.MAGENTA.getRGB(), Color.BLUE.getRGB(), Color.MAGENTA.getRGB()), pixels);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testAppHighlightOverEmbeddedBackgroundOnEachRow(boolean wrap) throws BadLocationException {
+		String text = "<script>\nlet veryLongVariableName = count;\nunmarked++;\n</script>";
+		RSyntaxTextArea editor = scriptEditor(text, wrap);
+		int start = text.indexOf("let");
+		int end = text.indexOf("count");
+		editor.getHighlighter().addHighlight(start, end + 5, new SmartHighlightPainter(Color.MAGENTA));
+
+		List<Integer> pixels = paintBackgroundPixels(editor, start, end, text.indexOf("unmarked"));
+
+		Assertions.assertEquals(wrap, editor.modelToView2D(start).getY() < editor.modelToView2D(end).getY());
+		Assertions.assertEquals(List.of(Color.MAGENTA.getRGB(), Color.MAGENTA.getRGB(), Color.CYAN.getRGB()), pixels);
+	}
+
+
+	@Test
+	void testMarkAllOverSyntaxStyleBackground() throws BadLocationException {
+		String text = "count = 2;";
+		RSyntaxTextArea editor = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, text);
+		editor.setHighlightCurrentLine(false);
+		editor.setHighlightSecondaryLanguages(false);
+		editor.getSyntaxScheme().getStyle(TokenTypes.IDENTIFIER).background = Color.CYAN;
+		editor.setMarkAllHighlightColor(Color.MAGENTA);
+		int count = text.indexOf("count");
+		editor.markAll(List.of(new DocumentRange(count, count + 5)));
+
+		List<Integer> pixels = paintBackgroundPixels(editor, count);
+
+		Assertions.assertEquals(List.of(Color.MAGENTA.getRGB()), pixels);
+	}
+
+
+	private static RSyntaxTextArea scriptEditor(String text, boolean wrap) {
+		RSyntaxTextArea editor = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML, text);
+		editor.setSize(wrap ? 110 : 330, 160);
+		editor.setLineWrap(wrap);
+		editor.setHighlightCurrentLine(false);
+		editor.setMarkOccurrences(false);
+		editor.setHighlightSecondaryLanguages(true);
+		editor.setSecondaryLanguageBackground(1, Color.CYAN);
+		return editor;
+	}
+
+
+	private static List<Integer> paintBackgroundPixels(RSyntaxTextArea editor, int... offsets)
+			throws BadLocationException {
+		BufferedImage image = new BufferedImage(editor.getWidth(), editor.getHeight(), BufferedImage.TYPE_INT_RGB);
+		Graphics2D graphics = image.createGraphics();
+		try {
+			editor.paint(graphics);
+		} finally {
+			graphics.dispose();
+		}
+		List<Integer> pixels = new ArrayList<>();
+		for (int offset : offsets) {
+			Rectangle bounds = editor.modelToView2D(offset).getBounds();
+			pixels.add(image.getRGB(bounds.x + 1, bounds.y + 1));
+		}
+		return pixels;
 	}
 
 

@@ -30,6 +30,7 @@ import javax.swing.text.ViewFactory;
 import org.fife.ui.rsyntaxtextarea.TokenUtils.TokenSubList;
 import org.fife.ui.rsyntaxtextarea.folding.Fold;
 import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
+import org.fife.ui.rtextarea.DocumentRange;
 import org.fife.ui.rtextarea.Gutter;
 import org.fife.util.SwingUtils;
 
@@ -43,6 +44,7 @@ import org.fife.util.SwingUtils;
 public class WrappedSyntaxView extends BoxView implements TabExpander,
 												RSTAView {
 
+	private static final DocumentRange NO_SELECTION = new DocumentRange(0, 0);
     private int tabBase;
     private float tabSize;
 
@@ -276,14 +278,14 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * Draws a single view (i.e., a line of text for a wrapped view),
 	 * wrapping the text onto multiple lines if necessary.
 	 *
-	 * @param painter The painter to use to render tokens.
+	 * @param basePainter The painter to use to render tokens.
 	 * @param g The graphics context in which to paint.
 	 * @param r The rectangle in which to paint.
 	 * @param view The <code>View</code> to paint.
 	 * @param fontHeight The height of the font being used.
 	 * @param y The y-coordinate at which to begin painting.
 	 */
-	protected void drawView(TokenPainter painter, Graphics2D g, Rectangle r,
+	protected void drawView(TokenPainter basePainter, Graphics2D g, Rectangle r,
 						View view, int fontHeight, int y, int line) {
 
 		float x = r.x;
@@ -317,10 +319,11 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			int p = calculateBreakPosition(p0, token, x);
 			x = r.x;
 
-			h.paintLayeredHighlights(g, p0,p, r, host, this);
+			boolean paintBG = host.getPaintTokenBackgrounds(line, y);
+			TokenPainter painter = h.paintRowHighlights(basePainter, token, g, x, y, p0, p, r, this,
+				paintBG ? NO_SELECTION : null);
 
 			while (token!=null && token.isPaintable() && token.getEndOffset()-1<p) {//<=p) {
-				boolean paintBG = host.getPaintTokenBackgrounds(line, y);
 				x = painter.paint(token, g, x,y, host, this, 0, paintBG);
 				token = token.getNextToken();
 			}
@@ -330,7 +333,6 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				tempToken.set(drawSeg.array, tokenOffset-start, p-1-start,
 						tokenOffset, token.getType());
 				tempToken.setLanguageIndex(token.getLanguageIndex());
-				boolean paintBG = host.getPaintTokenBackgrounds(line, y);
 				painter.paint(tempToken, g, x,y, host, this, 0, paintBG);
 				tempToken.copyFrom(token);
 				tempToken.makeStartAt(p);
@@ -357,7 +359,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * the text onto multiple lines if necessary.  Any selected text is
 	 * rendered with the editor's "selected text" color.
 	 *
-	 * @param painter The painter to use to render tokens.
+	 * @param basePainter The painter to use to render tokens.
 	 * @param g The graphics context in which to paint.
 	 * @param r The rectangle in which to paint.
 	 * @param view The <code>View</code> to paint.
@@ -366,12 +368,13 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * @param selStart The start of the selection.
 	 * @param selEnd The end of the selection.
 	 */
-	protected void drawViewWithSelection(TokenPainter painter, Graphics2D g,
+	protected void drawViewWithSelection(TokenPainter basePainter, Graphics2D g,
 				Rectangle r, View view, int fontHeight, int y, int selStart,
 				int selEnd) {
 
 		float x = r.x;
 		boolean useSTC = host.getUseSelectedTextColor();
+		DocumentRange selection = new DocumentRange(selStart, selEnd);
 
 		RSyntaxTextAreaHighlighter h =
 			(RSyntaxTextAreaHighlighter)host.getHighlighter();
@@ -402,7 +405,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			int p = calculateBreakPosition(p0, token, x);
 			x = r.x;
 
-			h.paintLayeredHighlights(g, p0,p, r, host, this);
+			TokenPainter painter = h.paintRowHighlights(basePainter, token, g, x, y, p0, p, r, this, selection);
 
 			while (token!=null && token.isPaintable() && token.getEndOffset()-1<p) {//<=p) {
 				x = SyntaxView.drawTokenWithSelection(painter, token, g, x, y, selStart, selEnd, host, this, 0);
@@ -1100,7 +1103,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		}
 
-		// update font metrics which may be used by the child views
+		// Wrapped lines use these font metrics to calculate tab stops.
 		updateMetrics();
 
 	}
