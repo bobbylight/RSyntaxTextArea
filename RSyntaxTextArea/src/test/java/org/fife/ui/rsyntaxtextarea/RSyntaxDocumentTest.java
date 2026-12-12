@@ -4,10 +4,10 @@
  */
 package org.fife.ui.rsyntaxtextarea;
 
-import java.awt.event.FocusEvent;
-import java.awt.event.FocusListener;
+import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -403,48 +403,30 @@ class RSyntaxDocumentTest {
 	}
 
 
-	/**
-	 * Clears the text component which {@link javax.swing.text.TextAction}
-	 * remembers as focused.  Swing keeps the last one which gained the focus in
-	 * a JVM-wide field, and an action with no event works on it.  There is no
-	 * public method to clear that field, but a text component clears it when it
-	 * is removed, <em>if it is the one remembered</em>.  So a new component is
-	 * first made the remembered one, and then removed.
-	 */
-	private static void forgetFocusedTextComponent() {
-
-		RSyntaxTextArea textArea = new RSyntaxTextArea();
-
-		// Make this component the remembered one.  requestFocus() cannot do it,
-		// as the component is in no window, so its focus listeners are told
-		// directly that it gained the focus.  One of them, which every
-		// JTextComponent adds to itself, records the component.  It cannot be
-		// named here (it is package-private), so all of them are called.
-		for (FocusListener listener : textArea.getFocusListeners()) {
-			listener.focusGained(new FocusEvent(textArea, FocusEvent.FOCUS_GAINED));
-		}
-
-		// JTextComponent.removeNotify() clears the remembered component when it
-		// is this one, which leaves none, as in a new JVM.
-		textArea.removeNotify();
-	}
-
-
 	@Test
-	void testInsertBreakSpecialHandling() {
+	void testInsertBreakSpecialHandling() throws Exception {
 
-		// With no event, the action works on the text component which was focused
-		// last, which an earlier test may have left. Make sure there is none.
-		forgetFocusedTextComponent();
+		// Run on the event dispatch thread: elsewhere, the caret does not move
+		// when text is inserted, and the action relies on it
+		SwingUtilities.invokeAndWait(() -> {
 
-		String syntaxStyle = SyntaxConstants.SYNTAX_STYLE_C;
-		doc = new RSyntaxDocument(syntaxStyle);
-		Assertions.assertTrue(doc.insertBreakSpecialHandling(null));
+			doc = new RSyntaxDocument(SyntaxConstants.SYNTAX_STYLE_C);
+			RSyntaxTextArea textArea = new RSyntaxTextArea(doc);
+			textArea.setText("{");
+			textArea.setCaretPosition(1);
+			// The event names the text area to work on.  With no event, the
+			// action works on whichever one had the focus last, which may be
+			// one of an earlier test
+			ActionEvent e = new ActionEvent(textArea, ActionEvent.ACTION_PERFORMED,
+				"insert-break");
 
-		// Language that does not use curly braces
-		syntaxStyle = SyntaxConstants.SYNTAX_STYLE_XML;
-		doc.setSyntaxStyle(syntaxStyle);
-		Assertions.assertFalse(doc.insertBreakSpecialHandling(null));
+			Assertions.assertTrue(doc.insertBreakSpecialHandling(e));
+			Assertions.assertTrue(textArea.getText().contains("\n"));
+
+			// Language that does not use curly braces
+			doc.setSyntaxStyle(SyntaxConstants.SYNTAX_STYLE_XML);
+			Assertions.assertFalse(doc.insertBreakSpecialHandling(e));
+		});
 
 	}
 
