@@ -6,15 +6,20 @@ package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Shape;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
 import javax.swing.plaf.TextUI;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Document;
 import javax.swing.text.Element;
+import javax.swing.text.Highlighter.Highlight;
 import javax.swing.text.JTextComponent;
+import javax.swing.text.LayeredHighlighter.LayerPainter;
+import javax.swing.text.TabExpander;
 import javax.swing.text.View;
 
 import org.fife.ui.rsyntaxtextarea.parser.Parser;
@@ -51,6 +56,11 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 	 * all other highlights to ensure they are always above the selection.
 	 */
 	private List<SyntaxLayeredHighlightInfoImpl> parserHighlights;
+	private final HighlightRanges occurrenceRanges = new HighlightRanges();
+	private final HighlightRanges markAllRanges = new HighlightRanges();
+	private final HighlightRanges swingRanges = new HighlightRanges();
+	private int paintDepth;
+	private boolean rangesReady;
 
 	/**
 	 * The default color used for parser notices when none is specified.
@@ -256,6 +266,76 @@ public class RSyntaxTextAreaHighlighter extends RTextAreaHighlighter {
 						Shape viewBounds, JTextComponent editor, View view) {
 		paintMarkedOccurrences(g, lineStart, lineEnd, viewBounds, editor, view);
 		super.paintLayeredHighlights(g, lineStart, lineEnd, viewBounds, editor, view);
+	}
+
+
+	TokenPainter paintRowHighlights(TokenPainter painter, Token token, Graphics2D g, float x, float y,
+			int start, int end, Shape bounds, View view, DocumentRange backgroundSelection) {
+		RSyntaxTextArea host = (RSyntaxTextArea)view.getContainer();
+		if (backgroundSelection != null && (painter.getClass() == DefaultTokenPainter.class ||
+				painter.getClass() == VisibleWhitespaceTokenPainter.class) && overlapsRow(start, end)) {
+			DefaultTokenPainter builtIn = (DefaultTokenPainter)painter;
+			builtIn.paintTokenBackgrounds(token, g, x, y, host, (TabExpander)view, end, backgroundSelection);
+			painter = builtIn.withoutBackgrounds();
+		}
+		paintLayeredHighlights(g, start, end, bounds, host, view);
+		return painter;
+	}
+
+
+	void paintWithHighlightRanges(Runnable paint) {
+		paintDepth++;
+		rangesReady = false;
+		try {
+			paint.run();
+		} finally {
+			paintDepth--;
+			rangesReady = false;
+		}
+	}
+
+
+	private boolean overlapsRow(int start, int end) {
+		if (!rangesReady) {
+			occurrenceRanges.collect(markedOccurrences, 1);
+			markAllRanges.collect(markAllHighlights(), 1);
+			swingRanges.collect(Arrays.asList(getHighlights()), 0);
+			rangesReady = paintDepth > 0;
+		}
+		return occurrenceRanges.overlaps(start, end) || markAllRanges.overlaps(start, end) ||
+			swingRanges.overlaps(start, end);
+	}
+
+
+	private static final class HighlightRanges {
+		private long[] offsets = new long[16];
+		private int size;
+
+		void collect(Iterable<? extends Highlight> highlights, int endAdjustment) {
+			size = 0;
+			for (Highlight highlight : highlights) {
+				int start = highlight.getStartOffset();
+				int end = highlight.getEndOffset() + endAdjustment;
+				if (start <= end && (endAdjustment != 0 || highlight.getPainter() instanceof LayerPainter)) {
+					if (size == offsets.length) {
+						offsets = Arrays.copyOf(offsets, 2 * size);
+					}
+					offsets[size++] = ((long)start << 32) | end;
+				}
+			}
+			Arrays.sort(offsets, 0, size);
+			// Pair each start with the greatest end among that range and its predecessors.
+			int greatestEnd = 0;
+			for (int i = 0; i < size; i++) {
+				greatestEnd = Math.max(greatestEnd, (int)offsets[i]);
+				offsets[i] = (offsets[i] & 0xFFFFFFFF00000000L) | greatestEnd;
+			}
+		}
+
+		boolean overlaps(int start, int end) {
+			int index = Arrays.binarySearch(offsets, 0, size, ((long)end << 32) - 1);
+			return index < -1 && start < (int)offsets[-index - 2];
+		}
 	}
 
 

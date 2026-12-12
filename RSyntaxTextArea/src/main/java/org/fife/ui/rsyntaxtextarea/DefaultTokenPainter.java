@@ -13,6 +13,7 @@ import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 import javax.swing.text.TabExpander;
 
+import org.fife.ui.rtextarea.DocumentRange;
 import org.fife.util.SwingUtils;
 
 /**
@@ -40,6 +41,8 @@ public class DefaultTokenPainter implements TokenPainter {
 	 * Only used when painting tab lines.
 	 */
 	private char[] tabBuf;
+	private DefaultTokenPainter foregroundPainter;
+	private boolean paintBackgrounds = true;
 
 
 	DefaultTokenPainter() {
@@ -86,7 +89,7 @@ public class DefaultTokenPainter implements TokenPainter {
 	@Override
 	public float paint(Token token, Graphics2D g, float x, float y,
 			RSyntaxTextArea host, TabExpander e, float clipStart) {
-		return paintImpl(token, g, x, y, host, e, clipStart, false, false);
+		return paintImpl(token, g, x, y, host, e, clipStart, !paintBackgrounds, false);
 	}
 
 
@@ -94,7 +97,17 @@ public class DefaultTokenPainter implements TokenPainter {
 	public float paint(Token token, Graphics2D g, float x, float y,
 			RSyntaxTextArea host, TabExpander e, float clipStart,
 			boolean paintBG) {
-		return paintImpl(token, g, x, y, host, e, clipStart, !paintBG, false);
+		return paintImpl(token, g, x, y, host, e, clipStart, !paintBackgrounds || !paintBG, false);
+	}
+
+
+	DefaultTokenPainter withoutBackgrounds() {
+		if (foregroundPainter == null) {
+			foregroundPainter = getClass() == VisibleWhitespaceTokenPainter.class ?
+				new VisibleWhitespaceTokenPainter() : new DefaultTokenPainter();
+			foregroundPainter.paintBackgrounds = false;
+		}
+		return foregroundPainter;
 	}
 
 
@@ -119,6 +132,42 @@ public class DefaultTokenPainter implements TokenPainter {
 		g.fill(bgRect);
 	}
 
+
+	void paintTokenBackgrounds(Token token, Graphics2D g, float x, float y,
+			RSyntaxTextArea host, TabExpander e, int endOffset, DocumentRange selection) {
+		int selStart = selection.getStartOffset();
+		int selEnd = selection.getEndOffset();
+		Rectangle clip = g.getClipBounds();
+		for (; token != null && token.isPaintable() && token.getOffset() < endOffset &&
+				(clip == null || x < clip.getMaxX()); token = token.getNextToken()) {
+			int start = token.getOffset();
+			int end = Math.min(endOffset, token.getEndOffset());
+			float nextX = x + token.getWidthUpTo(end - start, host, e, x);
+			Color bg = host.getBackgroundForToken(token);
+			if (bg != null && (clip == null || nextX > clip.x)) {
+				FontMetrics fm = host.getFontMetricsForTokenType(token.getType());
+				if (selEnd <= start || selStart >= end || selStart == selEnd) {
+					paintBackground(x, y, nextX - x, fm.getHeight(), g, fm.getAscent(), host, bg);
+					Rectangle match = host.getMatchRectangle();
+					if (end - start == 1 && match != null && match.x == x &&
+							match.y <= y && y < match.y + match.height) {
+						((RSyntaxTextAreaUI)host.getUI()).paintMatchedBracketImpl(g, host, match);
+					}
+				}
+				else {
+					if (selStart > start) {
+						float selectedX = x + token.getWidthUpTo(selStart - start, host, e, x);
+						paintBackground(x, y, selectedX - x, fm.getHeight(), g, fm.getAscent(), host, bg);
+					}
+					if (selEnd < end) {
+						float selectedX = x + token.getWidthUpTo(selEnd - start, host, e, x);
+						paintBackground(selectedX, y, nextX - selectedX, fm.getHeight(), g, fm.getAscent(), host, bg);
+					}
+				}
+			}
+			x = nextX;
+		}
+	}
 
 	/**
 	 * Does the dirty-work of actually painting the token.

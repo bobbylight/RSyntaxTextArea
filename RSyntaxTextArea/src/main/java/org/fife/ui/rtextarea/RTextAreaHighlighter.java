@@ -132,6 +132,10 @@ public class RTextAreaHighlighter extends BasicHighlighter {
 		return list;
 	}
 
+	protected Iterable<? extends Highlight> markAllHighlights() {
+		return markAllHighlights;
+	}
+
 
 	@Override
 	public void install(JTextComponent c) {

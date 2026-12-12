@@ -2157,7 +2157,8 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 			metricsNeverRefreshed = false;
 		}
 
-		super.paintComponent(getGraphics2D(g));
+		((RSyntaxTextAreaHighlighter)getHighlighter()).paintWithHighlightRanges(
+			() -> super.paintComponent(getGraphics2D(g)));
 	}
 
 
