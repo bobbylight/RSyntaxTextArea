@@ -405,13 +405,27 @@ class RSyntaxDocumentTest {
 
 	/**
 	 * Clears the text component which {@link javax.swing.text.TextAction}
-	 * remembers as focused: a component is forgotten when it is removed.
+	 * remembers as focused.  Swing keeps the last one which gained the focus in
+	 * a JVM-wide field, and an action with no event works on it.  There is no
+	 * public method to clear that field, but a text component clears it when it
+	 * is removed, <em>if it is the one remembered</em>.  So a new component is
+	 * first made the remembered one, and then removed.
 	 */
 	private static void forgetFocusedTextComponent() {
+
 		RSyntaxTextArea textArea = new RSyntaxTextArea();
+
+		// Make this component the remembered one.  requestFocus() cannot do it,
+		// as the component is in no window, so its focus listeners are told
+		// directly that it gained the focus.  One of them, which every
+		// JTextComponent adds to itself, records the component.  It cannot be
+		// named here (it is package-private), so all of them are called.
 		for (FocusListener listener : textArea.getFocusListeners()) {
 			listener.focusGained(new FocusEvent(textArea, FocusEvent.FOCUS_GAINED));
 		}
+
+		// JTextComponent.removeNotify() clears the remembered component when it
+		// is this one, which leaves none, as in a new JVM.
 		textArea.removeNotify();
 	}
 
