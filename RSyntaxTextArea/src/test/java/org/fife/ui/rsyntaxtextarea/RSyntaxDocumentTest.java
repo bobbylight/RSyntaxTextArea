@@ -4,8 +4,11 @@
  */
 package org.fife.ui.rsyntaxtextarea;
 
+import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JTextArea;
+import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 
@@ -402,16 +405,36 @@ class RSyntaxDocumentTest {
 
 
 	@Test
-	void testInsertBreakSpecialHandling() {
+	void testInsertBreakSpecialHandling() throws Exception {
 
-		String syntaxStyle = SyntaxConstants.SYNTAX_STYLE_C;
-		doc = new RSyntaxDocument(syntaxStyle);
-		Assertions.assertTrue(doc.insertBreakSpecialHandling(null));
+		// Run on the event dispatch thread: elsewhere, the caret does not move
+		// when text is inserted, and the action relies on it
+		SwingUtilities.invokeAndWait(() -> {
 
-		// Language that does not use curly braces
-		syntaxStyle = SyntaxConstants.SYNTAX_STYLE_XML;
-		doc.setSyntaxStyle(syntaxStyle);
-		Assertions.assertFalse(doc.insertBreakSpecialHandling(null));
+			doc = new RSyntaxDocument(SyntaxConstants.SYNTAX_STYLE_C);
+			RSyntaxTextArea textArea = new RSyntaxTextArea(doc);
+			textArea.setText("{");
+			textArea.setCaretPosition(1);
+			// The event names the text area to work on.  With no event, the
+			// action works on whichever one had the focus last, which may be
+			// one of an earlier test
+			ActionEvent e = new ActionEvent(textArea, ActionEvent.ACTION_PERFORMED,
+				"insert-break");
+
+			Assertions.assertTrue(doc.insertBreakSpecialHandling(e));
+			Assertions.assertTrue(textArea.getText().contains("\n"));
+
+			// An event from a text component which is not an RTextArea is
+			// ignored by the action
+			String text = textArea.getText();
+			doc.insertBreakSpecialHandling(new ActionEvent(new JTextArea(),
+				ActionEvent.ACTION_PERFORMED, "insert-break"));
+			Assertions.assertEquals(text, textArea.getText());
+
+			// Language that does not use curly braces
+			doc.setSyntaxStyle(SyntaxConstants.SYNTAX_STYLE_XML);
+			Assertions.assertFalse(doc.insertBreakSpecialHandling(e));
+		});
 
 	}
 
