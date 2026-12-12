@@ -10,10 +10,13 @@ import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.Shape;
 import java.awt.font.FontRenderContext;
 import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.event.DocumentEvent;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.BoxView;
@@ -45,6 +48,14 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
     private int tabBase;
     private float tabSize;
+
+	/**
+	 * Returned by {@link #getNextNorthSouthPosition(int, Shape, boolean)}
+	 * when it can't compute a position, so the default implementation
+	 * should be used.
+	 */
+	private static final int NO_FAST_POSITION = Integer.MIN_VALUE;
+
 
 	/**
 	 * This is reused to keep from allocating/deallocating.
@@ -614,6 +625,234 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			span += getEOLMarkerWidth(host);
 		}
 		return span;
+	}
+
+
+	/**
+	 * Overridden to move the caret up or down a row without calling
+	 * {@code modelToView()} for every character in the rows involved.<p>
+	 *
+	 * Swing's default implementation, {@code Utilities.getPositionAbove()}
+	 * and {@code getPositionBelow()}, calls {@code modelToView()} once per
+	 * character in the current row and in the target row, and each of those
+	 * calls measures the line from its start.  For long wrapped lines that's
+	 * very slow.  This computes the same result: the offset in the row above
+	 * or below whose x-coordinate is closest to the caret's, ties going to
+	 * the rightmost offset when moving up and the leftmost when moving down.
+	 * It computes the rows of the lines involved once, then binary searches
+	 * the target row.
+	 *
+	 * @param pos The position to convert.
+	 * @param b The bias.
+	 * @param a The allocated region to render into.
+	 * @param direction The direction to move.
+	 * @param biasRet Returns the bias of the returned position.
+	 * @return The next visual position.
+	 * @throws BadLocationException If {@code pos} is invalid.
+	 */
+	@Override
+	public int getNextVisualPositionFrom(int pos, Position.Bias b, Shape a,
+			int direction, Position.Bias[] biasRet) throws BadLocationException {
+
+		host = (RSyntaxTextArea)getContainer();
+		if ((direction == NORTH || direction == SOUTH) && pos >= 0 &&
+				b == Position.Bias.Forward && a != null && host != null &&
+				!hasHiddenLines()) {
+			int next = getNextNorthSouthPosition(pos, a, direction == NORTH);
+			if (next != NO_FAST_POSITION) {
+				biasRet[0] = Position.Bias.Forward;
+				return next;
+			}
+		}
+
+		return super.getNextVisualPositionFrom(pos, b, a, direction, biasRet);
+	}
+
+
+	/**
+	 * Returns the position in the row above or below the one containing
+	 * {@code pos} that's closest to the caret's x-coordinate.  This matches
+	 * {@code Utilities.getPositionAbove()} and {@code getPositionBelow()}.
+	 *
+	 * @param pos The caret position.
+	 * @param a The allocation of this view.
+	 * @param north Whether to move up ({@code true}) or down.
+	 * @return The new position, {@code -1} if moving up from the first row,
+	 *         {@code pos} if moving down from the last row, or
+	 *         {@link #NO_FAST_POSITION} if the default implementation
+	 *         should be used.
+	 * @throws BadLocationException If {@code pos} is invalid.
+	 */
+	private int getNextNorthSouthPosition(int pos, Shape a, boolean north)
+			throws BadLocationException {
+
+		if (!isAllocationValid()) {
+			Rectangle alloc = a.getBounds();
+			setSize(alloc.width, alloc.height);
+		}
+
+		// The x-coordinate to aim for.  Done first since modelToView()
+		// re-tokenizes lines, which invalidates token lists we fetch below.
+		Point magic = host.getCaret() != null ?
+			host.getCaret().getMagicCaretPosition() : null;
+		int x;
+		if (magic != null) {
+			x = magic.x;
+		}
+		else {
+			Rectangle r = SwingUtils.getBounds(host, pos);
+			x = r == null ? 0 : r.x;
+		}
+
+		Element map = getElement();
+		int line = map.getElementIndex(pos);
+		Shape lineAlloc = getChildAllocation(line, a);
+		if (lineAlloc == null) {
+			return NO_FAST_POSITION;
+		}
+		float lineX = (float)lineAlloc.getBounds2D().getX();
+
+		List<int[]> rows = ((WrappedLine)getView(line)).getRows(lineX);
+		int row = -1;
+		for (int i = 0; i < rows.size(); i++) {
+			int[] r = rows.get(i);
+			if (pos >= r[0] && pos <= r[1]) {
+				row = i;
+				break;
+			}
+		}
+		if (row == -1) {
+			return NO_FAST_POSITION;
+		}
+
+		int targetLine = line;
+		int[] target;
+		if (north) {
+			if (row > 0) {
+				target = rows.get(row - 1);
+			}
+			else if (line > 0) {
+				targetLine = line - 1;
+				List<int[]> prevRows = ((WrappedLine)getView(targetLine)).getRows(lineX);
+				if (prevRows.isEmpty()) {
+					return NO_FAST_POSITION;
+				}
+				target = prevRows.get(prevRows.size() - 1);
+			}
+			else {
+				return -1; // Like Utilities.getPositionAbove()
+			}
+		}
+		else {
+			if (row < rows.size() - 1) {
+				target = rows.get(row + 1);
+			}
+			else if (line < getViewCount() - 1) {
+				targetLine = line + 1;
+				List<int[]> nextRows = ((WrappedLine)getView(targetLine)).getRows(lineX);
+				if (nextRows.isEmpty()) {
+					return NO_FAST_POSITION;
+				}
+				target = nextRows.get(0);
+			}
+			else {
+				return pos; // Like Utilities.getPositionBelow()
+			}
+		}
+
+		return getClosestOffsetInRow(targetLine, target[0], target[1], lineX, x, north);
+	}
+
+
+	/**
+	 * Returns the offset in a row whose x-coordinate, as returned by
+	 * {@code modelToView()}, is closest to {@code x}.  Ties go to the
+	 * rightmost offset if {@code preferRight} is {@code true}, otherwise the
+	 * leftmost, matching the order in which {@code Utilities} scans a row.
+	 * Assumes x-coordinates don't decrease as offsets increase.
+	 *
+	 * @param line The line containing the row.
+	 * @param first The row's first offset.
+	 * @param last The row's last offset, inclusive.
+	 * @param lineX The x-coordinate at which the line's rows start.
+	 * @param x The x-coordinate to aim for.
+	 * @param preferRight How to break ties.
+	 * @return The closest offset.
+	 */
+	private int getClosestOffsetInRow(int line, int first, int last, float lineX,
+			int x, boolean preferRight) {
+
+		RSyntaxDocument doc = (RSyntaxDocument)getDocument();
+		Token rowTokens = TokenUtils.getSubTokenList(doc.getTokenListForLine(line),
+			first, this, host, 0, new TokenImpl()).tokenList;
+		Rectangle2D.Float rect = new Rectangle2D.Float();
+
+		// First offset whose x is >= the target x
+		int lo = first;
+		int hi = last + 1;
+		while (lo < hi) {
+			int mid = (lo + hi) >>> 1;
+			if (getRowOffsetX(rowTokens, mid, lineX, rect) >= x) {
+				hi = mid;
+			}
+			else {
+				lo = mid + 1;
+			}
+		}
+
+		boolean hasLeft = lo > first;
+		boolean hasRight = lo <= last;
+		int leftX = hasLeft ? getRowOffsetX(rowTokens, lo - 1, lineX, rect) : 0;
+		int rightX = hasRight ? getRowOffsetX(rowTokens, lo, lineX, rect) : 0;
+
+		if (preferRight) {
+			if (hasRight && (!hasLeft || rightX - x <= x - leftX)) {
+				// Rightmost offset at rightX
+				int offs = lo;
+				while (offs < last && getRowOffsetX(rowTokens, offs + 1, lineX, rect) == rightX) {
+					offs++;
+				}
+				return offs;
+			}
+			return lo - 1; // Already the rightmost offset at leftX
+		}
+
+		if (hasLeft && (!hasRight || x - leftX <= rightX - x)) {
+			// Leftmost offset at leftX
+			int offs = lo - 1;
+			while (offs > first && getRowOffsetX(rowTokens, offs - 1, lineX, rect) == leftX) {
+				offs--;
+			}
+			return offs;
+		}
+		return lo; // Already the leftmost offset at rightX
+	}
+
+
+	/**
+	 * Returns the x-coordinate of an offset in a row, exactly as
+	 * {@code modelToView()} would after rounding to a {@code Rectangle}.
+	 *
+	 * @param rowTokens The tokens of the line, starting at the row's start.
+	 * @param offs The offset.
+	 * @param lineX The x-coordinate at which the row starts.
+	 * @param rect A scratch rectangle.
+	 * @return The x-coordinate.
+	 */
+	private int getRowOffsetX(Token rowTokens, int offs, float lineX, Rectangle2D.Float rect) {
+		rect.setRect(lineX, 0, 1, 1);
+		return (int)Math.floor(rowTokens.listOffsetToView(host, this, offs, lineX, rect).getX());
+	}
+
+
+	/**
+	 * Returns whether any lines are hidden by collapsed folds.  Up and down
+	 * fall back to the default implementation then.
+	 *
+	 * @return Whether any lines are hidden.
+	 */
+	private boolean hasHiddenLines() {
+		return host.isCodeFoldingEnabled() && host.getFoldManager().getHiddenLineCount() > 0;
 	}
 
 
@@ -1235,6 +1474,47 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				//System.err.println("... ... ... new p0==" + p0);
 			}
 			return nlines;
+		}
+
+		/**
+		 * Returns the rows of this line, as {@link #modelToView(int, Shape,
+		 * Position.Bias)} maps offsets to them.  Each row is the range of
+		 * offsets {@code [first, last]}, inclusive, that it maps to that row.
+		 * Rows that no offset maps to aren't included.
+		 *
+		 * @param allocX The x-coordinate of this line's allocation.
+		 * @return The rows.
+		 */
+		List<int[]> getRows(float allocX) {
+
+			// This must break rows exactly as modelToView() does
+			List<int[]> rows = new ArrayList<>();
+			RSyntaxTextArea textArea = (RSyntaxTextArea)getContainer();
+			int p0 = getStartOffset();
+			int p1 = getEndOffset();
+			RSyntaxDocument doc = (RSyntaxDocument)getDocument();
+			Element map = doc.getDefaultRootElement();
+			Token tokenList = doc.getTokenListForLine(map.getElementIndex(p0));
+			float x0 = allocX;
+
+			while (p0 < p1) {
+				TokenSubList subList = TokenUtils.getSubTokenList(tokenList, p0,
+						WrappedSyntaxView.this, textArea, x0, lineCountTempToken);
+				x0 = subList!=null ? subList.x : x0;
+				tokenList = subList!=null ? subList.tokenList : null;
+				int p = calculateBreakPosition(p0, tokenList, x0);
+				if (p == p1 - 1) {
+					// modelToView() maps the newline to the end of this row
+					rows.add(new int[] { p0, p1 - 1 });
+					break;
+				}
+				if (p > p0) {
+					rows.add(new int[] { p0, Math.min(p, p1) - 1 });
+				}
+				p0 = (p == p0) ? p1 : p;
+			}
+
+			return rows;
 		}
 
 		/**
