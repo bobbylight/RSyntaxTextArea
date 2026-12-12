@@ -72,5 +72,5 @@ Create a branch (if needed), commit staged/unstaged changes, push, and open/upda
        (`RSyntaxTextAreaDemo`) with and without the change and saving screenshots, and tell
        the user where they are so they can drag them into the PR description.
    - Labels — add any that are relevant:
-     - `bug`, `build`, `ci/cd`, `code-folding`, `dependencies`, `enhancement`, `refactor`, `syntax-highlighting`
+     - `bug`, `build`, `ci/cd`, `code-folding`, `dependencies`, `enhancement`, `performance`, `refactor`, `syntax-highlighting`, `word-wrap`
      - Only add a `tests` label if the PR is *only* adding test coverage
