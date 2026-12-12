@@ -419,16 +419,16 @@ class RSyntaxDocumentTest {
 			// action works on whichever one had the focus last, which may be
 			// one of an earlier test
 			ActionEvent e = new ActionEvent(textArea, ActionEvent.ACTION_PERFORMED,
-				"insert-break");
+				RSyntaxTextAreaEditorKit.insertBreakAction);
 
 			Assertions.assertTrue(doc.insertBreakSpecialHandling(e));
-			Assertions.assertTrue(textArea.getText().contains("\n"));
+			Assertions.assertEquals("{\n\t\n}\n", textArea.getText());
 
 			// An event from a text component which is not an RTextArea is
 			// ignored by the action
 			String text = textArea.getText();
 			doc.insertBreakSpecialHandling(new ActionEvent(new JTextArea(),
-				ActionEvent.ACTION_PERFORMED, "insert-break"));
+				ActionEvent.ACTION_PERFORMED, RSyntaxTextAreaEditorKit.insertBreakAction));
 			Assertions.assertEquals(text, textArea.getText());
 
 			// Language that does not use curly braces
