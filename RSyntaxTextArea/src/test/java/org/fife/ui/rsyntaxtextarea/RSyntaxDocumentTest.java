@@ -7,6 +7,7 @@ package org.fife.ui.rsyntaxtextarea;
 import java.awt.event.ActionEvent;
 import java.util.ArrayList;
 import java.util.List;
+import javax.swing.JTextArea;
 import javax.swing.SwingUtilities;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
@@ -422,6 +423,13 @@ class RSyntaxDocumentTest {
 
 			Assertions.assertTrue(doc.insertBreakSpecialHandling(e));
 			Assertions.assertTrue(textArea.getText().contains("\n"));
+
+			// An event from a text component which is not an RTextArea is
+			// ignored by the action
+			String text = textArea.getText();
+			doc.insertBreakSpecialHandling(new ActionEvent(new JTextArea(),
+				ActionEvent.ACTION_PERFORMED, "insert-break"));
+			Assertions.assertEquals(text, textArea.getText());
 
 			// Language that does not use curly braces
 			doc.setSyntaxStyle(SyntaxConstants.SYNTAX_STYLE_XML);
