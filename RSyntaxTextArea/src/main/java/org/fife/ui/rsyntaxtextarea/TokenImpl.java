@@ -31,6 +31,13 @@ import org.fife.util.SwingUtils;
 public class TokenImpl implements Token {
 
 	/**
+	 * How many chars before the one found by a binary search in
+	 * {@link #getListOffset(RSyntaxTextArea, TabExpander, float, float)}
+	 * are checked for also spanning the x-coordinate.
+	 */
+	private static final int MAX_EARLIER_CHARS_TO_CHECK = 8;
+
+	/**
 	 * The text this token represents.  This is implemented as a segment so we
 	 * can point directly to the text in the document without having to make a
 	 * copy of it.
@@ -521,6 +528,23 @@ public class TokenImpl implements Token {
 			startX + SwingUtils.charsWidth(fm, text, start, lo - 1);
 		float charEndX = lo == count ? endX :
 			startX + SwingUtils.charsWidth(fm, text, start, lo);
+
+		// If adding a char can make a prefix narrower (e.g. contextual
+		// shaping in complex scripts), an earlier char may also span x, and
+		// a char-by-char scan would have returned the first one.  Shaping
+		// only affects nearby chars, so check just the few before this one.
+		float prefixEndX = charStartX;
+		for (int k = lo - 1; k >= Math.max(1, lo - MAX_EARLIER_CHARS_TO_CHECK); k--) {
+			float prefixStartX = k == 1 ? startX :
+				startX + SwingUtils.charsWidth(fm, text, start, k - 1);
+			if (prefixStartX <= x && x < prefixEndX) {
+				lo = k;
+				charStartX = prefixStartX;
+				charEndX = prefixEndX;
+			}
+			prefixEndX = prefixStartX;
+		}
+
 		int index = start + lo - 1;
 		return (x - charStartX) < (charEndX - x) ? index : index + 1;
 	}

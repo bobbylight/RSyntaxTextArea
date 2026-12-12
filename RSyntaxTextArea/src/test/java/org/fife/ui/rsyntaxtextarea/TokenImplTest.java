@@ -5,6 +5,8 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.awt.font.FontRenderContext;
+import java.awt.geom.Rectangle2D;
 import java.time.Duration;
 import javax.swing.text.TabExpander;
 
@@ -481,6 +483,41 @@ class TokenImplTest {
 		for (float x = 0; x < 400; x += 0.5f) {
 			Assertions.assertEquals(getListOffsetCharByChar(token, textArea, e, 17, x),
 				token.getListOffset(textArea, e, 17, x), "x " + x);
+		}
+	}
+
+
+	@Test
+	void testGetListOffset_prefixGetsNarrower_returnsFirstCharSpanningX() {
+
+		// Widths of "abcdef"'s prefixes, where adding 'c' makes "abc"
+		// narrower than "ab", as contextual shaping can
+		float[] prefixWidths = { 0, 10, 20, 15, 30, 40, 50 };
+		Font font = new Font(Font.MONOSPACED, Font.PLAIN, 12) {
+			@Override
+			public Rectangle2D getStringBounds(char[] chars, int beginIndex, int limit,
+					FontRenderContext frc) {
+				return new Rectangle2D.Float(0, 0, prefixWidths[limit - beginIndex], 10);
+			}
+		};
+		FontMetrics fm = new FontMetrics(font) {
+		};
+		RSyntaxTextArea textArea = new RSyntaxTextArea() {
+			@Override
+			public FontMetrics getFontMetricsForToken(Token token) {
+				return fm;
+			}
+		};
+		TabExpander e = createTabExpander(textArea);
+		TokenImpl token = new TokenImpl("abcdef".toCharArray(), 0, 5, 0, TokenTypes.IDENTIFIER, 0);
+
+		// x = 17 is in both 'b' (10-20) and 'd' (15-30).  A binary search
+		// alone lands on 'd'
+		Assertions.assertEquals(2, token.getListOffset(textArea, e, 0, 17));
+
+		for (float x = 0; x < 60; x += 0.5f) {
+			Assertions.assertEquals(getListOffsetCharByChar(token, textArea, e, 0, x),
+				token.getListOffset(textArea, e, 0, x), "x " + x);
 		}
 	}
 
