@@ -5,9 +5,13 @@
 package org.fife.util;
 
 import java.awt.*;
+import java.awt.font.FontRenderContext;
 import java.awt.font.TextLayout;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
+import java.util.Arrays;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.JTextComponent;
 
@@ -16,6 +20,34 @@ import javax.swing.text.JTextComponent;
  * Compare to deprecated <code>javax.swing.SwingUtilities2</code>.
  */
 public final class SwingUtils {
+
+	/**
+	 * Characters below this value are never "complex" text, so
+	 * {@link Font#getStringBounds(char[], int, int, FontRenderContext)}
+	 * measures them by summing their advances.  This matches the JDK's
+	 * {@code FontUtilities.MIN_LAYOUT_CHARCODE}.
+	 */
+	private static final int MIN_LAYOUT_CHAR = 0x0300;
+
+	/**
+	 * The maximum number of {@link FontMetrics} to cache character widths
+	 * for.  An application normally uses only a handful.
+	 */
+	private static final int MAX_CACHED_METRICS = 64;
+
+	/**
+	 * Character widths for each {@code FontMetrics} we've measured text with.
+	 * {@code FontMetrics} doesn't override {@code equals()}, so this is keyed
+	 * on identity, which is cheap to look up.
+	 */
+	private static final Map<FontMetrics, CharWidths> CHAR_WIDTHS = new ConcurrentHashMap<>();
+
+	/**
+	 * The most recently used entry in {@link #CHAR_WIDTHS}.  Text is usually
+	 * measured many times in a row with the same metrics.
+	 */
+	private static volatile CharWidths lastCharWidths;
+
 	private SwingUtils() {
 	}
 
@@ -76,7 +108,11 @@ public final class SwingUtils {
 	 * @see #charsWidth(FontMetrics, char[], int, int)
 	 */
 	public static float charWidth(FontMetrics fm, char c) {
-		return charsWidth(fm, new char[] {c}, 0, 1);
+		CharWidths widths = getCharWidths(fm);
+		if (widths.simple && c < MIN_LAYOUT_CHAR) {
+			return widths.get(c);
+		}
+		return charsWidthSlow(fm, new char[] {c}, 0, 1);
 	}
 
 	/**
@@ -89,9 +125,61 @@ public final class SwingUtils {
 	 * @return the total width of the supplied characters
 	 */
 	public static float charsWidth(FontMetrics fm, char[] chars, int beginIndex, int length) {
+
+		// For fonts without layout attributes such as kerning and ligatures,
+		// Font.getStringBounds() sums the characters' advances unless the
+		// text is complex, and the JDK never treats characters below
+		// MIN_LAYOUT_CHAR as complex.  For runs of only those characters, we
+		// sum cached advances in the same order, so the result is identical,
+		// without the per-call cost of the JDK's general complex-text check
+		// and its font metrics lookup.  Any other run might be complex, so
+		// it's measured by getStringBounds(), exactly as before.
+		CharWidths widths = getCharWidths(fm);
+		if (widths.simple && beginIndex >= 0 && length >= 0) {
+			int end = beginIndex + length;
+			float width = 0;
+			int i = beginIndex;
+			for (; i < end; i++) {
+				char ch = chars[i];
+				if (ch >= MIN_LAYOUT_CHAR) {
+					break;
+				}
+				width += widths.get(ch);
+			}
+			if (i == end) {
+				return width;
+			}
+		}
+
+		return charsWidthSlow(fm, chars, beginIndex, length);
+	}
+
+	private static float charsWidthSlow(FontMetrics fm, char[] chars, int beginIndex, int length) {
 		Rectangle2D bounds =
 			fm.getFont().getStringBounds(chars, beginIndex, beginIndex+length, fm.getFontRenderContext());
 		return (float) bounds.getWidth();
+	}
+
+	/**
+	 * Returns the cached character widths for a {@code FontMetrics}.
+	 *
+	 * @param fm The font metrics.
+	 * @return The character widths.
+	 */
+	private static CharWidths getCharWidths(FontMetrics fm) {
+		CharWidths widths = lastCharWidths;
+		if (widths == null || widths.fm != fm) {
+			widths = CHAR_WIDTHS.get(fm);
+			if (widths == null) {
+				if (CHAR_WIDTHS.size() >= MAX_CACHED_METRICS) {
+					CHAR_WIDTHS.clear();
+				}
+				widths = new CharWidths(fm);
+				CHAR_WIDTHS.put(fm, widths);
+			}
+			lastCharWidths = widths;
+		}
+		return widths;
 	}
 
 	/**
@@ -148,4 +236,44 @@ public final class SwingUtils {
 	}
 
 
+	/**
+	 * The widths of characters that aren't complex text, as measured by
+	 * {@link Font#getStringBounds(char[], int, int, FontRenderContext)}.
+	 * Widths are measured the first time they're needed.  If two threads
+	 * measure the same character at once, they compute the same value, so no
+	 * synchronization is needed.
+	 */
+	private static final class CharWidths {
+
+		private final FontMetrics fm;
+		private final Font font;
+		private final FontRenderContext frc;
+
+		/**
+		 * Whether the font can be measured by summing character advances.
+		 * Fonts with layout attributes, such as kerning or ligatures, are
+		 * measured with a {@code TextLayout} instead.
+		 */
+		private final boolean simple;
+
+		private final float[] widths;
+
+		CharWidths(FontMetrics fm) {
+			this.fm = fm;
+			this.font = fm.getFont();
+			this.frc = fm.getFontRenderContext();
+			this.simple = !font.hasLayoutAttributes();
+			this.widths = new float[MIN_LAYOUT_CHAR];
+			Arrays.fill(widths, Float.NaN);
+		}
+
+		float get(char ch) {
+			float width = widths[ch];
+			if (Float.isNaN(width)) {
+				width = (float)font.getStringBounds(new char[] { ch }, 0, 1, frc).getWidth();
+				widths[ch] = width;
+			}
+			return width;
+		}
+	}
 }
