@@ -5,7 +5,10 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.time.Duration;
+import javax.swing.text.TabExpander;
 
+import org.fife.util.SwingUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -412,5 +415,158 @@ class TokenImplTest {
 		Assertions.assertFalse(token.startsWith("ya".toCharArray()));
 		Assertions.assertFalse(token.startsWith("yields".toCharArray()));
 		Assertions.assertTrue(token.startsWith(new char[0]));
+	}
+
+
+
+	@Test
+	void testGetListOffset_xBeforeStart() {
+		RSyntaxTextArea textArea = createListOffsetTextArea("foo bar", Font.MONOSPACED);
+		Token token = getTokenListForLine(textArea, 0);
+		Assertions.assertEquals(0, token.getListOffset(textArea, createTabExpander(textArea), 10, 5));
+		Assertions.assertEquals(0, token.getListOffset(textArea, createTabExpander(textArea), 10, 10));
+	}
+
+
+	@Test
+	void testGetListOffset_xPastEnd() {
+		RSyntaxTextArea textArea = createListOffsetTextArea("foo\tbar", Font.MONOSPACED);
+		Token token = getTokenListForLine(textArea, 0);
+		Assertions.assertEquals(7, token.getListOffset(textArea, createTabExpander(textArea), 0, 10_000));
+	}
+
+
+	@Test
+	void testGetListOffset_roundsToNearestCharBoundary() {
+		RSyntaxTextArea textArea = createListOffsetTextArea("abc", Font.MONOSPACED);
+		Token token = getTokenListForLine(textArea, 0);
+		TabExpander e = createTabExpander(textArea);
+		float charWidth = SwingUtils.charWidth(textArea.getFontMetricsForToken(token), 'a');
+
+		Assertions.assertEquals(1, token.getListOffset(textArea, e, 0, charWidth * 1.4f));
+		Assertions.assertEquals(2, token.getListOffset(textArea, e, 0, charWidth * 1.6f));
+	}
+
+
+	@Test
+	void testGetListOffset_matchesCharByCharMeasurement() {
+
+		String text = "\tpublic static void main(String[] args) {\n" +
+			"\t\tint x = 5;\t// comment\twith\t\ttabs\n" +
+			"\t\tlog(\"héllo wörld 日本語 \" + x);\n" +
+			"}";
+
+		for (String fontName : new String[] { Font.MONOSPACED, Font.SANS_SERIF, Font.SERIF }) {
+			RSyntaxTextArea textArea = createListOffsetTextArea(text, fontName);
+			TabExpander e = createTabExpander(textArea);
+			for (int line = 0; line < textArea.getLineCount(); line++) {
+				Token token = getTokenListForLine(textArea, line);
+				for (float x = 0; x < 800; x += 0.5f) {
+					Assertions.assertEquals(getListOffsetCharByChar(token, textArea, e, 0, x),
+						token.getListOffset(textArea, e, 0, x),
+						"Font " + fontName + ", line " + line + ", x " + x);
+				}
+			}
+		}
+	}
+
+
+	@Test
+	void testGetListOffset_nonZeroStartX() {
+
+		RSyntaxTextArea textArea = createListOffsetTextArea("int x = 5;\t// comment", Font.SANS_SERIF);
+		TabExpander e = createTabExpander(textArea);
+		Token token = getTokenListForLine(textArea, 0);
+
+		for (float x = 0; x < 400; x += 0.5f) {
+			Assertions.assertEquals(getListOffsetCharByChar(token, textArea, e, 17, x),
+				token.getListOffset(textArea, e, 17, x), "x " + x);
+		}
+	}
+
+
+	@Test
+	void testGetListOffset_longTokenIsFast() {
+
+		// A single 300,000-char token took minutes to search char by char (#523)
+		int length = 300_000;
+		StringBuilder sb = new StringBuilder(length + 2).append('\'');
+		while (sb.length() <= length) {
+			sb.append("114.1016958 38.1374169, ");
+		}
+		sb.setLength(length);
+		sb.append('\'');
+		RSyntaxTextArea textArea = createListOffsetTextArea(sb.toString(), Font.MONOSPACED);
+		textArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_SQL);
+		Token token = getTokenListForLine(textArea, 0);
+		Assertions.assertEquals(length + 1, token.length());
+
+		FontMetrics fm = textArea.getFontMetricsForToken(token);
+		float x = SwingUtils.charsWidth(fm, token.getTextArray(), token.getTextOffset(), length - 10) + 1;
+		int offset = Assertions.assertTimeoutPreemptively(Duration.ofSeconds(10),
+			() -> token.getListOffset(textArea, createTabExpander(textArea), 0, x));
+		Assertions.assertEquals(length - 10, offset);
+	}
+
+
+	private static RSyntaxTextArea createListOffsetTextArea(String text, String fontName) {
+		RSyntaxTextArea textArea = new RSyntaxTextArea(text);
+		textArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVA);
+		textArea.setFont(new Font(fontName, Font.PLAIN, 13));
+		return textArea;
+	}
+
+
+	private static TabExpander createTabExpander(RSyntaxTextArea textArea) {
+		float tabWidth = 4 * SwingUtils.charWidth(textArea.getFontMetrics(textArea.getFont()), ' ');
+		return (x, tabOffset) -> (float)(Math.floor(x / tabWidth) + 1) * tabWidth;
+	}
+
+
+	private static Token getTokenListForLine(RSyntaxTextArea textArea, int line) {
+		return ((RSyntaxDocument)textArea.getDocument()).getTokenListForLine(line);
+	}
+
+
+	/**
+	 * The char-by-char implementation of {@code getListOffset()} used before
+	 * #523, for comparison.
+	 */
+	private static int getListOffsetCharByChar(Token tokenList, RSyntaxTextArea textArea,
+			TabExpander e, float x0, float x) {
+
+		if (x0 >= x) {
+			return tokenList.getOffset();
+		}
+
+		float currX;
+		float nextX = x0;
+		float stableX = x0;
+		int last = tokenList.getOffset();
+
+		for (Token token = tokenList; token != null && token.isPaintable(); token = token.getNextToken()) {
+			FontMetrics fm = textArea.getFontMetricsForToken(token);
+			char[] text = token.getTextArray();
+			int start = token.getTextOffset();
+			int end = start + token.length();
+			for (int i = start; i < end; i++) {
+				currX = nextX;
+				if (text[i] == '\t') {
+					nextX = e.nextTabStop(nextX, 0);
+					stableX = nextX;
+					start = i + 1;
+				}
+				else {
+					nextX = stableX + SwingUtils.charsWidth(fm, text, start, i - start + 1);
+				}
+				if (x >= currX && x < nextX) {
+					return last + i - token.getTextOffset() + ((x - currX) < (nextX - x) ? 0 : 1);
+				}
+			}
+			stableX = nextX;
+			last += token.length();
+		}
+
+		return last;
 	}
 }
