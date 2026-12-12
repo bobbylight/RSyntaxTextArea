@@ -5,14 +5,19 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.Map;
 import javax.swing.BorderFactory;
+import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.event.DocumentEvent;
 import javax.swing.text.*;
 
 import org.fife.ui.SwingRunnerExtension;
 import org.fife.ui.rtextarea.RTextAreaUI;
+import org.fife.util.SwingUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -571,4 +576,192 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 	private static String repeat(String s, int count) {
 		return s.repeat(count);
 	}
+
+
+	private static final String UP_DOWN_TEXT = "short\n" +
+		"\n" +
+		"public class Foo { int x = 1; String s = \"a long string literal\"; } // comment\n" +
+		"\tTabbed\tline\twith\ttabs and words that will wrap around more than once\n" +
+		"aVeryLongIdentifierWithNoSpacesThatMustBeBrokenInsideTheToken0123456789\n" +
+		"trailing spaces then wrap                                                  \n" +
+		"x\n" +
+		"last line has no newline and is long enough to wrap a couple of times";
+
+
+	private static RSyntaxTextArea createUpDownTextArea(String syntaxStyle,
+			Font font, int width, boolean wrapStyleWord, boolean fractionalMetrics) {
+		RSyntaxTextArea textArea = createTextArea(syntaxStyle, UP_DOWN_TEXT);
+		if (font != null) {
+			textArea.setFont(font);
+		}
+		textArea.setFractionalFontMetricsEnabled(fractionalMetrics);
+		textArea.setLineWrap(true);
+		textArea.setWrapStyleWord(wrapStyleWord);
+		textArea.setBounds(0, 0, width, 2000);
+		textArea.addNotify();
+		paintOnce(textArea);
+		return textArea;
+	}
+
+
+	/**
+	 * Paints a text area once.  {@code BasicTextUI.getNextVisualPositionFrom()}
+	 * returns {@code -1} until the component has been painted.
+	 */
+	private static void paintOnce(RSyntaxTextArea textArea) {
+		BufferedImage image = new BufferedImage(textArea.getWidth(), 100, BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = image.createGraphics();
+		try {
+			textArea.paint(g);
+		} finally {
+			g.dispose();
+		}
+	}
+
+
+	/**
+	 * Returns where Swing's default implementation moves the caret.
+	 * {@code View.getNextVisualPositionFrom()} computes it this way, and
+	 * the root view keeps the caret where it is when that returns
+	 * {@code -1} (moving up from the first row).
+	 */
+	@SuppressWarnings("deprecation")
+	private static int getSwingPositionAboveOrBelow(RSyntaxTextArea textArea, int pos,
+			boolean north) throws BadLocationException {
+		Point magic = textArea.getCaret().getMagicCaretPosition();
+		int x = magic != null ? magic.x : textArea.modelToView(pos).x;
+		int next = north ? Utilities.getPositionAbove(textArea, pos, x) :
+			Utilities.getPositionBelow(textArea, pos, x);
+		return next == -1 ? pos : next;
+	}
+
+
+	private static void assertUpDownMatchesSwing(RSyntaxTextArea textArea, boolean everyX)
+			throws BadLocationException {
+
+		int[] magicXs = { Integer.MIN_VALUE, -5, 0, 3, 17, 40, 41, 77, 150, 299, 5000 };
+		Position.Bias[] bias = new Position.Bias[1];
+		int length = textArea.getDocument().getLength();
+
+		for (int magicX : magicXs) {
+			textArea.getCaret().setMagicCaretPosition(
+				magicX == Integer.MIN_VALUE ? null : new Point(magicX, 0));
+			for (int pos = 0; pos <= length; pos++) {
+				for (int direction : new int[] { SwingConstants.NORTH, SwingConstants.SOUTH }) {
+					boolean north = direction == SwingConstants.NORTH;
+					int expected = getSwingPositionAboveOrBelow(textArea, pos, north);
+					int actual = textArea.getUI().getNextVisualPositionFrom(textArea, pos,
+						Position.Bias.Forward, direction, bias);
+					int finalPos = pos;
+					Assertions.assertEquals(expected, actual, () -> (north ? "Up" : "Down") +
+						" from " + finalPos + ", magic x " + magicX + ", font " + textArea.getFont() +
+						", width " + textArea.getWidth());
+				}
+			}
+		}
+
+		if (!everyX) {
+			return;
+		}
+
+		// The result depends only on the row and x, so try every x from the
+		// first offset of each row
+		int lastY = Integer.MIN_VALUE;
+		for (int pos = 0; pos <= length; pos++) {
+			int y = SwingUtils.getBounds(textArea, pos).y;
+			if (y == lastY) {
+				continue;
+			}
+			lastY = y;
+			for (int x = -2; x <= textArea.getWidth() + 2; x++) {
+				textArea.getCaret().setMagicCaretPosition(new Point(x, 0));
+				for (int direction : new int[] { SwingConstants.NORTH, SwingConstants.SOUTH }) {
+					boolean north = direction == SwingConstants.NORTH;
+					int expected = getSwingPositionAboveOrBelow(textArea, pos, north);
+					int actual = textArea.getUI().getNextVisualPositionFrom(textArea, pos,
+						Position.Bias.Forward, direction, bias);
+					int finalPos = pos;
+					int finalX = x;
+					Assertions.assertEquals(expected, actual, () -> (north ? "Up" : "Down") +
+						" from " + finalPos + ", magic x " + finalX + ", font " + textArea.getFont() +
+						", width " + textArea.getWidth());
+				}
+			}
+		}
+	}
+
+
+	@Test
+	void testGetNextVisualPositionFrom_upDown_matchesSwing() throws BadLocationException {
+		Font[] fonts = { null, new Font(Font.SANS_SERIF, Font.PLAIN, 13), new Font(Font.SERIF, Font.BOLD, 15) };
+		for (String style : new String[] { SyntaxConstants.SYNTAX_STYLE_NONE, SyntaxConstants.SYNTAX_STYLE_JAVA }) {
+			for (Font font : fonts) {
+				for (int width : new int[] { 90, 300 }) {
+					for (boolean wrapStyleWord : new boolean[] { true, false }) {
+						// Fractional metrics give fractional x-coordinates
+						for (boolean fractionalMetrics : new boolean[] { false, true }) {
+							RSyntaxTextArea textArea = createUpDownTextArea(style, font, width,
+								wrapStyleWord, fractionalMetrics);
+							Assertions.assertInstanceOf(WrappedSyntaxView.class,
+								textArea.getUI().getRootView(textArea).getView(0));
+							assertUpDownMatchesSwing(textArea, true);
+						}
+					}
+				}
+			}
+		}
+	}
+
+
+	@Test
+	void testGetNextVisualPositionFrom_upDown_withHiddenLines_matchesSwing() throws BadLocationException {
+		// Collapsed folds use the default implementation
+		RSyntaxTextArea textArea = createWrappingTextArea();
+		paintOnce(textArea);
+		Assertions.assertTrue(textArea.getFoldManager().getHiddenLineCount() > 0);
+		assertUpDownMatchesSwing(textArea, false);
+	}
+
+
+	@Test
+	void testGetNextVisualPositionFrom_upDown_kerningAndLigatures_matchesSwing()
+			throws BadLocationException {
+		// Prefixes are measured with a TextLayout, which is slow, so this
+		// skips trying every x
+		Map<TextAttribute, Object> attrs = new HashMap<>();
+		attrs.put(TextAttribute.KERNING, TextAttribute.KERNING_ON);
+		attrs.put(TextAttribute.LIGATURES, TextAttribute.LIGATURES_ON);
+		Font font = new Font(Font.SERIF, Font.PLAIN, 14).deriveFont(attrs);
+		RSyntaxTextArea textArea = createUpDownTextArea(SyntaxConstants.SYNTAX_STYLE_NONE,
+			font, 160, true, true);
+		assertUpDownMatchesSwing(textArea, false);
+	}
+
+
+	@Test
+	void testGetNextVisualPositionFrom_upDown_longLineIsFast() throws BadLocationException {
+
+		// Each up/down used to call modelToView() once per char in two rows,
+		// each measuring the line from its start
+		StringBuilder sb = new StringBuilder();
+		while (sb.length() < 100_000) {
+			sb.append("the quick brown fox jumps over the lazy dog ");
+		}
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_NONE, sb.toString());
+		textArea.setLineWrap(true);
+		textArea.setBounds(0, 0, 800, 100_000);
+		textArea.addNotify();
+		paintOnce(textArea);
+
+		int pos = sb.length() / 2;
+		long start = System.nanoTime();
+		for (int i = 0; i < 20; i++) {
+			pos = textArea.getUI().getNextVisualPositionFrom(textArea, pos,
+				Position.Bias.Forward, i % 2 == 0 ? SwingConstants.SOUTH : SwingConstants.NORTH,
+				new Position.Bias[1]);
+		}
+		long millis = (System.nanoTime() - start) / 1_000_000;
+		Assertions.assertTrue(millis < 500, "20 ups/downs took " + millis + " ms");
+	}
+
 }
