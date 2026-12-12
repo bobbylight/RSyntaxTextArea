@@ -4,6 +4,8 @@
  */
 package org.fife.ui.rsyntaxtextarea;
 
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.event.DocumentEvent;
@@ -401,8 +403,25 @@ class RSyntaxDocumentTest {
 	}
 
 
+	/**
+	 * Clears the text component which {@link javax.swing.text.TextAction}
+	 * remembers as focused: a component is forgotten when it is removed.
+	 */
+	private static void forgetFocusedTextComponent() {
+		RSyntaxTextArea textArea = new RSyntaxTextArea();
+		for (FocusListener listener : textArea.getFocusListeners()) {
+			listener.focusGained(new FocusEvent(textArea, FocusEvent.FOCUS_GAINED));
+		}
+		textArea.removeNotify();
+	}
+
+
 	@Test
 	void testInsertBreakSpecialHandling() {
+
+		// With no event, the action works on the text component which was focused
+		// last, which an earlier test may have left. Make sure there is none.
+		forgetFocusedTextComponent();
 
 		String syntaxStyle = SyntaxConstants.SYNTAX_STYLE_C;
 		doc = new RSyntaxDocument(syntaxStyle);
