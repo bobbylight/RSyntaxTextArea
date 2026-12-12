@@ -31,6 +31,13 @@ import org.fife.util.SwingUtils;
 public class TokenImpl implements Token {
 
 	/**
+	 * How many chars before the one found by a binary search in
+	 * {@link #getListOffset(RSyntaxTextArea, TabExpander, float, float)}
+	 * are checked for also spanning the x-coordinate.
+	 */
+	private static final int MAX_EARLIER_CHARS_TO_CHECK = 8;
+
+	/**
 	 * The text this token represents.  This is implemented as a segment so we
 	 * can point directly to the text in the document without having to make a
 	 * copy of it.
@@ -432,39 +439,48 @@ public class TokenImpl implements Token {
 			return getOffset();
 		}
 
-		float currX = x0; // x-coordinate of current char.
-		float nextX = x0; // x-coordinate of next char.
-		float stableX = x0; // Cached ending x-coord. of last tab or token.
+		float stableX = x0; // Ending x-coord. of the last tab or run of text.
 		TokenImpl token = this;
 		int last = getOffset();
-		FontMetrics fm;
 
 		while (token != null && token.isPaintable()) {
 
-			fm = textArea.getFontMetricsForToken(token);
+			FontMetrics fm = textArea.getFontMetricsForToken(token);
 			char[] text = token.text;
-			int start = token.textOffset;
-			int end = start + token.textCount;
+			int end = token.textOffset + token.textCount;
+			int runStart = token.textOffset;
 
-			for (int i = start; i < end; i++) {
-				currX = nextX;
-				if (text[i] == '\t') {
-					nextX = e.nextTabStop(nextX, 0);
-					stableX = nextX; // Cache ending x-coord. of tab.
-					start = i + 1; // Do charsWidth() from next char.
+			// Text between tabs is measured from the start of its run, so
+			// measuring it char by char is O(n^2) in the run's length (#523).
+			// Instead, measure each run once, and only search inside the run
+			// that contains x.
+			for (int i = runStart; i <= end; i++) {
+
+				if (i < end && text[i] != '\t') {
+					continue;
 				}
-				else {
-					nextX = stableX + SwingUtils.charsWidth(fm, text, start, i - start + 1);
-				}
-				if (x >= currX && x < nextX) {
-					if ((x - currX) < (nextX - x)) {
-						return last + i - token.textOffset;
+
+				int runLength = i - runStart;
+				if (runLength > 0) {
+					float runEndX = stableX + SwingUtils.charsWidth(fm, text, runStart, runLength);
+					if (x < runEndX) {
+						int index = getCharBoundaryNearestX(fm, text, runStart, runLength, stableX, runEndX, x);
+						return last + index - token.textOffset;
 					}
-					return last + i + 1 - token.textOffset;
+					stableX = runEndX;
 				}
+
+				if (i < end) { // A tab
+					float nextX = e.nextTabStop(stableX, 0);
+					if (x < nextX) {
+						return last + i - token.textOffset + ((x - stableX) < (nextX - x) ? 0 : 1);
+					}
+					stableX = nextX;
+				}
+
+				runStart = i + 1;
 			}
 
-			stableX = nextX; // Cache ending x-coordinate of token.
 			last += token.textCount;
 			token = (TokenImpl)token.getNextToken();
 
@@ -473,6 +489,64 @@ public class TokenImpl implements Token {
 		// If we didn't find anything, return the end position of the text.
 		return last;
 
+	}
+
+
+	/**
+	 * Returns the index of the character boundary in a run of non-tab
+	 * characters that is closest to an x-coordinate in that run.
+	 *
+	 * @param fm The font metrics for the run.
+	 * @param text The text array containing the run.
+	 * @param start The index of the run's first character in {@code text}.
+	 * @param count The number of characters in the run.  This must be
+	 *        greater than zero.
+	 * @param startX The x-coordinate of the start of the run.
+	 * @param endX The x-coordinate of the end of the run.
+	 * @param x The x-coordinate to find.  This must be in the range
+	 *        {@code [startX, endX)}.
+	 * @return The index into {@code text} of the boundary nearest {@code x}.
+	 */
+	private static int getCharBoundaryNearestX(FontMetrics fm, char[] text,
+			int start, int count, float startX, float endX, float x) {
+
+		// Find the first char that ends past x.  The run's prefixes get wider
+		// as they get longer, so this can be a binary search.
+		int lo = 1;
+		int hi = count;
+		while (lo < hi) {
+			int mid = (lo + hi) >>> 1;
+			if (startX + SwingUtils.charsWidth(fm, text, start, mid) > x) {
+				hi = mid;
+			}
+			else {
+				lo = mid + 1;
+			}
+		}
+
+		float charStartX = lo == 1 ? startX :
+			startX + SwingUtils.charsWidth(fm, text, start, lo - 1);
+		float charEndX = lo == count ? endX :
+			startX + SwingUtils.charsWidth(fm, text, start, lo);
+
+		// If adding a char can make a prefix narrower (e.g. contextual
+		// shaping in complex scripts), an earlier char may also span x, and
+		// a char-by-char scan would have returned the first one.  Shaping
+		// only affects nearby chars, so check just the few before this one.
+		float prefixEndX = charStartX;
+		for (int k = lo - 1; k >= Math.max(1, lo - MAX_EARLIER_CHARS_TO_CHECK); k--) {
+			float prefixStartX = k == 1 ? startX :
+				startX + SwingUtils.charsWidth(fm, text, start, k - 1);
+			if (prefixStartX <= x && x < prefixEndX) {
+				lo = k;
+				charStartX = prefixStartX;
+				charEndX = prefixEndX;
+			}
+			prefixEndX = prefixStartX;
+		}
+
+		int index = start + lo - 1;
+		return (x - charStartX) < (charEndX - x) ? index : index + 1;
 	}
 
 
