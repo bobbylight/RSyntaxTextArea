@@ -127,10 +127,13 @@ public final class SwingUtils {
 	public static float charsWidth(FontMetrics fm, char[] chars, int beginIndex, int length) {
 
 		// For fonts without layout attributes such as kerning and ligatures,
-		// Font.getStringBounds() sums the advances of characters that aren't
-		// complex text.  We do the same, in the same order, so the result is
-		// identical; but we skip its per-call overhead (checking whether the
-		// text is complex, and looking up the font's metrics).
+		// Font.getStringBounds() sums the characters' advances unless the
+		// text is complex, and the JDK never treats characters below
+		// MIN_LAYOUT_CHAR as complex.  For runs of only those characters, we
+		// sum cached advances in the same order, so the result is identical,
+		// without the per-call cost of the JDK's general complex-text check
+		// and its font metrics lookup.  Any other run might be complex, so
+		// it's measured by getStringBounds(), exactly as before.
 		CharWidths widths = getCharWidths(fm);
 		if (widths.simple && beginIndex >= 0 && length >= 0) {
 			int end = beginIndex + length;
