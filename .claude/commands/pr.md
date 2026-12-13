@@ -29,6 +29,8 @@ Create a branch (if needed), commit staged/unstaged changes, push, and open/upda
      - If the feature branch has a prior commit and a draft PR exists (`gh pr view --json isDraft`): amend the existing commit (`git commit --amend`)
      - If the feature branch has a prior commit and no PR exists, or the PR is not in draft: create a new commit
    - Write a commit message (or update the existing one if needed) using the [conventional commit style](https://www.conventionalcommits.org/en/v1.0.0/)
+     - When amending, rewrite the message to describe the commit as it is now, not what
+       changed since the last version or why
      - Don't read the conventional commit site/URL if you already know the style
      - Use "!" after the type to indicate a breaking change
      - Use "build(deps)" for dependency bumps
@@ -42,35 +44,17 @@ Create a branch (if needed), commit staged/unstaged changes, push, and open/upda
    - Check if a PR already exists for this branch with `gh pr view`
    - If no PR exists: use `gh pr create --draft` with the title, body, and labels below
    - If a PR exists: use `gh pr edit` to update the title, body, and labels
+     - Rewrite the title and body to describe the PR as it is now: its final shape and
+       results. Don't describe what changed since the last version, or why something was
+       done differently; that belongs in a PR comment, if anywhere.
    - Title: concise, matching the commit style
-   - Body: formatted using this repo's PR template (`.github/PULL_REQUEST_TEMPLATE.md`),
-     with an additional footer: `🤖 Generated with [Claude Code](https://claude.ai/claude-code)`
-   - Screenshots: if the PR has a visible change, such as different syntax highlighting or
-     rendering, add a "Screenshots" section to the body with a two-column table, "Before"
-     and "After". Skip this section if before-and-after images wouldn't help a reviewer.
-     - The GitHub API can't upload images, so leave the two image cells empty, with a
-       placeholder comment in each saying which image goes there. Use an HTML table with
-       blank lines around each placeholder, so an image dropped into a cell still renders:
-       ```html
-       <table>
-       <tr><th>Before</th><th>After</th></tr>
-       <tr>
-       <td>
-
-       <!-- drag before.png here -->
-
-       </td>
-       <td>
-
-       <!-- drag after.png here -->
-
-       </td>
-       </tr>
-       </table>
-       ```
-     - If possible, create the two images yourself, for example by running the demo app
-       (`RSyntaxTextAreaDemo`) with and without the change and saving screenshots, and tell
-       the user where they are so they can drag them into the PR description.
+   - Body: follow `.github/pull_request_template.md`, doing what each section's comment
+     says, then remove the instruction comments. Keep the screenshot table's two
+     placeholder comments, since the GitHub API can't upload images. End the body with
+     `🤖 Generated with [Claude Code](https://claude.ai/claude-code)`.
+   - Screenshots: if the template says to include them, take them yourself if possible, for
+     example by running the demo app with and without the change. Tell the user where they
+     are so they can drag them into the PR.
    - Labels — add any that are relevant:
      - `bug`, `build`, `ci/cd`, `code-folding`, `dependencies`, `enhancement`, `performance`, `refactor`, `syntax-highlighting`, `word-wrap`
      - Only add a `tests` label if the PR is *only* adding test coverage

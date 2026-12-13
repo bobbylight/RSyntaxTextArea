@@ -21,6 +21,30 @@ important changes in the PR. Note this doesn't have to be a huge list, but shoul
 or that should not be missed by a reviewer.
 -->
 
+## Screenshots
+
+<!--
+If this PR has a visible change, such as different syntax highlighting or rendering, drag a "before" and
+an "after" screenshot into the table below, e.g. taken in the demo app (RSyntaxTextAreaDemo) without and
+with the change. Otherwise, or if before-and-after images wouldn't help a reviewer, delete this section.
+-->
+
+<table>
+<tr><th>Before</th><th>After</th></tr>
+<tr>
+<td>
+
+<!-- drag before.png here -->
+
+</td>
+<td>
+
+<!-- drag after.png here -->
+
+</td>
+</tr>
+</table>
+
 ## Test plan
 
 <!--
