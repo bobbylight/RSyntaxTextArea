@@ -21,15 +21,18 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Verify gradle wrapper
-      uses: gradle/actions/wrapper-validation@v6
-      if: matrix.java == '25'
-
     - name: Set up JDK ${{ matrix.java }}
       uses: actions/setup-java@v6
       with:
         java-version: ${{ matrix.java }}
         distribution: 'temurin'
+
+    # Caches downloaded dependencies and the Gradle distribution, so builds
+    # rarely fetch from Maven Central (which rate-limits shared CI runners'
+    # IPs), and validates the Gradle wrapper.  Only runs on master save the
+    # cache; other runs read it
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v6
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew

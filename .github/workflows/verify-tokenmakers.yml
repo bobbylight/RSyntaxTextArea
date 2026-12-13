@@ -23,9 +23,6 @@ jobs:
     steps:
     - uses: actions/checkout@v7
 
-    - name: Verify gradle wrapper
-      uses: gradle/actions/wrapper-validation@v6
-
     # JFlex must run on the JDK that jflex.gradle pins (jflexJavaVersion), since
     # it builds some character classes from that JDK's Unicode data
     - name: Set up JDK 25
@@ -33,6 +30,13 @@ jobs:
       with:
         java-version: '25'
         distribution: 'temurin'
+
+    # Caches downloaded dependencies and the Gradle distribution, so builds
+    # rarely fetch from Maven Central (which rate-limits shared CI runners'
+    # IPs), and validates the Gradle wrapper.  Only runs on master save the
+    # cache; other runs read it
+    - name: Set up Gradle
+      uses: gradle/actions/setup-gradle@v6
 
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
