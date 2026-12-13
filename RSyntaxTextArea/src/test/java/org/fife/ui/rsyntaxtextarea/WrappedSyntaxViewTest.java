@@ -387,6 +387,96 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 	}
 
 
+	/**
+	 * Asserts that painting a long wrapped line with a clip that covers only
+	 * some of its rows paints those rows exactly as painting the whole text
+	 * area does.
+	 */
+	private static void assertClippedPaintMatchesFullPaint(boolean wrapStyleWord,
+			int selStart, int selEnd) {
+
+		// Rows break inside a token only if it's wider than a row, so include
+		// long string literals, with and without spaces
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < 40; i++) {
+			sb.append("int foo").append(i).append(" = bar(1, \"str\");\t/* x */ ");
+			if (i % 3 == 0) {
+				sb.append("s = \"").append("abcdefghij".repeat(6)).append("\"; ");
+			}
+			else if (i % 3 == 1) {
+				sb.append("s = \"").append("abcde fghij ".repeat(6)).append("\"; ");
+			}
+		}
+		String text = sb.toString() + "\nshort line";
+		RSyntaxTextArea textArea = createTextArea(text);
+		textArea.setBounds(0, 0, 200, 2000);
+		textArea.setLineWrap(true);
+		textArea.setWrapStyleWord(wrapStyleWord);
+		textArea.setEOLMarkersVisible(true);
+		textArea.addNotify();
+		textArea.setCaretPosition(selStart);
+		textArea.moveCaretPosition(selEnd);
+
+		BufferedImage full = paintToImage(textArea, null);
+		int lineHeight = textArea.getLineHeight();
+		Rectangle clip = new Rectangle(0, 10 * lineHeight + lineHeight / 3, 200, 3 * lineHeight);
+		BufferedImage clipped = paintToImage(textArea, clip);
+
+		for (int y = clip.y; y < clip.y + clip.height; y++) {
+			for (int x = clip.x; x < clip.x + clip.width; x++) {
+				Assertions.assertEquals(full.getRGB(x, y), clipped.getRGB(x, y),
+					"Pixel differs at (" + x + ", " + y + ")");
+			}
+		}
+	}
+
+
+	private static BufferedImage paintToImage(RSyntaxTextArea textArea, Rectangle clip) {
+		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(),
+			BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = image.createGraphics();
+		try {
+			if (clip != null) {
+				g.setClip(clip);
+			}
+			textArea.paint(g);
+		} finally {
+			g.dispose();
+		}
+		return image;
+	}
+
+
+	@Test
+	void testPaint_clipCoversSomeRows_noSelection() {
+		assertClippedPaintMatchesFullPaint(true, 0, 0);
+	}
+
+
+	@Test
+	void testPaint_clipCoversSomeRows_noSelection_wrapStyleWordFalse() {
+		assertClippedPaintMatchesFullPaint(false, 0, 0);
+	}
+
+
+	@Test
+	void testPaint_clipCoversSomeRows_selectionStartsAboveClip() {
+		assertClippedPaintMatchesFullPaint(true, 3, 700);
+	}
+
+
+	@Test
+	void testPaint_clipCoversSomeRows_selectionStartsAboveClip_wrapStyleWordFalse() {
+		assertClippedPaintMatchesFullPaint(false, 3, 700);
+	}
+
+
+	@Test
+	void testPaint_clipCoversSomeRows_selectionEndsAboveClip() {
+		assertClippedPaintMatchesFullPaint(true, 3, 40);
+	}
+
+
 	@Test
 	void testRemoveUpdate_happyPath() {
 		testDocumentEvent_happyPath(DocumentEvent.EventType.REMOVE);
