@@ -1,46 +1,88 @@
-\documentclass[12pt]{article}
-\usepackage{lingmacros}
-\usepackage{tree-dvips}
+% LatexExample.tex -- a short paper showing what the LaTeX highlighter knows.
+% Compile with: pdflatex LatexExample.tex (see https://www.latex-project.org/)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,% math environments
+            amssymb}
+\usepackage{graphicx}
+\usepackage{listings}
+\usepackage{verbatim}  % provides the comment environment
+\usepackage[colorlinks=true,linkcolor=blue]{hyperref}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+\DeclareMathOperator{\tr}{tr}
+\newtheorem{theorem}{Theorem}
+
+\title{Notes on Inner Product Spaces}
+\author{A. Student}
+
 \begin{document}
+\maketitle
 
-\section*{Notes for My Paper}
+\section{Introduction}\label{sec:intro}
 
-Don't forget to include examples of topicalization.
-They look like this:
+Let $V$ be a vector space over $\R$ with an inner product
+$\langle \cdot, \cdot \rangle$, and let $\norm{v} = \sqrt{\langle v, v \rangle}$.
+Two short formulas in a row, $a^2$$b_1$, stay separate.
+Special characters need escaping: 50\% off, \$10, \#3 and A\&B~ok.
+See Section~\ref{sec:proof}, equation~\eqref{eq:cs} and \cite[p.~42]{axler2015,halmos}.
 
-{\small
-\enumsentence{Topicalization from sentential subject:\\
-\shortex{7}{a John$_i$ [a & kltukl & [el &
-  {\bf l-}oltoir & er & ngii$_i$ & a Mary]]}
-{ & {\bf R-}clear & {\sc comp} &
-  {\bf IR}.{\sc 3s}-love   & P & him & }
-{John, (it's) clear that Mary loves (him).}}
-}
+\section{The Cauchy--Schwarz inequality}\label{sec:proof}
 
-\subsection*{How to handle topicalization}
+\begin{theorem}
+For all $u, v \in V$,
+\begin{equation}\label{eq:cs}
+  \lvert \langle u, v \rangle \rvert \le \norm{u}\,\norm{v} .
+\end{equation}
+\end{theorem}
 
-I'll just assume a tree structure like (\ex{1}).
+Proof sketch: for every $t \in \R$ the polynomial
+\[
+  p(t) = \norm{u + t v}^2 = \norm{u}^2 + 2t \langle u, v \rangle + t^2 \norm{v}^2
+\]
+is non-negative, so its discriminant is $\le 0$. % the whole proof, really
 
-{\small
-\enumsentence{Structure of A$'$ Projections:\\ [2ex]
-\begin{tabular}[t]{cccc}
-    & \node{i}{CP}\\ [2ex]
-    \node{ii}{Spec} &   &\node{iii}{C$'$}\\ [2ex]
-        &\node{iv}{C} & & \node{v}{SAgrP}
-\end{tabular}
-\nodeconnect{i}{ii}
-\nodeconnect{i}{iii}
-\nodeconnect{iii}{iv}
-\nodeconnect{iii}{v}
-}
-}
+Display math can span lines:
+$$ \sum_{n=1}^{\infty} \frac{1}{n^2}
+   = \frac{\pi^2}{6} \approx 1.6449 $$
 
-\subsection*{Mood}
+\begin{align*}
+  f(x) &= \begin{cases}
+            x^2     & \text{if } x \ge 0, \\
+            -x      & \text{otherwise}
+          \end{cases} \\
+  \tr(A + B) &= \tr A + \tr B
+\end{align*}
 
-Mood changes when there is a topic, as well as when
-there is WH-movement.  \emph{Irrealis} is the mood when
-there is a non-subject topic or WH-phrase in Comp.
-\emph{Realis} is the mood when there is a subject topic
-or WH-phrase.
+\subsection*{A numerical check}
+
+The inline code \verb|norm = Math.sqrt(dot(v, v)); // 100% safe| is not parsed as \LaTeX.
+
+\begin{lstlisting}[language=Java, caption={Checking the inequality}]
+double lhs = Math.abs(dot(u, v));   // $|<u,v>|$, not math here
+double rhs = norm(u) * norm(v);     // 50% of the work
+assert lhs <= rhs : "\end{verbatim} doesn't end a listing";
+\end{lstlisting}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figures/projection.pdf}
+  \caption{Projection of $u$ onto $v$.}\label{fig:proj}
+\end{figure}
+
+\begin{comment}
+Left out for now: the complex case, where
+$\langle u, v \rangle = \overline{\langle v, u \rangle}$.
+\end{comment}
+
+\begin{thebibliography}{9}
+\bibitem{axler2015} S.~Axler, \emph{Linear Algebra Done Right}, Springer, 2015.
+\bibitem{halmos} P.~R.~Halmos, \emph{Finite-Dimensional Vector Spaces}.
+  Online notes: \url{https://example.org/halmos%20notes}
+\end{thebibliography}
 
 \end{document}
+ 
