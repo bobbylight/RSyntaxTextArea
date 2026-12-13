@@ -322,11 +322,28 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			return;
 		}
 
+		// Only rows that intersect the clip are painted.  The others are
+		// still walked, since each row's break depends on the rows above it
+		Rectangle clip = g.getClipBounds();
+		boolean belowClip = false;
+
 		// Loop through all tokens in this view and paint them!
 		while (token!=null && token.isPaintable()) {
 
+			if (isRowBelowClip(clip, y, fontHeight)) {
+				belowClip = true;
+				break;
+			}
+
 			int p = calculateBreakPosition(p0, token, x);
 			x = r.x;
+
+			if (isRowAboveClip(clip, y, fontHeight)) {
+				token = skipRow(token, p);
+				p0 = (p==p0) ? p1 : p;
+				y += fontHeight;
+				continue;
+			}
 
 			h.paintLayeredHighlights(g, p0,p, r, host, this);
 
@@ -357,9 +374,59 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		} // End of while (token!=null && token.isPaintable()).
 
-		if (host.getEOLMarkersVisible()) {
+		if (host.getEOLMarkersVisible() && !belowClip) {
 			SyntaxView.drawEOLMarker(host, g, x, (float) y-fontHeight);
 		}
+	}
+
+
+	/**
+	 * Returns whether a row, being painted, is entirely above the clip.  This
+	 * is conservative: a row within one line height of the clip is painted,
+	 * in case glyphs extend beyond their row.
+	 *
+	 * @param clip The clip bounds, or {@code null} for none.
+	 * @param y The row's baseline.
+	 * @param fontHeight The height of a row.
+	 * @return Whether the row is above the clip.
+	 */
+	private static boolean isRowAboveClip(Rectangle clip, int y, int fontHeight) {
+		return clip != null && y + fontHeight < clip.y;
+	}
+
+
+	/**
+	 * Returns whether a row, being painted, is entirely below the clip.  This
+	 * is conservative: a row within one line height of the clip is painted,
+	 * in case glyphs extend beyond their row.
+	 *
+	 * @param clip The clip bounds, or {@code null} for none.
+	 * @param y The row's baseline.
+	 * @param fontHeight The height of a row.
+	 * @return Whether the row is below the clip.
+	 */
+	private static boolean isRowBelowClip(Rectangle clip, int y, int fontHeight) {
+		return clip != null && y - fontHeight > clip.y + clip.height;
+	}
+
+
+	/**
+	 * Skips a row of a wrapped line without painting it.
+	 *
+	 * @param token The first token in the row.
+	 * @param p The offset at which the next row starts.
+	 * @return The first token in the next row, starting at {@code p}.
+	 */
+	private static Token skipRow(Token token, int p) {
+		while (token!=null && token.isPaintable() && token.getEndOffset()-1<p) {
+			token = token.getNextToken();
+		}
+		if (token!=null && token.isPaintable() && token.getOffset()<p) {
+			TokenImpl rest = new TokenImpl(token);
+			rest.makeStartAt(p);
+			token = rest;
+		}
+		return token;
 	}
 
 
@@ -407,11 +474,28 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			return;
 		}
 
+		// Only rows that intersect the clip are painted.  The others are
+		// still walked, since each row's break depends on the rows above it
+		Rectangle clip = g.getClipBounds();
+		boolean belowClip = false;
+
 		// Loop through all tokens in this view and paint them!
 		while (token!=null && token.isPaintable()) {
 
+			if (isRowBelowClip(clip, y, fontHeight)) {
+				belowClip = true;
+				break;
+			}
+
 			int p = calculateBreakPosition(p0, token, x);
 			x = r.x;
+
+			if (isRowAboveClip(clip, y, fontHeight)) {
+				token = skipRow(token, p);
+				p0 = (p==p0) ? p1 : p;
+				y += fontHeight;
+				continue;
+			}
 
 			h.paintLayeredHighlights(g, p0,p, r, host, this);
 
@@ -498,7 +582,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		} // End of while (token!=null && token.isPaintable()).
 
-		if (host.getEOLMarkersVisible()) {
+		if (host.getEOLMarkersVisible() && !belowClip) {
 			SyntaxView.drawEOLMarker(host, g, x, (float) y-fontHeight);
 		}
 	}
