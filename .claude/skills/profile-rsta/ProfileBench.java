@@ -111,6 +111,25 @@ public final class ProfileBench {
 			() -> { doc(textArea).insertString(shortLine, "a", null); flush(); doc(textArea).remove(shortLine, 1); },
 			null);
 
+		// Same file, word wrap and code folding on, caret near the end (#822)
+		open("", SyntaxConstants.SYNTAX_STYLE_JAVA, true, null);
+		edt(() -> textArea.setCodeFoldingEnabled(true));
+		measure("java.wrap.folding.settext", "Java 100K lines, wrap + folding on: setText() + first paint", 1,
+			() -> textArea.setText(java), null);
+		edt(() -> textArea.getFoldManager().reparse());
+		int nearEnd = textArea.getLineStartOffset(95_000) + 2;
+		caretTo(nearEnd);
+		measure("java.wrap.folding.type", "Java 100K lines, wrap + folding on: type and delete a char near the end",
+			3, () -> { doc(textArea).insertString(nearEnd, "a", null); flush(); doc(textArea).remove(nearEnd, 1); },
+			null);
+		measure("java.wrap.folding.clicks", "Java 100K lines, wrap + folding on: 100 clicks near the end", 3,
+			ProfileBench::clicks, null);
+
+		// Same file, all top-level folds collapsed: moving the caret skips
+		// the hidden lines, checking isLineHidden() for each
+		foldedScenarios(java, false);
+		foldedScenarios(java, true);
+
 		// One 100K-char line of plain text, word wrap on (#814, #818, wrapped repaints)
 		open(plain100k, SyntaxConstants.SYNTAX_STYLE_NONE, true, null);
 		wrappedLineScenarios("plain100k.wrap", "100K-char line, wrap on", 50_000);
@@ -154,6 +173,24 @@ public final class ProfileBench {
 
 		edt(() -> frame.dispose());
 		System.exit(0);
+	}
+
+	private static void foldedScenarios(String java, boolean wrap) throws Exception {
+		String id = wrap ? "java.wrap.collapsed" : "java.nowrap.collapsed";
+		String desc = "Java 100K lines, wrap " + (wrap ? "on" : "off") + ", all folds collapsed";
+		open(java, SyntaxConstants.SYNTAX_STYLE_JAVA, wrap, null);
+		edt(() -> {
+			textArea.setCodeFoldingEnabled(true);
+			textArea.getFoldManager().reparse();
+			for (int i = 0; i < textArea.getFoldManager().getFoldCount(); i++) {
+				textArea.getFoldManager().getFold(i).setCollapsed(true);
+			}
+		});
+		// Start on the first line of the middle fold, which is visible
+		int foldCount = textArea.getFoldManager().getFoldCount();
+		caretTo(textArea.getLineStartOffset(textArea.getFoldManager().getFold(foldCount / 2).getStartLine()));
+		measure(id + ".updown", desc + ": caret down, then up", 3,
+			() -> { action(DefaultEditorKit.downAction); flush(); action(DefaultEditorKit.upAction); }, null);
 	}
 
 	private static void wrappedLineScenarios(String id, String desc, int caret) throws Exception {
