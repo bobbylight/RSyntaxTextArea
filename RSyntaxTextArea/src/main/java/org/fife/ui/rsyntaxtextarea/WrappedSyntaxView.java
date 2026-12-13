@@ -284,6 +284,79 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 
 	/**
+	 * Returns the total height of the lines above a line that are hidden by
+	 * collapsed folds.  This uses the y-offsets from the last layout, so it
+	 * takes time proportional to the number of folds above the line, not the
+	 * number of lines.
+	 *
+	 * @param fm The fold manager.
+	 * @param line The line, or the line count for all hidden lines.
+	 * @return The height of the hidden lines above {@code line}.
+	 */
+	private int getHiddenSpanAbove(FoldManager fm, int line) {
+		int span = 0;
+		for (int i = 0; i < fm.getFoldCount(); i++) {
+			Fold fold = fm.getFold(i);
+			if (fold.getStartLine() >= line) {
+				break;
+			}
+			span += getSpanHiddenByFoldAboveLine(fold, line);
+		}
+		return span;
+	}
+
+
+	/**
+	 * Returns the total height of the lines above a line that are hidden by a
+	 * fold or its collapsed descendants.
+	 *
+	 * @param fold The fold.
+	 * @param line The line.
+	 * @return The height of the lines above {@code line} hidden by
+	 *         {@code fold}.
+	 */
+	private int getSpanHiddenByFoldAboveLine(Fold fold, int line) {
+
+		if (fold.isCollapsed()) {
+			// A collapsed fold hides all lines after its first one
+			int first = fold.getStartLine() + 1;
+			int last = Math.min(fold.getEndLine(), line - 1);
+			if (last < first) {
+				return 0;
+			}
+			return getOffset(Y_AXIS, last) + getSpan(Y_AXIS, last) - getOffset(Y_AXIS, first);
+		}
+
+		int span = 0;
+		if (fold.getCollapsedLineCount() > 0) { // Some descendant is collapsed
+			for (int i = 0; i < fold.getChildCount(); i++) {
+				Fold child = fold.getChild(i);
+				if (child.getStartLine() >= line) {
+					break;
+				}
+				span += getSpanHiddenByFoldAboveLine(child, line);
+			}
+		}
+		return span;
+	}
+
+
+	/**
+	 * Returns the y-coordinate of the top of a line, accounting for lines
+	 * hidden by collapsed folds.  A hidden line gets the y-coordinate of the
+	 * next visible line.
+	 *
+	 * @param alloc The inside allocation of this view.
+	 * @param fm The fold manager.
+	 * @param line The line.
+	 * @return The y-coordinate.
+	 */
+	private int getVisibleY(Rectangle alloc, FoldManager fm, int line) {
+		return alloc.y + getOffset(Y_AXIS, line) - getHiddenSpanAbove(fm, line);
+	}
+
+
+	/**
 	 * Draws a single view (i.e., a line of text for a wrapped view),
 	 * wrapping the text onto multiple lines if necessary.
 	 *
@@ -627,19 +700,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		Rectangle alloc = getInsideAllocation(a);
 		host = (RSyntaxTextArea)getContainer();
-		FoldManager fm = host.getFoldManager();
-		int y = alloc.y;
-
-		// TODO: Make cached getOffset() calls for Y_AXIS valid even for
-		// folding, to speed this up!
-		for (int i=0; i<line; i++) {
-			y += getSpan(Y_AXIS, i);
-			Fold fold = fm.getFoldForLine(i);
-			if (fold!=null && fold.isCollapsed()) {
-				i += fold.getCollapsedLineCount();
-			}
-		}
-
+		int y = getVisibleY(alloc, host.getFoldManager(), line);
 		childAllocation2(line, y, alloc);
 		return alloc;
 
@@ -967,15 +1028,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			span = super.getPreferredSpan(axis);
 			host = (RSyntaxTextArea)getContainer();
 			if (host.isCodeFoldingEnabled()) {
-				// TODO: Cache y-offsets again to speed this up
-				//System.out.println("y-axis baby");
-				int lineCount = host.getLineCount();
-				FoldManager fm = host.getFoldManager();
-				for (int i=0; i<lineCount; i++) {
-					if (fm.isLineHidden(i)) {
-						span -= getSpan(View.Y_AXIS, i);
-					}
-				}
+				span -= getHiddenSpanAbove(host.getFoldManager(), getViewCount());
 			}
 		}
 		return span;
@@ -1001,29 +1054,31 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	@Override
 	protected View getViewAtPoint(int x, int y, Rectangle alloc) {
 
-		int lineCount = getViewCount();
-		int curY = alloc.y + getOffset(Y_AXIS, 0); // Always at least 1 line
 		host = (RSyntaxTextArea)getContainer();
 		FoldManager fm = host.getFoldManager();
 
-		for (int line=1; line<lineCount; line++) {
-			int span = getSpan(Y_AXIS, line-1);
-			if (y<curY+span) {
-				childAllocation2(line-1, curY, alloc);
-				return getView(line-1);
+		// Find the last line starting at or above y.  A line's y-coordinate
+		// never decreases as the line index increases, and lines hidden by
+		// a collapsed fold have the same y-coordinate as the next visible
+		// line, so the last such line is visible (unless it's the last line).
+		int low = 0;
+		int high = getViewCount() - 1;
+		while (low <= high) {
+			int mid = (low + high) >>> 1;
+			if (getVisibleY(alloc, fm, mid) <= y) {
+				low = mid + 1;
 			}
-			curY += span;
-			Fold fold = fm.getFoldForLine(line-1);
-			if (fold!=null && fold.isCollapsed()) {
-				line += fold.getCollapsedLineCount();
+			else {
+				high = mid - 1;
 			}
 		}
+		int line = Math.max(high, 0);
 
-		// Not found - return last line's view.
-		childAllocation2(lineCount - 1, curY, alloc);
-		return getView(lineCount - 1);
-
+		int lineY = getVisibleY(alloc, fm, line);
+		childAllocation2(line, lineY, alloc);
+		return getView(line);
 	}
+
 
 
 	/**

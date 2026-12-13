@@ -7,8 +7,11 @@ package org.fife.ui.rsyntaxtextarea;
 import java.awt.*;
 import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import javax.swing.BorderFactory;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
@@ -16,6 +19,8 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.text.*;
 
 import org.fife.ui.SwingRunnerExtension;
+import org.fife.ui.rsyntaxtextarea.folding.Fold;
+import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
 import org.fife.ui.rtextarea.RTextAreaUI;
 import org.fife.util.SwingUtils;
 import org.junit.jupiter.api.Assertions;
@@ -474,6 +479,198 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 	@Test
 	void testPaint_clipCoversSomeRows_selectionEndsAboveClip() {
 		assertClippedPaintMatchesFullPaint(true, 3, 40);
+	}
+
+
+	@Test
+	void testGetPreferredSpan_yAxis_excludesLinesHiddenByCollapsedFolds() {
+
+		RSyntaxTextArea textArea = createTextArea(LONG_CODE);
+		textArea.setBounds(0, 0, 1000, 800); // Wide enough that no line wraps
+		textArea.setLineWrap(true);
+		textArea.addNotify();
+		WrappedSyntaxView view = (WrappedSyntaxView)textArea.getUI().
+			getRootView(textArea).getView(0);
+		view.setSize(1000, 800); // Lay out each line's rows
+		float expanded = view.getPreferredSpan(View.Y_AXIS);
+
+		// Collapse the "if (willBeCollapsed)" conditional block, hiding its
+		// 2 lines
+		textArea.getFoldManager().getFold(0).getChild(0).getChild(0).
+			setCollapsed(true);
+		Assertions.assertEquals(2, textArea.getFoldManager().getHiddenLineCount());
+		Assertions.assertEquals(expanded - 2 * textArea.getLineHeight(),
+			view.getPreferredSpan(View.Y_AXIS), 0.001);
+	}
+
+
+	@Test
+	void testGetPreferredSpan_yAxis_codeFoldingEnabled_nothingCollapsed() {
+
+		RSyntaxTextArea textArea = createTextArea(LONG_CODE);
+		textArea.setBounds(0, 0, 1000, 800); // Wide enough that no line wraps
+		textArea.setLineWrap(true);
+		textArea.addNotify();
+		WrappedSyntaxView view = (WrappedSyntaxView)textArea.getUI().
+			getRootView(textArea).getView(0);
+		view.setSize(1000, 800); // Lay out each line's rows
+		float withFolding = view.getPreferredSpan(View.Y_AXIS);
+
+		textArea.setCodeFoldingEnabled(false);
+		Assertions.assertEquals(view.getPreferredSpan(View.Y_AXIS), withFolding, 0.001);
+	}
+
+
+	/**
+	 * Returns a narrow text area with word wrap on, so long lines wrap.
+	 */
+	private static RSyntaxTextArea createNarrowWrappingTextArea(String code) {
+		RSyntaxTextArea textArea = createTextArea(code);
+		textArea.setBounds(0, 0, 150, 800);
+		textArea.setLineWrap(true);
+		textArea.addNotify();
+		return textArea;
+	}
+
+
+	/**
+	 * Checks line positions, hit testing and the view's height against a walk
+	 * over every line, skipping hidden ones, as {@code getChildAllocation()},
+	 * {@code getViewAtPoint()} and {@code getPreferredSpan()} used to do.
+	 */
+	private static void assertLinePositionsMatchLineByLineWalk(RSyntaxTextArea textArea, String desc) {
+
+		FoldManager fm = textArea.getFoldManager();
+		WrappedSyntaxView view = (WrappedSyntaxView)textArea.getUI().
+			getRootView(textArea).getView(0);
+		view.setSize(textArea.getWidth(), textArea.getHeight());
+		Rectangle bounds = new Rectangle(0, 0, textArea.getWidth(), textArea.getHeight());
+
+		int y = 0;
+		int lineCount = view.getViewCount();
+		for (int line = 0; line < lineCount; line++) {
+			if (fm.isLineHidden(line)) {
+				continue;
+			}
+			int span = Math.round(view.getView(line).getPreferredSpan(View.Y_AXIS));
+			Rectangle alloc = view.getChildAllocation(line, bounds).getBounds();
+			Assertions.assertEquals(y, alloc.y, desc + ", line " + line);
+			for (int testY : new int[] { y, y + span / 2, y + span - 1 }) {
+				Rectangle r = new Rectangle(bounds);
+				Assertions.assertSame(view.getView(line), view.getViewAtPoint(0, testY, r),
+					desc + ", line " + line + ", y " + testY);
+				Assertions.assertEquals(y, r.y, desc + ", line " + line + ", y " + testY);
+			}
+			y += span;
+		}
+
+		// Below all text: the last line
+		Rectangle r = new Rectangle(bounds);
+		Assertions.assertSame(view.getView(lineCount - 1), view.getViewAtPoint(0, y + 1000, r), desc);
+
+		Assertions.assertEquals(y, view.getPreferredSpan(View.Y_AXIS), 0.001, desc + ": preferred height");
+	}
+
+
+	@Test
+	void testGetChildAllocationAndGetViewAtPoint_matchLineByLineWalk_randomCollapsedFolds() {
+
+		StringBuilder sb = new StringBuilder();
+		for (int i = 0; i < 20; i++) {
+			sb.append(LONG_CODE).append('\n');
+		}
+		String code = sb.toString();
+
+		Random random = new Random(7);
+		for (int round = 0; round < 15; round++) {
+
+			RSyntaxTextArea textArea = createNarrowWrappingTextArea(code);
+			FoldManager fm = textArea.getFoldManager();
+			List<Fold> all = new ArrayList<>();
+			for (int i = 0; i < fm.getFoldCount(); i++) {
+				addFoldAndDescendants(fm.getFold(i), all);
+			}
+			for (Fold fold : all) {
+				if (random.nextInt(4) == 0) {
+					fold.setCollapsed(true);
+				}
+			}
+
+			assertLinePositionsMatchLineByLineWalk(textArea, "Round " + round);
+		}
+	}
+
+
+	/**
+	 * Returns a narrow wrapping text area whose code has folds with no end:
+	 * the outer fold (lines 0-8) and its second child (5-8), for "{"s that are
+	 * never closed.  Its first child (1-3) is closed.
+	 */
+	private static RSyntaxTextArea createTextAreaWithUnclosedFolds() {
+
+		String code =
+			"void f() {\n" +
+			"  if (a) {\n" +
+			"    x(); a very long line that wraps a few times when the text area is narrow;\n" +
+			"  }\n" +
+			"  y();\n" +
+			"  while (b) {\n" +
+			"    z(); another long line that wraps a few times in a narrow text area;\n" +
+			"    w();\n" +
+			"    v();";
+		RSyntaxTextArea textArea = createNarrowWrappingTextArea(code);
+
+		Fold outer = textArea.getFoldManager().getFold(0);
+		Assertions.assertEquals(Integer.MAX_VALUE, outer.getEndOffset());
+		Assertions.assertEquals(8, outer.getEndLine());
+		Assertions.assertEquals(2, outer.getChildCount());
+		Assertions.assertEquals(3, outer.getChild(0).getEndLine());
+		Assertions.assertEquals(Integer.MAX_VALUE, outer.getChild(1).getEndOffset());
+		Assertions.assertEquals(8, outer.getChild(1).getEndLine());
+		return textArea;
+	}
+
+
+	@Test
+	void testGetChildAllocationAndGetViewAtPoint_unclosedFolds_nothingCollapsed() {
+		RSyntaxTextArea textArea = createTextAreaWithUnclosedFolds();
+		assertLinePositionsMatchLineByLineWalk(textArea, "Nothing collapsed");
+	}
+
+
+	@Test
+	void testGetChildAllocationAndGetViewAtPoint_unclosedFolds_outerFoldCollapsed() {
+		RSyntaxTextArea textArea = createTextAreaWithUnclosedFolds();
+		textArea.getFoldManager().getFold(0).setCollapsed(true);
+		Assertions.assertEquals(8, textArea.getFoldManager().getHiddenLineCount());
+		assertLinePositionsMatchLineByLineWalk(textArea, "Outer fold collapsed");
+	}
+
+
+	@Test
+	void testGetChildAllocationAndGetViewAtPoint_unclosedFolds_unclosedChildCollapsed() {
+		RSyntaxTextArea textArea = createTextAreaWithUnclosedFolds();
+		textArea.getFoldManager().getFold(0).getChild(1).setCollapsed(true);
+		Assertions.assertEquals(3, textArea.getFoldManager().getHiddenLineCount());
+		assertLinePositionsMatchLineByLineWalk(textArea, "Unclosed child collapsed");
+	}
+
+
+	@Test
+	void testGetChildAllocationAndGetViewAtPoint_unclosedFolds_bothChildrenCollapsed() {
+		RSyntaxTextArea textArea = createTextAreaWithUnclosedFolds();
+		textArea.getFoldManager().getFold(0).getChild(0).setCollapsed(true);
+		textArea.getFoldManager().getFold(0).getChild(1).setCollapsed(true);
+		Assertions.assertEquals(5, textArea.getFoldManager().getHiddenLineCount());
+		assertLinePositionsMatchLineByLineWalk(textArea, "Both children collapsed");
+	}
+
+
+	private static void addFoldAndDescendants(Fold fold, List<Fold> all) {
+		all.add(fold);
+		for (int i = 0; i < fold.getChildCount(); i++) {
+			addFoldAndDescendants(fold.getChild(i), all);
+		}
 	}
 
 
