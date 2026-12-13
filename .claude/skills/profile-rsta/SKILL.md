@@ -68,6 +68,8 @@ Give the user:
      - **Long tokens:** `sql40k`, related to #815.
      - **Wrapped caret up/down:** `*.wrap.updown`, related to #818.
      - **Wrapped repaints:** `*.wrap.leftright`, `scroll` and `type`.
+     - **Code folding:** `java.wrap.folding.*` (line positions with wrap on, #822) and
+       `*.collapsed.*` (skipping hidden lines).
    - Flag any **regression**: an older version beating a newer one on a scenario.
 3. **Caveats** that apply. For example: one machine, the default font, ligature runs
    limited by the time budget, JIT warmup in the `settext` scenarios, and that
@@ -81,6 +83,8 @@ Don't publish or share the report unless the user asks.
 |---|---|
 | Java, 100K lines, wrap off | `setText()` + first paint; delete a char on the 420-char longest line; split and rejoin the longest line; delete and re-insert it; type and delete on another line; 100 clicks; caret ↓↑ and →← |
 | Same, wrap on | `setText()` + first paint; 100 `modelToView()` calls; type and delete |
+| Same, wrap and code folding on | `setText()` + first paint; with the caret near the end, type and delete; 100 clicks |
+| Same, all top-level folds collapsed, wrap off and on | caret ↓↑ from the middle fold |
 | 100K-char plain line, wrap on | caret ↓↑ and →←; scroll 40 px; type and delete |
 | 15K-char plain line, wrap on | caret ↓↑ |
 | Same, kerning + ligatures | caret ↓↑ and →←; scroll; type and delete |
