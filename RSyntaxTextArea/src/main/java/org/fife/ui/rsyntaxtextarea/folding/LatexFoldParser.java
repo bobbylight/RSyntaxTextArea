@@ -27,6 +27,13 @@ public class LatexFoldParser implements FoldParser {
 	private static final char[] END = "\\end".toCharArray();
 
 
+	private static Token nextNonWhitespace(Token t) {
+		do {
+			t = t.getNextToken();
+		} while (t != null && t.isWhitespace());
+		return t;
+	}
+
 	@Override
 	public List<Fold> getFolds(RSyntaxTextArea textArea) {
 
@@ -44,7 +51,7 @@ public class LatexFoldParser implements FoldParser {
 				while (t!=null && t.isPaintable()) {
 
 					if (t.is(TokenTypes.RESERVED_WORD, BEGIN)) {
-						Token temp = t.getNextToken();
+						Token temp = nextNonWhitespace(t);
 						if (temp!=null && temp.isLeftCurly()) {
 							temp = temp.getNextToken();
 							if (temp!=null && temp.getType()==TokenTypes.RESERVED_WORD) {
@@ -63,7 +70,7 @@ public class LatexFoldParser implements FoldParser {
 
 					else if (t.is(TokenTypes.RESERVED_WORD, END) &&
 							currentFold!=null && !expectedStack.isEmpty()) {
-						Token temp = t.getNextToken();
+						Token temp = nextNonWhitespace(t);
 						if (temp!=null && temp.isLeftCurly()) {
 							temp = temp.getNextToken();
 							if (temp!=null && temp.getType()==TokenTypes.RESERVED_WORD) {

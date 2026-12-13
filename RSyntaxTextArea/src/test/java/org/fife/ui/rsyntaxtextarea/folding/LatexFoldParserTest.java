@@ -51,4 +51,26 @@ class LatexFoldParserTest {
 
 		Assertions.assertEquals(0, firstFold.getChildCount());
 	}
+
+
+	@Test
+	void testGetFolds_whitespaceBeforeBrace() {
+
+		String code =
+			"\\begin {itemize}\n" +
+			"  \\item a\n" +
+			"\\end\t{itemize}";
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea(code);
+		textArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_LATEX);
+
+		FoldParser parser = new LatexFoldParser();
+		List<Fold> folds = parser.getFolds(textArea);
+
+		Assertions.assertEquals(1, folds.size());
+
+		Fold fold = folds.getFirst();
+		Assertions.assertEquals(0, fold.getStartOffset());
+		Assertions.assertEquals(code.lastIndexOf("\\end"), fold.getEndOffset());
+	}
 }
