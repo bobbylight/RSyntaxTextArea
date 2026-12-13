@@ -674,6 +674,108 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 	}
 
 
+	/**
+	 * Breaks a row as {@code calculateBreakPosition()} did before it measured
+	 * long tokens in prefixes, for comparison.
+	 */
+	private static int calculateBreakPositionMeasuringWholeTokens(WrappedSyntaxView view,
+			RSyntaxTextArea textArea, int p0, Token tokenList, float x0) {
+		int p = p0;
+		float currentWidth = view.getWrapWidth();
+		for (Token t = tokenList; t != null && t.isPaintable(); t = t.getNextToken()) {
+			float tokenWidth = t.getWidth(textArea, view, x0);
+			if (tokenWidth > currentWidth) {
+				if (p == p0) {
+					// Same as calculateBreakPosition() from here on
+					return view.calculateBreakPosition(p0, t, x0);
+				}
+				return t.isWhitespace() ? p + t.length() : p;
+			}
+			currentWidth -= tokenWidth;
+			x0 += tokenWidth;
+			p += t.length();
+		}
+		return p + 1;
+	}
+
+
+	@Test
+	void testCalculateBreakPosition_longTokens_sameAsMeasuringWholeTokens() {
+
+		// Tokens around the prefix length, and much longer, with rows both
+		// narrower and wider than the prefix
+		for (int tokenLength : new int[] { 255, 256, 257, 600, 5000 }) {
+			for (int width : new int[] { 150, 3000 }) {
+
+				StringBuilder sb = new StringBuilder("int x = \"");
+				for (int i = 0; i < tokenLength; i++) {
+					sb.append((char)('a' + i % 26));
+				}
+				sb.append("\"; y = z;");
+				RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, sb.toString());
+				textArea.setBounds(0, 0, width, 800);
+				textArea.setLineWrap(true);
+				textArea.addNotify();
+				WrappedSyntaxView view = (WrappedSyntaxView)textArea.getUI().
+					getRootView(textArea).getView(0);
+				view.setSize(width, 800);
+
+				// Break every row as painting does: each starting at the left edge
+				Token tokenList = textArea.getTokenListForLine(0);
+				int p0 = 0;
+				int end = textArea.getDocument().getLength();
+				int rows = 0;
+				while (p0 < end) {
+					tokenList = TokenUtils.getSubTokenList(tokenList, p0, new TokenImpl());
+					int expected = calculateBreakPositionMeasuringWholeTokens(view, textArea, p0, tokenList, 0);
+					int actual = view.calculateBreakPosition(p0, tokenList, 0);
+					Assertions.assertEquals(expected, actual,
+						"Token length " + tokenLength + ", width " + width + ", row starting at " + p0);
+					p0 = actual > p0 ? actual : p0 + 1;
+					rows++;
+				}
+				Assertions.assertTrue(width > 1000 || rows > 1, "Expected the line to wrap");
+			}
+		}
+	}
+
+
+	/**
+	 * Every row of a wrapped line starts at the left edge, so tabs in later
+	 * rows must be measured from there everywhere: when painting, counting
+	 * rows, and mapping between offsets and points.
+	 */
+	@Test
+	void testModelToViewAndViewToModel_tabsInWrappedRows_agree() throws BadLocationException {
+
+		StringBuilder sb = new StringBuilder();
+		while (sb.length() < 600) {
+			sb.append("word\tanother word\t\tx ");
+		}
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_NONE, sb.toString());
+		textArea.setBounds(0, 0, 300, 800);
+		textArea.setLineWrap(true);
+		textArea.addNotify();
+		WrappedSyntaxView view = (WrappedSyntaxView)textArea.getUI().
+			getRootView(textArea).getView(0);
+		view.setSize(300, 800);
+
+		int length = textArea.getDocument().getLength();
+		Rectangle last = null;
+		for (int offs = 0; offs <= length; offs++) {
+			Rectangle r = textArea.modelToView2D(offs).getBounds();
+			int back = textArea.viewToModel2D(new Point(r.x, r.y + r.height / 2));
+			Assertions.assertEquals(offs, back, "Offset " + offs + " at " + r);
+			last = r;
+		}
+		Assertions.assertTrue(last.y > 0, "Expected the line to wrap");
+
+		// The line's height has as many rows as modelToView() uses
+		Assertions.assertEquals(last.y + textArea.getLineHeight(),
+			view.getPreferredSpan(View.Y_AXIS), 0.001);
+	}
+
+
 	@Test
 	void testRemoveUpdate_happyPath() {
 		testDocumentEvent_happyPath(DocumentEvent.EventType.REMOVE);
