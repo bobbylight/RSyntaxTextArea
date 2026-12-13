@@ -23,6 +23,36 @@ public final class TokenUtils {
 
 
 	/**
+	 * Returns a token list that starts at a position, without measuring
+	 * anything.  This is
+	 * {@link #getSubTokenList(Token, int, TabExpander, RSyntaxTextArea, float, TokenImpl)}
+	 * for callers that don't need the x-coordinate of {@code pos}.
+	 *
+	 * @param tokenList The list of tokens.
+	 * @param pos The position at which the new token list should start.
+	 * @param tempToken A token to use for the token containing {@code pos},
+	 *        if it doesn't start there.
+	 * @return The token list, or {@code tokenList} if {@code pos} isn't in
+	 *         it, e.g. if it's a null token.
+	 */
+	static Token getSubTokenList(Token tokenList, int pos, TokenImpl tempToken) {
+		Token t = tokenList;
+		while (t!=null && t.isPaintable() && !t.containsPosition(pos)) {
+			t = t.getNextToken();
+		}
+		if (t==null || !t.isPaintable()) {
+			return tokenList;
+		}
+		if (t.getOffset()==pos) {
+			return t;
+		}
+		tempToken.copyFrom(t);
+		tempToken.makeStartAt(pos);
+		return tempToken;
+	}
+
+
+	/**
 	 * Modifies the passed-in token list to start at the specified offset.
 	 * For example, if the token list covered positions 20-60 in the document
 	 * (inclusive) like so:

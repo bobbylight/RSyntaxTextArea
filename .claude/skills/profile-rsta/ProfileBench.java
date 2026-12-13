@@ -134,6 +134,17 @@ public final class ProfileBench {
 		open(plain100k, SyntaxConstants.SYNTAX_STYLE_NONE, true, null);
 		wrappedLineScenarios("plain100k.wrap", "100K-char line, wrap on", 50_000);
 
+		// One 100K-char token (no spaces, like minified data), word wrap on (#159)
+		StringBuilder token = new StringBuilder();
+		while (token.length() < 100_000) {
+			token.append("abcdefghijklmnopqrstuvwxyz0123456789");
+		}
+		token.setLength(100_000);
+		open(token.toString(), SyntaxConstants.SYNTAX_STYLE_NONE, true, null);
+		wrappedLineScenarios("token100k.wrap", "100K-char token, wrap on", 50_000);
+		measure("token100k.wrap.clicks", "100K-char token, wrap on: 100 clicks", 3,
+			ProfileBench::clicks, null);
+
 		// One 15K-char line, word wrap on
 		open(plain15k, SyntaxConstants.SYNTAX_STYLE_NONE, true, null);
 		measure("plain15k.wrap.updown", "15K-char line, wrap on: caret down, then up", 3,

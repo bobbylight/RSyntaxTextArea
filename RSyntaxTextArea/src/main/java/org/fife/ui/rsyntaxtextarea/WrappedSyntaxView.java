@@ -30,7 +30,6 @@ import javax.swing.text.TabExpander;
 import javax.swing.text.View;
 import javax.swing.text.ViewFactory;
 
-import org.fife.ui.rsyntaxtextarea.TokenUtils.TokenSubList;
 import org.fife.ui.rsyntaxtextarea.folding.Fold;
 import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
 import org.fife.ui.rtextarea.Gutter;
@@ -47,6 +46,13 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 												RSTAView {
 
     private int tabBase;
+
+	/**
+	 * Tokens longer than this are measured in prefixes when breaking rows.
+	 *
+	 * @see #getWidthOrMoreThan(Token, RSyntaxTextArea, float, float)
+	 */
+	private static final int LONG_TOKEN_PREFIX_LENGTH = 256;
     private float tabSize;
 
 	/**
@@ -130,7 +136,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 		float currentWidth = getWrapWidth();
 		Token t = tokenList;
 		while (t!=null && t.isPaintable()) {
-			float tokenWidth = t.getWidth(textArea, this, x0);
+			float tokenWidth = getWidthOrMoreThan(t, textArea, x0, currentWidth);
 			if (tokenWidth>currentWidth) {
 				if (p==p0) {
 					int fitOffset = t.getOffsetBeforeX(textArea, this, 0, currentWidth);
@@ -152,6 +158,30 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		//		return p;
 		return p + 1;
+	}
+
+	/**
+	 * Returns a token's width, or, if it's wider than {@code maxWidth}, any
+	 * width greater than that.  A long token is measured only until a prefix
+	 * is wider than {@code maxWidth}, so breaking a very long token into rows
+	 * doesn't measure all of it for every row.  This assumes that adding
+	 * chars never makes a prefix narrower.
+	 *
+	 * @param t The token.
+	 * @param textArea The text area.
+	 * @param x0 The x-coordinate at which the token starts.
+	 * @param maxWidth The width beyond which the exact width isn't needed.
+	 * @return The token's width, or a width greater than {@code maxWidth}.
+	 */
+	private float getWidthOrMoreThan(Token t, RSyntaxTextArea textArea, float x0, float maxWidth) {
+		int length = t.length();
+		for (int n = LONG_TOKEN_PREFIX_LENGTH; n < length; n *= 2) {
+			float prefixWidth = t.getWidthUpTo(n, textArea, this, x0);
+			if (prefixWidth > maxWidth) {
+				return prefixWidth;
+			}
+		}
+		return t.getWidth(textArea, this, x0);
 	}
 
 	/**
@@ -218,7 +248,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 *
 	 * @return The width.
 	 */
-	private float getWrapWidth() {
+	float getWrapWidth() {
 		float width = getWidth();
 		if (width==Integer.MAX_VALUE) {
 			width = getPreferredSpan(X_AXIS);
@@ -929,7 +959,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		RSyntaxDocument doc = (RSyntaxDocument)getDocument();
 		Token rowTokens = TokenUtils.getSubTokenList(doc.getTokenListForLine(line),
-			first, this, host, 0, new TokenImpl()).tokenList;
+			first, new TokenImpl());
 		Rectangle2D.Float rect = new Rectangle2D.Float();
 
 		// First offset whose x is >= the target x
@@ -1588,22 +1618,17 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			// Get the token list for this line so we don't have to keep
 			// recomputing it if this logical line spans multiple physical
 			// lines.
-			RSyntaxTextArea textArea = (RSyntaxTextArea)getContainer();
 			RSyntaxDocument doc = (RSyntaxDocument)getDocument();
 			Element map = doc.getDefaultRootElement();
 			int line = map.getElementIndex(startOffset);
 			Token tokenList = doc.getTokenListForLine(line);
-			float x0 = 0;// FIXME:  should be alloc.x!! alloc.x;//0;
 
+			// Each row starts at the left edge, as when painting
+			float x0 = tabBase;
 
-			//System.err.println(">>> calculateLineCount: " + startOffset + "-" + p1);
 			for (int p0=startOffset; p0<p1;) {
-				//System.err.println("... ... " + p0 + ", " + p1);
 				nlines += 1;
-				TokenSubList subList = TokenUtils.getSubTokenList(tokenList, p0,
-						WrappedSyntaxView.this, textArea, x0, lineCountTempToken);
-				x0 = subList!=null ? subList.x : x0;
-				tokenList = subList!=null ? subList.tokenList : null;
+				tokenList = TokenUtils.getSubTokenList(tokenList, p0, lineCountTempToken);
 				int p = calculateBreakPosition(p0, tokenList, x0);
 
 				//System.err.println("... ... ... break position p==" + p);
@@ -1628,20 +1653,15 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 			// This must break rows exactly as modelToView() does
 			List<int[]> rows = new ArrayList<>();
-			RSyntaxTextArea textArea = (RSyntaxTextArea)getContainer();
 			int p0 = getStartOffset();
 			int p1 = getEndOffset();
 			RSyntaxDocument doc = (RSyntaxDocument)getDocument();
 			Element map = doc.getDefaultRootElement();
 			Token tokenList = doc.getTokenListForLine(map.getElementIndex(p0));
-			float x0 = allocX;
 
 			while (p0 < p1) {
-				TokenSubList subList = TokenUtils.getSubTokenList(tokenList, p0,
-						WrappedSyntaxView.this, textArea, x0, lineCountTempToken);
-				x0 = subList!=null ? subList.x : x0;
-				tokenList = subList!=null ? subList.tokenList : null;
-				int p = calculateBreakPosition(p0, tokenList, x0);
+				tokenList = TokenUtils.getSubTokenList(tokenList, p0, lineCountTempToken);
+				int p = calculateBreakPosition(p0, tokenList, allocX);
 				if (p == p1 - 1) {
 					// modelToView() maps the newline to the end of this row
 					rows.add(new int[] { p0, p1 - 1 });
@@ -1734,13 +1754,10 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			Element map = doc.getDefaultRootElement();
 			int line = map.getElementIndex(p0);
 			Token tokenList = doc.getTokenListForLine(line);
-			float x0 = (float) alloc.getX();//0;
+			float x0 = (float) alloc.getX(); // Each row starts here
 
 			while (p0 < p1) {
-				TokenSubList subList = TokenUtils.getSubTokenList(tokenList, p0,
-						WrappedSyntaxView.this, textArea, x0, lineCountTempToken);
-				x0 = subList!=null ? subList.x : x0;
-				tokenList = subList!=null ? subList.tokenList : null;
+				tokenList = TokenUtils.getSubTokenList(tokenList, p0, lineCountTempToken);
 				int p = calculateBreakPosition(p0, tokenList, x0);
 				if ((pos >= p0) && (testP<p)) {//pos < p)) {
 					// it's in this line
@@ -1831,9 +1848,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 					// We can always use alloc.x since we always break
 					// lines so they start at the beginning of a physical
 					// line.
-					TokenSubList subList = TokenUtils.getSubTokenList(tlist, p0,
-							WrappedSyntaxView.this, textArea, alloc.x, lineCountTempToken);
-					tlist = subList!=null ? subList.tokenList : null;
+					tlist = TokenUtils.getSubTokenList(tlist, p0, lineCountTempToken);
 					int p = calculateBreakPosition(p0, tlist, alloc.x);
 
 					// If desired view position is in this physical chunk.
