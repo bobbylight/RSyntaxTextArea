@@ -45,11 +45,23 @@ public class SyntaxView extends View implements TabExpander,
 	private FontMetrics metrics;
 
 	/**
-	 * The current longest line.  This is used to calculate the preferred width
-	 * of the view.  Since the calculation is potentially expensive, we try to
-	 * avoid it by stashing which line is currently the longest.
+	 * The width of each line, used to calculate the preferred width of the
+	 * view.  Measuring a line means tokenizing it, which is expensive, so only
+	 * lines that could be the longest are measured.  Each other line stores
+	 * the negation of an upper bound on its width (see
+	 * {@link TextWidthUpperBound}), and that bound is never greater than
+	 * {@link #longLineWidth}.  Only the first {@link #lineWidthCount} values
+	 * are used.
+	 *
+	 * @see #isMeasured(float)
 	 */
-	private Element longLine;
+	private float[] lineWidths;
+	private int lineWidthCount;
+
+	/**
+	 * The width of the longest line; that is, the largest measured value in
+	 * {@link #lineWidths}.
+	 */
 	private float longLineWidth;
 
 	private float tabSize;
@@ -84,23 +96,29 @@ public class SyntaxView extends View implements TabExpander,
 	public SyntaxView(Element elem) {
 		super(elem);
 		tempToken = new TokenImpl();
+		lineWidths = new float[0];
 	}
 
 
 	/**
-	 * Iterate over the lines represented by the child elements
-	 * of the element this view represents, looking for the line
-	 * that is the longest.  The <em>longLine</em> variable is updated to
-	 * represent the longest line contained.  The <em>font</em> variable
-	 * is updated to indicate the font used to calculate the
-	 * longest line.
+	 * Finds the longest line represented by the child elements of the
+	 * element this view represents, measuring only the lines that could be
+	 * the longest.  The <em>font</em> variable is updated to indicate the
+	 * font used to measure them.
 	 */
 	void calculateLongestLine() {
 		Component c = getContainer();
 		font = c.getFont();
 		metrics = c.getFontMetrics(font);
 		tabSize = (float) getTabSize() * SwingUtils.charWidth(metrics, ' ');
-		possiblyUpdateLongLines(0, getElement().getElementCount());
+		int n = getElement().getElementCount();
+		if (lineWidths.length < n) {
+			lineWidths = new float[n];
+		}
+		lineWidthCount = n;
+		longLineWidth = 0;
+		storeUpperBounds(0, n);
+		measureLinesThatCouldBeLongest(0, n);
 	}
 
 
@@ -821,81 +839,162 @@ public class SyntaxView extends View implements TabExpander,
 
 
 	/**
-	 * If the passed-in line is longer than the current longest line, then
-	 * the longest line is updated.
+	 * Returns whether a value in {@link #lineWidths} is a measured width,
+	 * rather than the negation of an upper bound.
 	 *
-	 * @param line The line to test against the current longest.
-	 * @param lineNumber The line number of the passed-in line.
-	 * @return <code>true</code> iff the current longest line was updated.
+	 * @param cachedWidth The cached value.
+	 * @return Whether it is a measured width.
 	 */
-	private boolean possiblyUpdateLongLine(Element line, int lineNumber) {
-		float w = getLineWidth(lineNumber);
-		if (w > longLineWidth) {
-			longLineWidth = w;
-			longLine = line;
-			return true;
-		}
-		return false;
+	private static boolean isMeasured(float cachedWidth) {
+		return cachedWidth >= 0;
 	}
 
 
 	/**
-	 * If any line in a range is longer than the current longest line, then
-	 * the longest line is updated.<p>
+	 * Measures a line and caches its width, updating the longest line's
+	 * width if this line is longer.
 	 *
-	 * Measuring lines is expensive, so this first computes a cheap upper
-	 * bound on each line's width, and only measures the lines that could be
-	 * wider than the longest line found so far.  The line with the largest
-	 * bound is measured first, since it's likely the longest, so that most
-	 * other lines can be skipped.
-	 *
-	 * @param firstLine The first line in the range.
-	 * @param count The number of lines in the range.
-	 * @return <code>true</code> iff the current longest line was updated.
+	 * @param line The line to measure.
+	 * @return The line's width.
 	 */
-	private boolean possiblyUpdateLongLines(int firstLine, int count) {
+	private float measureLine(int line) {
+		float width = getLineWidth(line);
+		lineWidths[line] = width;
+		longLineWidth = Math.max(longLineWidth, width);
+		return width;
+	}
 
-		Element lines = getElement();
-		boolean updated = false;
+
+	/**
+	 * Measures each line in a range whose upper bound is greater than the
+	 * longest width found so far, since it could be the longest line.  The
+	 * line with the largest bound is measured first, since it's likely the
+	 * longest, so that most other lines can be skipped.
+	 *
+	 * @param from The first line in the range.
+	 * @param to The line after the last line in the range.
+	 * @return The largest width measured, or <code>-1</code> if no lines were
+	 *         measured.
+	 */
+	private float measureLinesThatCouldBeLongest(int from, int to) {
+
+		// Bounds are stored negated, so the largest bound is the smallest value
+		int widest = -1;
+		for (int i = from; i < to; i++) {
+			if (!isMeasured(lineWidths[i]) &&
+					(widest == -1 || lineWidths[i] < lineWidths[widest])) {
+				widest = i;
+			}
+		}
+
+		float measuredMax = -1;
+		if (widest > -1 && -lineWidths[widest] > longLineWidth) {
+			measuredMax = measureLine(widest);
+		}
+		for (int i = from; i < to; i++) {
+			if (!isMeasured(lineWidths[i]) && -lineWidths[i] > longLineWidth) {
+				measuredMax = Math.max(measuredMax, measureLine(i));
+			}
+		}
+		return measuredMax;
+	}
+
+
+	/**
+	 * Stores an upper bound on the width of each line in a range, without
+	 * measuring any of them.
+	 *
+	 * @param from The first line in the range.
+	 * @param to The line after the last line in the range.
+	 */
+	private void storeUpperBounds(int from, int to) {
 
 		// Lines are measured from x == 0, which may be left of tabBase, and
 		// nextTabStop() adds an extra pixel per tab.
 		TextWidthUpperBound bound = TextWidthUpperBound.create(
 			(RSyntaxTextArea)getContainer(), tabSize + 1 + Math.max(0, tabBase));
-		if (bound == null || count <= 1) {
-			for (int i = firstLine; i < firstLine + count; i++) {
-				updated |= possiblyUpdateLongLine(lines.getElement(i), i);
-			}
-			return updated;
-		}
 
-		float[] upperBounds = new float[count];
-		int widest = 0;
+		Element lines = getElement();
 		Document doc = getDocument();
 		Segment seg = new Segment();
-		for (int i = 0; i < count; i++) {
-			Element line = lines.getElement(firstLine + i);
-			int start = line.getStartOffset();
-			try {
-				doc.getText(start, line.getEndOffset() - 1 - start, seg);
-				upperBounds[i] = bound.getUpperBound(seg);
-			} catch (BadLocationException ble) { // Never happens
-				upperBounds[i] = Float.POSITIVE_INFINITY;
+		for (int i = from; i < to; i++) {
+			float upperBound = Float.POSITIVE_INFINITY; // Must be measured
+			if (bound != null) {
+				Element line = lines.getElement(i);
+				int start = line.getStartOffset();
+				try {
+					doc.getText(start, line.getEndOffset() - 1 - start, seg);
+					upperBound = bound.getUpperBound(seg);
+				} catch (BadLocationException ble) { // Never happens
+					// Leave the bound infinite, so the line is measured
+				}
 			}
-			if (upperBounds[i] > upperBounds[widest]) {
-				widest = i;
+			lineWidths[i] = -upperBound;
+		}
+	}
+
+
+	/**
+	 * Updates the cached line widths after an edit replaces some lines with
+	 * others, and updates the longest line's width.  Only new lines that
+	 * could be the longest are measured.  If the longest line was replaced,
+	 * the new longest line is found from the cached widths, measuring only
+	 * lines whose upper bounds are greater than the longest measured width.
+	 *
+	 * @param index The index of the first line replaced.
+	 * @param removedCount The number of lines replaced.
+	 * @param addedCount The number of lines replacing them.
+	 * @return Whether the longest line's width changed.
+	 */
+	private boolean updateLineWidths(int index, int removedCount, int addedCount) {
+
+		float oldLongLineWidth = longLineWidth;
+
+		int newCount = lineWidthCount - removedCount + addedCount;
+		if (index < 0 || index + removedCount > lineWidthCount ||
+				newCount != getElement().getElementCount()) {
+			// Shouldn't happen, but if the cache is out of sync, start over
+			calculateLongestLine();
+			return longLineWidth != oldLongLineWidth;
+		}
+
+		// Only measured lines can be the longest
+		boolean longestRemoved = false;
+		for (int i = index; i < index + removedCount; i++) {
+			if (isMeasured(lineWidths[i]) && lineWidths[i] >= longLineWidth) {
+				longestRemoved = true;
+				break;
 			}
 		}
 
-		updated = possiblyUpdateLongLine(lines.getElement(firstLine + widest),
-			firstLine + widest);
-		for (int i = 0; i < count; i++) {
-			if (i != widest && upperBounds[i] > longLineWidth) {
-				updated |= possiblyUpdateLongLine(lines.getElement(firstLine + i),
-					firstLine + i);
-			}
+		// Make room for the added lines
+		if (newCount > lineWidths.length) {
+			float[] temp = new float[Math.max(newCount, lineWidths.length + lineWidths.length / 2)];
+			System.arraycopy(lineWidths, 0, temp, 0, index);
+			System.arraycopy(lineWidths, index + removedCount, temp, index + addedCount,
+				lineWidthCount - index - removedCount);
+			lineWidths = temp;
 		}
-		return updated;
+		else if (removedCount != addedCount) {
+			System.arraycopy(lineWidths, index + removedCount, lineWidths, index + addedCount,
+				lineWidthCount - index - removedCount);
+		}
+		lineWidthCount = newCount;
+
+		storeUpperBounds(index, index + addedCount);
+		float addedMax = measureLinesThatCouldBeLongest(index, index + addedCount);
+
+		if (longestRemoved && addedMax < oldLongLineWidth) {
+			// The longest line got shorter or was removed, so find the new one.
+			// Bounds are stored negated, so they're never the largest value.
+			longLineWidth = 0;
+			for (int i = 0; i < lineWidthCount; i++) {
+				longLineWidth = Math.max(longLineWidth, lineWidths[i]);
+			}
+			measureLinesThatCouldBeLongest(0, lineWidthCount);
+		}
+
+		return longLineWidth != oldLongLineWidth;
 	}
 
 
@@ -930,26 +1029,18 @@ public class SyntaxView extends View implements TabExpander,
 	 */
 	protected void updateDamage(DocumentEvent changes, Shape a, ViewFactory f) {
 		Component host = getContainer();
-		updateMetrics();
+		// If this measures every line, the cached widths already reflect this change
+		boolean remeasured = updateMetrics();
 		Element elem = getElement();
 		DocumentEvent.ElementChange ec = changes.getChange(elem);
 		Element[] added = (ec != null) ? ec.getChildrenAdded() : null;
 		Element[] removed = (ec != null) ? ec.getChildrenRemoved() : null;
-		if (((added != null) && (added.length > 0)) ||
-			((removed != null) && (removed.length > 0))) {
+		int addedCount = added != null ? added.length : 0;
+		int removedCount = removed != null ? removed.length : 0;
+		if (addedCount > 0 || removedCount > 0) {
 			// lines were added or removed...
-			if (added != null) {
-				int addedAt = ec.getIndex(); // FIXME: Is this correct?????
-				possiblyUpdateLongLines(addedAt, added.length);
-			}
-			if (removed != null) {
-				for (Element element : removed) {
-					if (element == longLine) {
-						longLineWidth = -1; // Must do this!!
-						calculateLongestLine();
-						break;
-					}
-				}
+			if (!remeasured) {
+				updateLineWidths(ec.getIndex(), removedCount, addedCount);
 			}
 			preferenceChanged(null, true, true);
 			host.repaint();
@@ -965,33 +1056,12 @@ public class SyntaxView extends View implements TabExpander,
 		}
 
 		else {
+			// Text was inserted into or removed from a single line
 			Element map = getElement();
 			int line = map.getElementIndex(changes.getOffset());
 			damageLineRange(line, line, a, host);
-			if (changes.getType() == DocumentEvent.EventType.INSERT) {
-				// check to see if the line is longer than current
-				// longest line.
-				Element e = map.getElement(line);
-				if (e == longLine) {
-					// We must recalculate the longest line's width here
-					// because it has gotten longer.
-					longLineWidth = getLineWidth(line);
-					preferenceChanged(null, true, false);
-				}
-				else {
-					// If long line gets updated, update the status bars too.
-					if (possiblyUpdateLongLine(e, line)) {
-						preferenceChanged(null, true, false);
-					}
-				}
-			}
-			else if (changes.getType() == DocumentEvent.EventType.REMOVE) {
-				if (map.getElement(line) == longLine) {
-					// removed from the longest line... recalc
-					longLineWidth = -1; // Must do this!
-					calculateLongestLine();
-					preferenceChanged(null, true, false);
-				}
+			if (!remeasured && updateLineWidths(line, 1, 1)) {
+				preferenceChanged(null, true, false);
 			}
 		}
 	}
@@ -999,15 +1069,20 @@ public class SyntaxView extends View implements TabExpander,
 
 	/**
 	 * Checks to see if the font metrics and longest line are up-to-date.
+	 *
+	 * @return Whether the longest line was recalculated from scratch,
+	 *         because the font changed.
 	 */
-	private void updateMetrics() {
+	private boolean updateMetrics() {
 		host = (RSyntaxTextArea)getContainer();
 		Font f = host.getFont();
 		if (font != f) {
 			// The font changed, we need to recalculate the longest line!
 			// This also updates cached font and tab size.
 			calculateLongestLine();
+			return true;
 		}
+		return false;
 	}
 
 
