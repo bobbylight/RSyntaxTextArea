@@ -12,35 +12,17 @@ package org.fife.ui.rsyntaxtextarea;
 import java.awt.Color;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.font.TextHitInfo;
+import java.awt.font.TextLayout;
 import javax.swing.text.TabExpander;
 
 
 /**
  * A token painter that visibly renders whitespace (spaces and tabs).<p>
  *
- * The current implementation paints as follows:
- * <ul>
- *   <li>The first tab or space, if any, is found in the token.</li>
- *   <li>If a tab was found, all characters up to it are painted as a
- *       group.</li>
- *   <li>If a space was found, all characters up to and including it are
- *       painted (it is painted with a special symbol to denote it as
- *       a space).</li>
- *   <li>If neither a tab nor a whitespace was found, all characters in the
- *       token are painted.</li>
- *   <li>Repeat until all characters are painted.</li>
- * </ul>
- * This means that rendering hints are applied to all groups of characters
- * within a token, excluding whitespace and tabs.<p>
- *
- * A problem with this implementation is that FontMetrics.charsWidth() is still
- * used to calculate the width of a group of chars painted.  Thus, the group of
- * characters will be painted with the rendering hints specified, but the
- * following tab (or group of characters if the current group was the end of a
- * token) will not necessarily be painted at the proper x-coordinate (as
- * FontMetrics.charsWidth() returns an <code>int</code> and not a
- * <code>float</code>).  The way around this would be to calculate the token's
- * width in such a way that a float is returned (Font.getStringBounds()?).
+ * Text between tabs is measured and drawn as one run, just as it is when
+ * whitespace markers are hidden. Space markers are drawn over that run without
+ * changing its width or rounding each segment separately.
  *
  * @author Robert Futrell
  * @version 1.0
@@ -58,9 +40,8 @@ public class VisibleWhitespaceTokenPainter extends DefaultTokenPainter {
 		int textOffs = token.getTextOffset();
 		char[] text = token.getTextArray();
 		int end = textOffs + token.length();
-		float nextX = x;
-		int flushLen = 0;
-		int flushIndex = textOffs;
+		int runStart = textOffs;
+		int firstSpace = -1;
 		Color fg = useSTC ? host.getSelectedTextColor() :
 			host.getForegroundForToken(token);
 		Color bg = selected ? null : host.getBackgroundForToken(token);
@@ -71,85 +52,33 @@ public class VisibleWhitespaceTokenPainter extends DefaultTokenPainter {
 		int height = fm.getHeight();
 
 		for (int i=textOffs; i<end; i++) {
-
-			switch (text[i]) {
-
-				case '\t':
-
-					// Fill in background.
-					nextX = x+fm.charsWidth(text, flushIndex,flushLen);
-					float nextTabStop = e.nextTabStop(nextX, 0);
-					if (bg!=null) {
-						paintBackground(x,y, nextTabStop-x,height, g,
-										ascent, host, bg);
-					}
-					g.setColor(fg);
-
-					// Paint chars cached before the tab.
-					if (flushLen > 0) {
-						g.drawChars(text, flushIndex, flushLen, (int)x,(int)y);
-						flushLen = 0;
-					}
-					flushIndex = i + 1;
-
-					paintTabText(g, nextX, y, nextTabStop, ascent, height);
-					x = nextTabStop;
-					break;
-
-				case ' ':
-
-					// NOTE:  There is a little bit of a "fudge factor"
-					// here when "smooth text" is enabled, as "width"
-					// below may well not be the width given to the space
-					// by fm.charsWidth() (it depends on how it places the
-					// space with respect to the preceding character).
-					// But, we assume the approximation is close enough for
-					// our drawing a dot for the space.
-
-					// "flushLen+1" ensures text is aligned correctly (or,
-					// aligned the same as in getWidth()).
-					nextX = x+fm.charsWidth(text, flushIndex,flushLen+1);
-					int width = fm.charWidth(' ');
-
-					// Paint background.
-					if (bg!=null) {
-						paintBackground(x,y, nextX-x,height, g,
-										ascent, host, bg);
-					}
-					g.setColor(fg);
-
-					// Paint chars before space.
-					if (flushLen>0) {
-						g.drawChars(text, flushIndex, flushLen, (int)x,(int)y);
-						flushLen = 0;
-					}
-
-					paintSpaceText(g, nextX, y, ascent, width, height);
-					flushIndex = i + 1;
-					x = nextX;
-					break;
-
-
-				case '\f':
-					// ???
-					// fall-through for now.
-
-				default:
-					flushLen += 1;
-					break;
-
+			if (text[i]==' ') {
+				if (firstSpace<0) {
+					firstSpace = i;
+				}
+			}
+			else if (text[i]=='\t') {
+				float tabX = x + fm.charsWidth(text, runStart, i - runStart);
+				float nextTabStop = e.nextTabStop(tabX, 0);
+				if (bg!=null) {
+					paintBackground(x, y, nextTabStop - x, height, g, ascent, host, bg);
+				}
+				g.setColor(fg);
+				paintRun(g, text, runStart, i, firstSpace, x, y, ascent, height);
+				paintTabText(g, tabX, y, nextTabStop, ascent, height);
+				x = nextTabStop;
+				runStart = i + 1;
+				firstSpace = -1;
 			}
 		}
 
-		nextX = x+fm.charsWidth(text, flushIndex,flushLen);
-
-		if (flushLen>0 && nextX>=clipStart) {
+		float nextX = x + fm.charsWidth(text, runStart, end - runStart);
+		if (runStart<end && nextX>=clipStart) {
 			if (bg!=null) {
-				paintBackground(x,y, nextX-x,height, g,
-							ascent, host, bg);
+				paintBackground(x, y, nextX - x, height, g, ascent, host, bg);
 			}
 			g.setColor(fg);
-			g.drawChars(text, flushIndex, flushLen, (int)x,(int)y);
+			paintRun(g, text, runStart, end, firstSpace, x, y, ascent, height);
 		}
 
 		if (host.getUnderlineForToken(token)) {
@@ -167,6 +96,27 @@ public class VisibleWhitespaceTokenPainter extends DefaultTokenPainter {
 
 		return nextX;
 
+	}
+
+
+	private void paintRun(Graphics2D g, char[] text, int start, int end,
+			int firstSpace, float x, float y, int ascent, int height) {
+		if (start<end) {
+			g.drawChars(text, start, end - start, (int)x, (int)y);
+		}
+		if (firstSpace>=0) {
+			TextLayout layout = new TextLayout(new String(text, start, end - start),
+				g.getFont(), g.getFontRenderContext());
+			for (int i=firstSpace; i<end; i++) {
+				if (text[i]==' ') {
+					int index = i - start;
+					float leading = layout.getCaretInfo(TextHitInfo.leading(index))[0];
+					float trailing = layout.getCaretInfo(TextHitInfo.trailing(index))[0];
+					paintSpaceText(g, (int)x + Math.max(leading, trailing), y, ascent,
+						Math.round(Math.abs(trailing - leading)), height);
+				}
+			}
+		}
 	}
 
 
