@@ -296,6 +296,8 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		textArea.setCodeFoldingEnabled(true);
 		textArea.setClearWhitespaceLinesEnabled(false);
 		addPropertyChangeListener(evt -> textArea.onGraphicsChange());
+		textArea.setWhitespaceVisible(true);
+		textArea.setFont(new java.awt.Font("Fira Code", Font.PLAIN, 12));
 
 		InputMap im = textArea.getInputMap();
 		ActionMap am = textArea.getActionMap();
