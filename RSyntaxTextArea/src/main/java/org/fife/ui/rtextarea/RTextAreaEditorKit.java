@@ -345,6 +345,24 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 
 
 	/**
+	 * Moves the caret to a new position, either extending the selection to
+	 * it or clearing the selection.
+	 *
+	 * @param textArea The text area.
+	 * @param pos The new caret position.
+	 * @param select Whether to extend the selection to the new position.
+	 */
+	private static void moveOrSetCaret(RTextArea textArea, int pos, boolean select) {
+		if (select) {
+			textArea.moveCaretPosition(pos);
+		}
+		else {
+			textArea.setCaretPosition(pos);
+		}
+	}
+
+
+	/**
 	 * Inserts content from the given stream, which will be
 	 * treated as plain text.  This method is overridden merely
 	 * so we can increase the number of characters read at a time.
@@ -496,12 +514,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 
 		@Override
 		public void actionPerformedImpl(ActionEvent e, RTextArea textArea) {
-			if (select) {
-				textArea.moveCaretPosition(0);
-			}
-			else {
-				textArea.setCaretPosition(0);
-			}
+			moveOrSetCaret(textArea, 0, select);
 		}
 
 	}
@@ -573,12 +586,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 
 				}
 
-				if (select) {
-					textArea.moveCaretPosition(newPos);
-				}
-				else {
-					textArea.setCaretPosition(newPos);
-				}
+				moveOrSetCaret(textArea, newPos, select);
 				//e.consume();
 
 			} catch (BadLocationException ble) {
@@ -653,12 +661,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			try {
 				int offs = textArea.getCaretPosition();
 				int begOffs = getWordStart(textArea, offs);
-				if (select) {
-					textArea.moveCaretPosition(begOffs);
-				}
-				else {
-					textArea.setCaretPosition(begOffs);
-				}
+				moveOrSetCaret(textArea, begOffs, select);
 			} catch (BadLocationException ble) {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
 			}
@@ -1271,12 +1274,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 		@Override
 		public void actionPerformedImpl(ActionEvent e, RTextArea textArea) {
 			int dot = getVisibleEnd(textArea);
-			if (select) {
-				textArea.moveCaretPosition(dot);
-			}
-			else {
-				textArea.setCaretPosition(dot);
-			}
+			moveOrSetCaret(textArea, dot, select);
 		}
 
 		protected int getVisibleEnd(RTextArea textArea) {
@@ -1316,12 +1314,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 					int line = root.getElementIndex(offs);
 					endOffs = root.getElement(line).getEndOffset() - 1;
 				}
-				if (select) {
-					textArea.moveCaretPosition(endOffs);
-				}
-				else {
-					textArea.setCaretPosition(endOffs);
-				}
+				moveOrSetCaret(textArea, endOffs, select);
 			} catch (Exception ex) {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
 			}
@@ -1379,12 +1372,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			try {
 				int offs = textArea.getCaretPosition();
 				int endOffs = getWordEnd(textArea, offs);
-				if (select) {
-					textArea.moveCaretPosition(endOffs);
-				}
-				else {
-					textArea.setCaretPosition(endOffs);
-				}
+				moveOrSetCaret(textArea, endOffs, select);
 			} catch (BadLocationException ble) {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
 			}
@@ -2033,12 +2021,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				}
 			}
 
-			if (select) {
-				textArea.moveCaretPosition(offs);
-			}
-			else {
-				textArea.setCaretPosition(offs);
-			}
+			moveOrSetCaret(textArea, offs, select);
 
 		}
 
@@ -2096,12 +2079,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				else if (selectedIndex  < 0) {
 					selectedIndex = 0;
 				}
-				if (select) {
-					textArea.moveCaretPosition(selectedIndex);
-				}
-				else {
-					textArea.setCaretPosition(selectedIndex);
-				}
+				moveOrSetCaret(textArea, selectedIndex, select);
 			}
 
 		}
@@ -2238,12 +2216,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			}
 
 			if (!failed) {
-				if (select) {
-					textArea.moveCaretPosition(offs);
-				}
-				else {
-					textArea.setCaretPosition(offs);
-				}
+				moveOrSetCaret(textArea, offs, select);
 			}
 			else {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
@@ -2708,12 +2681,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 						// cause an additional scroll.
 						adjustScrollIfNecessary(textArea, newVis, initialY,
 											newIndex);
-						if (select) {
-							textArea.moveCaretPosition(newIndex);
-						}
-						else {
-							textArea.setCaretPosition(newIndex);
-						}
+						moveOrSetCaret(textArea, newIndex, select);
 					}
 
 				} catch (BadLocationException ble) { }
