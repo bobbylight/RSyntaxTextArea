@@ -19,7 +19,7 @@ jobs:
 
     strategy:
       matrix:
-        java: [ '25', '26' ]
+        java: [ '25', '26', '27' ]
 
     steps:
     - uses: actions/checkout@v7
