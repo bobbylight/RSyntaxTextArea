@@ -10,43 +10,39 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.Color;
+import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
+import java.awt.font.FontRenderContext;
+import java.awt.font.TextHitInfo;
+import java.awt.font.TextLayout;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
 import javax.swing.text.TabExpander;
 
 
 /**
  * A token painter that visibly renders whitespace (spaces and tabs).<p>
  *
- * The current implementation paints as follows:
- * <ul>
- *   <li>The first tab or space, if any, is found in the token.</li>
- *   <li>If a tab was found, all characters up to it are painted as a
- *       group.</li>
- *   <li>If a space was found, all characters up to and including it are
- *       painted (it is painted with a special symbol to denote it as
- *       a space).</li>
- *   <li>If neither a tab nor a whitespace was found, all characters in the
- *       token are painted.</li>
- *   <li>Repeat until all characters are painted.</li>
- * </ul>
- * This means that rendering hints are applied to all groups of characters
- * within a token, excluding whitespace and tabs.<p>
- *
- * A problem with this implementation is that FontMetrics.charsWidth() is still
- * used to calculate the width of a group of chars painted.  Thus, the group of
- * characters will be painted with the rendering hints specified, but the
- * following tab (or group of characters if the current group was the end of a
- * token) will not necessarily be painted at the proper x-coordinate (as
- * FontMetrics.charsWidth() returns an <code>int</code> and not a
- * <code>float</code>).  The way around this would be to calculate the token's
- * width in such a way that a float is returned (Font.getStringBounds()?).
+ * Text between tabs is measured and drawn as one run, just as it is when
+ * whitespace markers are hidden. Space markers are drawn over that run without
+ * changing its width or rounding each segment separately.
  *
  * @author Robert Futrell
  * @version 1.0
  * @see DefaultTokenPainter
  */
 public class VisibleWhitespaceTokenPainter extends DefaultTokenPainter {
+
+	private static final int MAX_CACHED_RUNS = 128;
+	private static final int MAX_CACHED_CHARS = 64 * 1024;
+
+	private final Map<RunKey, float[]> markerCache =
+		new LinkedHashMap<>(16, 0.75f, true);
+	private int cachedChars;
 
 
 	@Override
@@ -58,9 +54,9 @@ public class VisibleWhitespaceTokenPainter extends DefaultTokenPainter {
 		int textOffs = token.getTextOffset();
 		char[] text = token.getTextArray();
 		int end = textOffs + token.length();
-		float nextX = x;
-		int flushLen = 0;
-		int flushIndex = textOffs;
+		int runStart = textOffs;
+		int spaces = 0;
+		Rectangle clip = g.getClipBounds();
 		Color fg = useSTC ? host.getSelectedTextColor() :
 			host.getForegroundForToken(token);
 		Color bg = selected ? null : host.getBackgroundForToken(token);
@@ -71,85 +67,31 @@ public class VisibleWhitespaceTokenPainter extends DefaultTokenPainter {
 		int height = fm.getHeight();
 
 		for (int i=textOffs; i<end; i++) {
-
-			switch (text[i]) {
-
-				case '\t':
-
-					// Fill in background.
-					nextX = x+fm.charsWidth(text, flushIndex,flushLen);
-					float nextTabStop = e.nextTabStop(nextX, 0);
-					if (bg!=null) {
-						paintBackground(x,y, nextTabStop-x,height, g,
-										ascent, host, bg);
-					}
-					g.setColor(fg);
-
-					// Paint chars cached before the tab.
-					if (flushLen > 0) {
-						g.drawChars(text, flushIndex, flushLen, (int)x,(int)y);
-						flushLen = 0;
-					}
-					flushIndex = i + 1;
-
-					paintTabText(g, nextX, y, nextTabStop, ascent, height);
-					x = nextTabStop;
-					break;
-
-				case ' ':
-
-					// NOTE:  There is a little bit of a "fudge factor"
-					// here when "smooth text" is enabled, as "width"
-					// below may well not be the width given to the space
-					// by fm.charsWidth() (it depends on how it places the
-					// space with respect to the preceding character).
-					// But, we assume the approximation is close enough for
-					// our drawing a dot for the space.
-
-					// "flushLen+1" ensures text is aligned correctly (or,
-					// aligned the same as in getWidth()).
-					nextX = x+fm.charsWidth(text, flushIndex,flushLen+1);
-					int width = fm.charWidth(' ');
-
-					// Paint background.
-					if (bg!=null) {
-						paintBackground(x,y, nextX-x,height, g,
-										ascent, host, bg);
-					}
-					g.setColor(fg);
-
-					// Paint chars before space.
-					if (flushLen>0) {
-						g.drawChars(text, flushIndex, flushLen, (int)x,(int)y);
-						flushLen = 0;
-					}
-
-					paintSpaceText(g, nextX, y, ascent, width, height);
-					flushIndex = i + 1;
-					x = nextX;
-					break;
-
-
-				case '\f':
-					// ???
-					// fall-through for now.
-
-				default:
-					flushLen += 1;
-					break;
-
+			if (text[i]==' ') {
+				spaces++;
+			}
+			else if (text[i]=='\t') {
+				float tabX = x + fm.charsWidth(text, runStart, i - runStart);
+				float nextTabStop = e.nextTabStop(tabX, 0);
+				if (bg!=null) {
+					paintBackground(x, y, nextTabStop - x, height, g, ascent, host, bg);
+				}
+				g.setColor(fg);
+				paintRun(g, text, runStart, i, spaces, x, tabX, y, ascent, height, clip);
+				paintTabText(g, tabX, y, nextTabStop, ascent, height);
+				x = nextTabStop;
+				runStart = i + 1;
+				spaces = 0;
 			}
 		}
 
-		nextX = x+fm.charsWidth(text, flushIndex,flushLen);
-
-		if (flushLen>0 && nextX>=clipStart) {
+		float nextX = x + fm.charsWidth(text, runStart, end - runStart);
+		if (runStart<end && nextX>=clipStart) {
 			if (bg!=null) {
-				paintBackground(x,y, nextX-x,height, g,
-							ascent, host, bg);
+				paintBackground(x, y, nextX - x, height, g, ascent, host, bg);
 			}
 			g.setColor(fg);
-			g.drawChars(text, flushIndex, flushLen, (int)x,(int)y);
+			paintRun(g, text, runStart, end, spaces, x, nextX, y, ascent, height, clip);
 		}
 
 		if (host.getUnderlineForToken(token)) {
@@ -167,6 +109,91 @@ public class VisibleWhitespaceTokenPainter extends DefaultTokenPainter {
 
 		return nextX;
 
+	}
+
+
+	private void paintRun(Graphics2D g, char[] text, int start, int end,
+			int spaces, float x, float endX, float y, int ascent, int height,
+			Rectangle clip) {
+		if (start<end) {
+			g.drawChars(text, start, end - start, (int)x, (int)y);
+		}
+		if (spaces==0 || (clip!=null &&
+				(endX<clip.getMinX() || (int)x>=clip.getMaxX()))) {
+			return;
+		}
+
+		RunKey key = new RunKey(new String(text, start, end - start),
+			g.getFont(), g.getFontRenderContext());
+		float[] markers = markerCache.get(key);
+		if (markers==null) {
+			markers = getSpaceMarkers(key, spaces);
+			int length = key.text.length();
+			if (length<=MAX_CACHED_CHARS) {
+				Iterator<RunKey> keys = markerCache.keySet().iterator();
+				while (markerCache.size()>=MAX_CACHED_RUNS ||
+						cachedChars + length>MAX_CACHED_CHARS) {
+					cachedChars -= keys.next().text.length();
+					keys.remove();
+				}
+				markerCache.put(key, markers);
+				cachedChars += length;
+			}
+		}
+
+		for (int i=0; i<markers.length; i+=2) {
+			float edge = (int)x + markers[i];
+			int width = (int)markers[i + 1];
+			int dot = (int)(edge - width/2f);
+			if (clip==null || (dot>=clip.getMinX() && dot<clip.getMaxX())) {
+				paintSpaceText(g, edge, y, ascent, width, height);
+			}
+		}
+	}
+
+
+	private static float[] getSpaceMarkers(RunKey key, int spaces) {
+		TextLayout layout = new TextLayout(key.text, key.font, key.context);
+		float[] markers = new float[2 * spaces];
+		int marker = 0;
+		for (int i=0; i<key.text.length(); i++) {
+			if (key.text.charAt(i)==' ') {
+				float leading = layout.getCaretInfo(TextHitInfo.leading(i))[0];
+				float trailing = layout.getCaretInfo(TextHitInfo.trailing(i))[0];
+				markers[marker++] = Math.max(leading, trailing);
+				markers[marker++] = Math.round(Math.abs(trailing - leading));
+			}
+		}
+		return markers;
+	}
+
+
+	private static final class RunKey {
+
+		private final String text;
+		private final Font font;
+		private final FontRenderContext context;
+
+		private RunKey(String text, Font font, FontRenderContext context) {
+			this.text = text;
+			this.font = font;
+			this.context = context;
+		}
+
+		@Override
+		public boolean equals(Object o) {
+			if (!(o instanceof RunKey)) {
+				return false;
+			}
+			RunKey other = (RunKey)o;
+			return text.equals(other.text) && font.equals(other.font) &&
+				context.equals(other.context);
+		}
+
+		@Override
+		public int hashCode() {
+			return Objects.hash(text, font, context);
+		}
 	}
 
 
