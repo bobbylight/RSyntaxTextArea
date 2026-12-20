@@ -688,6 +688,45 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 
 
 	/**
+	 * Base class for actions that change the case of the selected text.
+	 * Subclasses only define how the text's case is changed.
+	 */
+	public abstract static class ChangeCaseAction extends RecordableTextAction {
+
+		protected ChangeCaseAction(String name) {
+			super(name);
+		}
+
+		@Override
+		public void actionPerformedImpl(ActionEvent e, RTextArea textArea) {
+			if (!textArea.isEditable() || !textArea.isEnabled()) {
+				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
+				return;
+			}
+			String selection = textArea.getSelectedText();
+			if (selection!=null) {
+				textArea.replaceSelection(changeCase(selection));
+			}
+			textArea.requestFocusInWindow();
+		}
+
+		/**
+		 * Returns the specified text with its case changed.
+		 *
+		 * @param text The text to change.  This will not be {@code null}.
+		 * @return The text with its case changed.
+		 */
+		protected abstract String changeCase(String text);
+
+		@Override
+		public final String getMacroID() {
+			return getName();
+		}
+
+	}
+
+
+	/**
 	 * Action for displaying a popup with a list of recently pasted text
 	 * snippets.
 	 */
@@ -1559,39 +1598,26 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 	/**
 	 * Action to invert the selection's case.
 	 */
-	public static class InvertSelectionCaseAction extends RecordableTextAction {
+	public static class InvertSelectionCaseAction extends ChangeCaseAction {
 
 		public InvertSelectionCaseAction() {
 			super(rtaInvertSelectionCaseAction);
 		}
 
 		@Override
-		public void actionPerformedImpl(ActionEvent e, RTextArea textArea) {
-			if (!textArea.isEditable() || !textArea.isEnabled()) {
-				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
-				return;
-			}
-			String selection = textArea.getSelectedText();
-			if (selection!=null) {
-				StringBuilder buffer = new StringBuilder(selection);
-				int length = buffer.length();
-				for (int i=0; i<length; i++) {
-					char c = buffer.charAt(i);
-					if (Character.isUpperCase(c)) {
-						buffer.setCharAt(i, Character.toLowerCase(c));
-					}
-					else if (Character.isLowerCase(c)) {
-						buffer.setCharAt(i, Character.toUpperCase(c));
-					}
+		protected String changeCase(String text) {
+			StringBuilder buffer = new StringBuilder(text);
+			int length = buffer.length();
+			for (int i=0; i<length; i++) {
+				char c = buffer.charAt(i);
+				if (Character.isUpperCase(c)) {
+					buffer.setCharAt(i, Character.toLowerCase(c));
 				}
-				textArea.replaceSelection(buffer.toString());
+				else if (Character.isLowerCase(c)) {
+					buffer.setCharAt(i, Character.toUpperCase(c));
+				}
 			}
-			textArea.requestFocusInWindow();
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
+			return buffer.toString();
 		}
 
 	}
@@ -1803,28 +1829,15 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 	/**
 	 * Action to make the selection lower-case.
 	 */
-	public static class LowerSelectionCaseAction extends RecordableTextAction {
+	public static class LowerSelectionCaseAction extends ChangeCaseAction {
 
 		public LowerSelectionCaseAction() {
 			super(rtaLowerSelectionCaseAction);
 		}
 
 		@Override
-		public void actionPerformedImpl(ActionEvent e, RTextArea textArea) {
-			if (!textArea.isEditable() || !textArea.isEnabled()) {
-				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
-				return;
-			}
-			String selection = textArea.getSelectedText();
-			if (selection!=null) {
-				textArea.replaceSelection(selection.toLowerCase());
-			}
-			textArea.requestFocusInWindow();
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
+		protected String changeCase(String text) {
+			return text.toLowerCase();
 		}
 
 	}
@@ -2709,28 +2722,15 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 	/**
 	 * Action to make the selection upper-case.
 	 */
-	public static class UpperSelectionCaseAction extends RecordableTextAction {
+	public static class UpperSelectionCaseAction extends ChangeCaseAction {
 
 		public UpperSelectionCaseAction() {
 			super(rtaUpperSelectionCaseAction);
 		}
 
 		@Override
-		public void actionPerformedImpl(ActionEvent e, RTextArea textArea) {
-			if (!textArea.isEditable() || !textArea.isEnabled()) {
-				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
-				return;
-			}
-			String selection = textArea.getSelectedText();
-			if (selection!=null) {
-				textArea.replaceSelection(selection.toUpperCase());
-			}
-			textArea.requestFocusInWindow();
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
+		protected String changeCase(String text) {
+			return text.toUpperCase();
 		}
 
 	}
