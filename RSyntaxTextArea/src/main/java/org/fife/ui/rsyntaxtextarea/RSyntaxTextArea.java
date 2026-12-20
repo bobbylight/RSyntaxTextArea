@@ -1118,7 +1118,9 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 
 
 	/**
-	 * Returns the fold manager for this text area.
+	 * Returns the fold manager for this text area.  This can never be
+	 * {@code null}.  If code folding is disabled, the fold manager simply
+	 * contains no folds.
 	 *
 	 * @return The fold manager.
 	 */
