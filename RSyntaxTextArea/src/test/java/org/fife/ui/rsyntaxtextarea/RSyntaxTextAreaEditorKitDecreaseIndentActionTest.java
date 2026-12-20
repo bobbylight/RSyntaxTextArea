@@ -112,4 +112,10 @@ class RSyntaxTextAreaEditorKitDecreaseIndentActionTest extends AbstractRSyntaxTe
 		RecordableTextAction a = new RSyntaxTextAreaEditorKit.DecreaseIndentAction();
 		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaDecreaseIndentAction, a.getMacroID());
 	}
+
+	@Test
+	void testGetMacroId_customName() {
+		RecordableTextAction a = new RSyntaxTextAreaEditorKit.DecreaseIndentAction("foo");
+		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaDecreaseIndentAction, a.getMacroID());
+	}
 }

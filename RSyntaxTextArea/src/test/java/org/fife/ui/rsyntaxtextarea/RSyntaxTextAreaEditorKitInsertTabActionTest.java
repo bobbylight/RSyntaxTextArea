@@ -162,4 +162,10 @@ class RSyntaxTextAreaEditorKitInsertTabActionTest extends AbstractRSyntaxTextAre
 		Assertions.assertEquals(DefaultEditorKit.insertTabAction,
 			new RSyntaxTextAreaEditorKit.InsertTabAction().getMacroID());
 	}
+
+	@Test
+	void testGetMacroID_customName() {
+		Assertions.assertEquals(DefaultEditorKit.insertTabAction,
+			new RSyntaxTextAreaEditorKit.InsertTabAction("foo").getMacroID());
+	}
 }

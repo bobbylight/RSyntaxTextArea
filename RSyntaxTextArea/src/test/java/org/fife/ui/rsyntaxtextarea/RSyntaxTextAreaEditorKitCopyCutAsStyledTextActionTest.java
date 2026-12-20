@@ -275,4 +275,51 @@ class RSyntaxTextAreaEditorKitCopyCutAsStyledTextActionTest extends AbstractRSyn
 		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaCutAsStyledTextAction, a.getMacroID());
 
 	}
+
+	@Test
+	void testGetMacroId_renamed() {
+		// RSyntaxTextArea's popup menu gives these actions localized names
+		RSyntaxTextAreaEditorKit.CopyCutAsStyledTextAction a = new RSyntaxTextAreaEditorKit.
+			CopyCutAsStyledTextAction(true);
+		a.setName("Cut");
+		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaCutAsStyledTextAction, a.getMacroID());
+	}
+
+	@Test
+	void testPopupMenuCutAction_isReplayedInMacros() {
+
+		Assumptions.assumeFalse(GraphicsEnvironment.isHeadless());
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea("hello world");
+		textArea.select(0, 6);
+
+		// The popup menu's Cut action has a localized name
+		Action popupCut = RTextArea.getAction(RTextArea.CUT_ACTION);
+		RTextArea.beginRecordingMacro();
+		try {
+			popupCut.actionPerformed(new ActionEvent(textArea, ActionEvent.ACTION_PERFORMED, "cut"));
+		} finally {
+			RTextArea.endRecordingMacro();
+		}
+		Assertions.assertEquals("world", textArea.getText());
+
+		textArea.setText("hello world");
+		textArea.select(0, 6);
+		textArea.playbackLastMacro();
+		Assertions.assertEquals("world", textArea.getText());
+	}
+
+	@Test
+	void testGetMacroId_theme() {
+		RSyntaxTextAreaEditorKit.CopyCutAsStyledTextAction a = new RSyntaxTextAreaEditorKit.
+			CopyCutAsStyledTextAction("dark", null, false);
+		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaCopyAsStyledTextAction, a.getMacroID());
+	}
+
+	@Test
+	void testGetMacroId_displayNameConstructor() {
+		RSyntaxTextAreaEditorKit.CopyCutAsStyledTextAction a = new RSyntaxTextAreaEditorKit.
+			CopyCutAsStyledTextAction("Copy as Styled Text", null, null, null, null);
+		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaCopyAsStyledTextAction, a.getMacroID());
+	}
 }
