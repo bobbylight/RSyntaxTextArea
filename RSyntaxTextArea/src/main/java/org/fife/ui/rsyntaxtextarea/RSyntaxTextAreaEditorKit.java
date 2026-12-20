@@ -305,9 +305,15 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 			}
 		}
 
+		/**
+		 * Returns the editor kit's name for this action, based on whether it
+		 * collapses or expands, regardless of the name it was created with.
+		 *
+		 * @return The macro ID.
+		 */
 		@Override
 		public final String getMacroID() {
-			return getName();
+			return collapse ? rstaCollapseFoldAction : rstaExpandFoldAction;
 		}
 
 	}
@@ -545,11 +551,6 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 
 		}
 
-		@Override
-		public String getMacroID() {
-			return getName();
-		}
-
 	}
 
 
@@ -711,9 +712,17 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 			textArea.requestFocusInWindow();
 		}
 
+		/**
+		 * Returns the editor kit's name for this action, based on whether it
+		 * cuts or copies, regardless of the name it was created with.  Actions
+		 * for a specific theme are recorded as the editor kit's action, since
+		 * that's the only one a macro can be played back with.
+		 *
+		 * @return The macro ID.
+		 */
 		@Override
 		public final String getMacroID() {
-			return getName();
+			return getActionName(cutAction);
 		}
 
 	}
@@ -897,6 +906,12 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 
 		}
 
+		/**
+		 * Returns the editor kit's name for this action, even if it was
+		 * created with a different name.
+		 *
+		 * @return The macro ID.
+		 */
 		@Override
 		public final String getMacroID() {
 			return rstaDecreaseIndentAction;
@@ -1914,6 +1929,12 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 
 		}
 
+		/**
+		 * Returns the editor kit's name for this action, even if it was
+		 * created with a different name.
+		 *
+		 * @return The macro ID.
+		 */
 		@Override
 		public final String getMacroID() {
 			return insertTabAction;

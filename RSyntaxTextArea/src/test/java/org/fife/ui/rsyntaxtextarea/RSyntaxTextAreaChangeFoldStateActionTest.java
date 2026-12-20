@@ -48,9 +48,23 @@ class RSyntaxTextAreaChangeFoldStateActionTest extends AbstractRSyntaxTextAreaTe
 	}
 
 	@Test
-	void testGetMacroId() {
+	void testGetMacroId_collapse() {
 		RSyntaxTextAreaEditorKit.ChangeFoldStateAction a = new RSyntaxTextAreaEditorKit.ChangeFoldStateAction(
 			"foo", true);
-		Assertions.assertEquals("foo", a.getMacroID());
+		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaCollapseFoldAction, a.getMacroID());
+	}
+
+	@Test
+	void testGetMacroId_expand() {
+		RSyntaxTextAreaEditorKit.ChangeFoldStateAction a = new RSyntaxTextAreaEditorKit.ChangeFoldStateAction(
+			"foo", false);
+		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaExpandFoldAction, a.getMacroID());
+	}
+
+	@Test
+	void testGetMacroId_displayNameConstructor() {
+		RSyntaxTextAreaEditorKit.ChangeFoldStateAction a = new RSyntaxTextAreaEditorKit.ChangeFoldStateAction(
+			"Expand Fold", null, null, null, null);
+		Assertions.assertEquals(RSyntaxTextAreaEditorKit.rstaExpandFoldAction, a.getMacroID());
 	}
 }

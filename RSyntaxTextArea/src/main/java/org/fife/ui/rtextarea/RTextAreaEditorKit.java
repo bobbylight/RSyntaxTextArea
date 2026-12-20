@@ -504,11 +504,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			}
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 	}
 
 
@@ -606,11 +601,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			return pos;
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 	}
 
 
@@ -674,11 +664,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			}
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 		protected int getWordStart(RTextArea textArea, int offs)
 										throws BadLocationException {
 			return Utilities.getWordStart(textArea, offs);
@@ -717,11 +702,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 		 * @return The text with its case changed.
 		 */
 		protected abstract String changeCase(String text);
-
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
 
 	}
 
@@ -898,11 +878,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			// German or Swedish Pro).  So we can't just copy the
 			// implementation, we must delegate to it.
 			delegate.actionPerformed(e);
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 	}
@@ -1248,11 +1223,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				textArea);
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 		protected int getPreviousWord(RTextArea textArea, int offs)
 				throws BadLocationException {
 			return Utilities.getPreviousWord(textArea, offs);
@@ -1309,11 +1279,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			}
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 		protected int getVisibleEnd(RTextArea textArea) {
 			return textArea.getDocument().getLength();
 		}
@@ -1360,11 +1325,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			} catch (Exception ex) {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
 			}
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 	}
@@ -1428,11 +1388,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			} catch (BadLocationException ble) {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
 			}
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 		protected int getWordEnd(RTextArea textArea, int offs)
@@ -1661,11 +1616,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			textArea.requestFocusInWindow();
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 	}
 
 
@@ -1724,11 +1674,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
 				return;
 			}
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 		private void moveLineDown(RTextArea textArea, int line, int lineCount)
@@ -1922,11 +1867,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 	}
 
 
@@ -1957,11 +1897,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
 			}
 			RTextArea.setSelectedOccurrenceText(selectedText);
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 	}
@@ -2056,11 +1991,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 	}
 
 
@@ -2110,11 +2040,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				textArea.setCaretPosition(offs);
 			}
 
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 		protected int getNextWord(RTextArea textArea, int offs)
@@ -2179,11 +2104,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				}
 			}
 
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 	}
@@ -2279,11 +2199,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 			RTextArea.setSelectedOccurrenceText(selectedText);
 		}
 
-		@Override
-		public final String getMacroID() {
-			return getName();
-		}
-
 	}
 
 
@@ -2334,11 +2249,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				UIManager.getLookAndFeel().provideErrorFeedback(textArea);
 			}
 
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 		protected int getPreviousWord(RTextArea textArea, int offs)
@@ -2411,11 +2321,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 				}
 				viewport.setViewPosition(p);
 			}
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 	}
@@ -2872,11 +2777,6 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 					}
 				}
 			} catch (BadLocationException ble) {}
-		}
-
-		@Override
-		public final String getMacroID() {
-			return getName();
 		}
 
 	}

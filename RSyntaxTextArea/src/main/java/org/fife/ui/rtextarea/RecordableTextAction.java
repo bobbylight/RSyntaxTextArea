@@ -30,6 +30,11 @@ public abstract class RecordableTextAction extends TextAction {
 	 */
 	private boolean isRecordable;
 
+	/**
+	 * The ID this action is recorded under in macros.
+	 */
+	private final String macroID;
+
 
 	/**
 	 * Constructor.
@@ -53,6 +58,7 @@ public abstract class RecordableTextAction extends TextAction {
 	public RecordableTextAction(String text, Icon icon, String desc,
 					Integer mnemonic, KeyStroke accelerator) {
 		super(text);
+		macroID = text;
 		putValue(SMALL_ICON, icon);
 		putValue(SHORT_DESCRIPTION, desc);
 		putValue(ACCELERATOR_KEY, accelerator);
@@ -142,18 +148,24 @@ public abstract class RecordableTextAction extends TextAction {
 
 
 	/**
-	 * Returns the identifier for this macro.  This method makes it so that you
-	 * can create an instance of the <code>RTextAreaEditorKit.CutAction</code>
-	 * action, for example, rename it to "Remove", and it will still be
-	 * recorded as a "cut" action.  Subclasses should return a unique string
-	 * from this method; preferably the name of the action.<p>
-	 * If you subclass a <code>RecordableTextAction</code>, you should NOT
-	 * override this method; if you do, the action may not be properly
-	 * recorded in a macro.
+	 * Returns the ID this action is recorded under in macros.  When a macro
+	 * is played back, each recorded ID is matched against the macro IDs of
+	 * the editor kit's actions, so this should be the name the editor kit
+	 * registers this kind of action under.<p>
+	 *
+	 * By default, this is the name this action was created with.  Since it
+	 * is captured at construction time, renaming the action afterward, for
+	 * example with {@link #setName(String)} or
+	 * {@link #setProperties(ResourceBundle, String)} to give it a localized
+	 * label for a menu, doesn't change it.  Subclasses whose constructors
+	 * accept an arbitrary name, such as a display name, should override this
+	 * method to return the editor kit's name for the action instead.
 	 *
 	 * @return The internally-used macro ID.
 	 */
-	public abstract String getMacroID();
+	public String getMacroID() {
+		return macroID;
+	}
 
 
 	/**
