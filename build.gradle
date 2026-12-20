@@ -31,7 +31,7 @@ allprojects {
     }
 
     wrapper {
-        gradleVersion = '9.9.3'
+        gradleVersion = '9.9.4'
     }
 }
 
@@ -60,7 +60,7 @@ subprojects {
     }
 
     checkstyle {
-        toolVersion = '14.4.0'
+        toolVersion = '14.5.0'
         configDirectory = file("$rootProject.projectDir/config/checkstyle")
     }
 
