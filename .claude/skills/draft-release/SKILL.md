@@ -206,8 +206,12 @@ Always last: `**Full Changelog**: https://github.com/bobbylight/RSyntaxTextArea/
    If `gh` fails (auth, network), don't retry repeatedly — print the markdown and the
    command so the user can run it.
 3. Verify it's a draft: `gh release view NEW --json isDraft,url` must show `isDraft: true`.
+   Do this **after the last create/edit** of the release: every `gh release edit` on a
+   draft regenerates its `untagged-<hash>` slug, so a URL fetched earlier goes stale.
 4. Report to the user:
-   - the draft release URL
+   - the draft release's **edit** URL: take the `url` from step 3 and replace `/releases/tag/`
+     with `/releases/edit/` (e.g. `.../releases/edit/untagged-af509ce975b46ef9f518`). The
+     `/tag/` form isn't the right link for a draft.
    - the full markdown (so they can review it in the console)
    - which checks were skipped by override, and any warnings (tag not at HEAD, etc.)
    - highlights you were unsure about, PRs you left out, and any empty screenshot tables
