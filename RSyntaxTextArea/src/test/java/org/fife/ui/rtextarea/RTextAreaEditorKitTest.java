@@ -4,9 +4,11 @@
  */
 package org.fife.ui.rtextarea;
 
+import java.awt.event.ActionEvent;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.StringReader;
+import javax.swing.Action;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.DefaultEditorKit;
 import javax.swing.text.Document;
@@ -198,6 +200,37 @@ class RTextAreaEditorKitTest {
 
 		Assertions.assertEquals(prefix + "\nend", getText(doc));
 		Assertions.assertEquals("\r\n", getEol(doc));
+	}
+
+
+	@Test
+	void testEndWordAction_movesCaretWithoutSelecting() {
+		RTextArea textArea = new RTextArea("hello world");
+		textArea.setCaretPosition(1);
+		performAction(textArea, DefaultEditorKit.endWordAction);
+		Assertions.assertEquals(5, textArea.getCaretPosition());
+		Assertions.assertNull(textArea.getSelectedText());
+	}
+
+
+	@Test
+	void testSelectionEndWordAction_extendsSelection() {
+		RTextArea textArea = new RTextArea("hello world");
+		textArea.setCaretPosition(1);
+		performAction(textArea, DefaultEditorKit.selectionEndWordAction);
+		Assertions.assertEquals(5, textArea.getCaretPosition());
+		Assertions.assertEquals("ello", textArea.getSelectedText());
+	}
+
+
+	/**
+	 * Performs the action registered under the given name in a text area's
+	 * action map, the way a key binding would.
+	 */
+	private static void performAction(RTextArea textArea, String name) {
+		Action action = textArea.getActionMap().get(name);
+		Assertions.assertNotNull(action, "No action named " + name);
+		action.actionPerformed(new ActionEvent(textArea, ActionEvent.ACTION_PERFORMED, name));
 	}
 
 

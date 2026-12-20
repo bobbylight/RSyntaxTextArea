@@ -247,7 +247,7 @@ public class RTextAreaEditorKit extends DefaultEditorKit {
 		new EndLineAction(selectionEndLineAction, true),
 		new EndRecordingMacroAction(),
 		new EndWordAction(endWordAction, false),
-		new EndWordAction(endWordAction, true),
+		new EndWordAction(selectionEndWordAction, true),
 		new InsertBreakAction(),
 		new InsertContentAction(),
 		new InsertTabAction(),

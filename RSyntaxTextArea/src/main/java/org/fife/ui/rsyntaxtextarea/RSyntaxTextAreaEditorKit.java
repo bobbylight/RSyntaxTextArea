@@ -115,7 +115,7 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 		new EndAction(endAction, false),
 		new EndAction(selectionEndAction, true),
 		new EndWordAction(endWordAction, false),
-		new EndWordAction(endWordAction, true),
+		new EndWordAction(selectionEndWordAction, true),
 		new ExpandAllFoldsAction(),
 		new GoToMatchingBracketAction(),
 		//new IncreaseFontSizeAction(),
