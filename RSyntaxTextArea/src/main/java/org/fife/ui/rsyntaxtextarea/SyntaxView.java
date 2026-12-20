@@ -461,21 +461,8 @@ public class SyntaxView extends View implements TabExpander,
 	public Token getTokenListForPhysicalLineAbove(int offset) {
 		RSyntaxDocument document = (RSyntaxDocument)getDocument();
 		Element map = document.getDefaultRootElement();
-		int line = map.getElementIndex(offset);
-		FoldManager fm = host.getFoldManager();
-		if (fm==null) {
-			line--;
-			if (line>=0) {
-				return document.getTokenListForLine(line);
-			}
-		}
-		else {
-			line = fm.getVisibleLineAbove(line);
-			if (line>=0) {
-				return document.getTokenListForLine(line);
-			}
-		}
-		return null;
+		int line = host.getFoldManager().getVisibleLineAbove(map.getElementIndex(offset));
+		return line >= 0 ? document.getTokenListForLine(line) : null;
 	}
 
 
@@ -495,25 +482,8 @@ public class SyntaxView extends View implements TabExpander,
 	public Token getTokenListForPhysicalLineBelow(int offset) {
 		RSyntaxDocument document = (RSyntaxDocument)getDocument();
 		Element map = document.getDefaultRootElement();
-		int lineCount = map.getElementCount();
-		int line = map.getElementIndex(offset);
-		if (!host.isCodeFoldingEnabled()) {
-			if (line<lineCount-1) {
-				return document.getTokenListForLine(line+1);
-			}
-		}
-		else {
-			FoldManager fm = host.getFoldManager();
-			line = fm.getVisibleLineBelow(line);
-			if (line>=0 && line<lineCount) {
-				return document.getTokenListForLine(line);
-			}
-		}
-		//		int line = map.getElementIndex(offset);
-		//		int lineCount = map.getElementCount();
-		//		if (line<lineCount-1)
-		//			return document.getTokenListForLine(line+1);
-		return null;
+		int line = host.getFoldManager().getVisibleLineBelow(map.getElementIndex(offset));
+		return line >= 0 ? document.getTokenListForLine(line) : null;
 	}
 
 

@@ -99,6 +99,59 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testGetTokenListForPhysicalLineAbove_firstLine() {
+
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_NONE,
+			"line 0\nline 1");
+
+		SyntaxView view = (SyntaxView)textArea.getUI().getRootView(textArea).getView(0);
+		Assertions.assertNull(view.getTokenListForPhysicalLineAbove(0));
+	}
+
+
+	@Test
+	void testGetTokenListForPhysicalLineAbove_skipsCollapsedFold() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_C,
+			"{\n  a();\n}\nb();");
+		textArea.getFoldManager().getFold(0).setCollapsed(true);
+
+		// Lines 1 and 2 are hidden, so the physical line above line 3 is line 0
+		SyntaxView view = (SyntaxView)textArea.getUI().getRootView(textArea).getView(0);
+		Token token = view.getTokenListForPhysicalLineAbove(textArea.getLineStartOffset(3));
+
+		Assertions.assertEquals("{", token.getLexeme());
+	}
+
+
+	@Test
+	void testGetTokenListForPhysicalLineBelow_lastLine() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_NONE,
+			"line 0\nline 1");
+
+		SyntaxView view = (SyntaxView)textArea.getUI().getRootView(textArea).getView(0);
+		Assertions.assertNull(view.getTokenListForPhysicalLineBelow(
+			textArea.getLineStartOffset(1)));
+	}
+
+
+	@Test
+	void testGetTokenListForPhysicalLineBelow_skipsCollapsedFold() {
+
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_C,
+			"{\n  a();\n}\nb();");
+		textArea.getFoldManager().getFold(0).setCollapsed(true);
+
+		// Lines 1 and 2 are hidden, so the physical line below line 0 is line 3
+		SyntaxView view = (SyntaxView)textArea.getUI().getRootView(textArea).getView(0);
+		Token token = view.getTokenListForPhysicalLineBelow(0);
+
+		Assertions.assertEquals("b", token.getLexeme());
+	}
+
+
+	@Test
 	void testGetTokenListForPhysicalLineBelow_foldingEnabled() throws BadLocationException {
 
 		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_NONE,
