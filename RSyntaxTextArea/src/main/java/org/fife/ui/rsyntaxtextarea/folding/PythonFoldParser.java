@@ -31,7 +31,7 @@ public class PythonFoldParser implements FoldParser {
 		Fold currentFold = null;
 		int lineCount = textArea.getLineCount();
 		int tabSize = textArea.getTabSize();
-		Stack<Integer> foldStartLeadingWhiteSpaceCounts = new Stack<>();
+		Stack<Integer> foldStartIndents = new Stack<>();
 		int currentNextFoldStart = 0;
 		int currentLeadingWhiteSpaceCount = 0;
 
@@ -68,7 +68,7 @@ public class PythonFoldParser implements FoldParser {
 						currentFold = new Fold(FoldType.CODE, textArea, currentNextFoldStart);
 						folds.add(currentFold);
 					}
-					foldStartLeadingWhiteSpaceCounts.push(currentLeadingWhiteSpaceCount);
+					foldStartIndents.push(currentLeadingWhiteSpaceCount);
 					currentNextFoldStart = t.getOffset() + leadingWhiteSpaceCount;
 				}
 
@@ -88,11 +88,11 @@ public class PythonFoldParser implements FoldParser {
 					int endOffs = t.getEndOffset() - 1;
 
 					boolean foundBlock = false;
-					while (currentFold != null && !foldStartLeadingWhiteSpaceCounts.isEmpty() &&
-							foldStartLeadingWhiteSpaceCounts.peek() >= leadingWhiteSpaceCount) {
+					while (currentFold != null && !foldStartIndents.isEmpty() &&
+							foldStartIndents.peek() >= leadingWhiteSpaceCount) {
 						currentFold.setEndOffset(endOffs);
 						currentFold = currentFold.getParent();
-						foldStartLeadingWhiteSpaceCounts.pop();
+						foldStartIndents.pop();
 						foundBlock = true;
 					}
 
