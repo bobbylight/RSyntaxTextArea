@@ -727,13 +727,22 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		textArea.setSize(100, 160);
 		textArea.addLineHighlight(0, Color.MAGENTA);
 
+		// The first paint refreshes the font metrics, which can change how
+		// lines wrap, so get the rows' locations afterward
+		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(),
+			BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = image.createGraphics();
+		try {
+			textArea.paint(g);
+		} finally {
+			g.dispose();
+		}
+
 		Rectangle lastRow = textArea.modelToView2D(wrappedLine.length() - 1).getBounds();
 		Rectangle nextLine = textArea.modelToView2D(wrappedLine.length() + 1).getBounds();
 		Assertions.assertTrue(lastRow.y > textArea.modelToView2D(0).getY());
 
-		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(),
-			BufferedImage.TYPE_INT_RGB);
-		Graphics2D g = image.createGraphics();
+		g = image.createGraphics();
 		try {
 			textArea.paint(g);
 		} finally {

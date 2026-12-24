@@ -1458,6 +1458,25 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	}
 
 
+	/**
+	 * Overridden to recompute each line's row count, since how lines wrap
+	 * depends on the font metrics.
+	 */
+	@Override
+	public void fontMetricsChanged() {
+		updateMetrics();
+		int count = getViewCount();
+		for (int i = 0; i < count; i++) {
+			View v = getView(i);
+			if (v instanceof WrappedLine) {
+				((WrappedLine) v).nlines = 0;
+			}
+		}
+		preferenceChanged(null, true, true);
+		getContainer().repaint();
+	}
+
+
 	private void setWidthChangePending(boolean widthChangePending) {
 		int count = getViewCount();
 		for (int i = 0; i < count; i++) {
