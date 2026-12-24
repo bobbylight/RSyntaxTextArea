@@ -256,6 +256,23 @@ public final class ProfileBench {
 		return sb.toString();
 	}
 
+	/**
+	 * Sets the line height multiplier from the {@code bench.lineHeight}
+	 * property, if it's set.  This is done by reflection, since only RSTA
+	 * versions with configurable line heights (#160) have the method.
+	 */
+	private static void applyLineHeight() {
+		String value = System.getProperty("bench.lineHeight");
+		if (value != null) {
+			try {
+				RSyntaxTextArea.class.getMethod("setLineHeightMultiplier", float.class)
+					.invoke(textArea, Float.parseFloat(value));
+			} catch (ReflectiveOperationException e) {
+				throw new IllegalStateException("This RSTA version can't set the line height", e);
+			}
+		}
+	}
+
 	private static void open(String text, String style, boolean wrap, Map<TextAttribute, Object> fontAttrs)
 			throws Exception {
 		edt(() -> {
@@ -269,6 +286,7 @@ public final class ProfileBench {
 				textArea.setFont(textArea.getFont().deriveFont(fontAttrs));
 			}
 			textArea.getCaret().setBlinkRate(0); // Don't let blinking repaint mid-measurement
+			applyLineHeight();
 			scrollPane = new RTextScrollPane(textArea);
 			frame = new JFrame("RSTA profile: " + System.getProperty("bench.label", "?"));
 			frame.setContentPane(scrollPane);
