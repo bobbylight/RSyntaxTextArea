@@ -68,12 +68,13 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 	}
 
 
-	private void addSyntaxItem(String name, String res, String style,
+	private JRadioButtonMenuItem addSyntaxItem(String name, String res, String style,
 			ButtonGroup bg, JMenu menu) {
 		JRadioButtonMenuItem item = new JRadioButtonMenuItem(
 				new ChangeSyntaxStyleAction(name, res, style));
 		bg.add(item);
 		menu.add(item);
+		return item;
 	}
 
 
@@ -113,7 +114,7 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		addSyntaxItem("Hosts", "HostsExample.txt", SYNTAX_STYLE_HOSTS, bg, menu);
 		addSyntaxItem("HTML", "HtmlExample.txt", SYNTAX_STYLE_HTML, bg, menu);
 		addSyntaxItem("INI", "IniExample.txt", SYNTAX_STYLE_INI, bg, menu);
-		addSyntaxItem("Java", "JavaExample.txt", SYNTAX_STYLE_JAVA, bg, menu);
+		JRadioButtonMenuItem javaItem = addSyntaxItem("Java", "JavaExample.txt", SYNTAX_STYLE_JAVA, bg, menu);
 		addSyntaxItem("JavaScript", "JavaScriptExample.txt", SYNTAX_STYLE_JAVASCRIPT, bg, menu);
 		addSyntaxItem("JSP", "JspExample.txt", SYNTAX_STYLE_JSP, bg, menu);
 		addSyntaxItem("JSON", "JsonExample.txt", SYNTAX_STYLE_JSON_WITH_COMMENTS, bg, menu);
@@ -135,7 +136,7 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		addSyntaxItem("VHDL", "VhdlExample.txt", SYNTAX_STYLE_VHDL, bg, menu);
 		addSyntaxItem("XML",  "XMLExample.txt", SYNTAX_STYLE_XML, bg, menu);
 		addSyntaxItem("YAML", "YamlExample.txt", SYNTAX_STYLE_YAML, bg, menu);
-		menu.getItem(13).setSelected(true); // Default to Java
+		javaItem.setSelected(true); // The text area starts with JavaExample.txt
 		mb.add(menu);
 
 		menu = new JMenu("View");
@@ -196,10 +197,6 @@ public class DemoRootPane extends JRootPane implements HyperlinkListener,
 		cbItem.setSelected(false);
 		menu.add(cbItem);
 		cbItem = new JCheckBoxMenuItem(new ToggleKerningAction());
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new TabLinesAction());
-		menu.add(cbItem);
-		cbItem = new JCheckBoxMenuItem(new WhitespaceVisibleAction());
 		menu.add(cbItem);
 		cbItem = new JCheckBoxMenuItem(new ToggleLigatureSupportAction());
 		menu.add(cbItem);
