@@ -512,6 +512,40 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 	}
 
 
+	/**
+	 * Font metrics may change after lines are laid out, e.g. when the text
+	 * area is first painted with its real graphics context.  If lines' row
+	 * counts aren't recomputed, rows painted past them disappear (#388).
+	 */
+	@Test
+	void testGetPreferredSpan_yAxis_recomputedWhenFontMetricsChange() {
+
+		RSyntaxTextArea textArea = createTextArea(LONG_CODE);
+		textArea.setBounds(0, 0, 1000, 800); // Wide enough that no line wraps
+		textArea.setLineWrap(true);
+		textArea.addNotify();
+		WrappedSyntaxView view = (WrappedSyntaxView)textArea.getUI().
+			getRootView(textArea).getView(0);
+		view.setSize(1000, 800); // Lay out each line's rows
+		float before = view.getPreferredSpan(View.Y_AXIS);
+
+		// Make text much wider without changing the line height, then
+		// refresh the font metrics
+		SyntaxScheme scheme = textArea.getSyntaxScheme();
+		for (int i = 0; i < scheme.getStyleCount(); i++) {
+			Style style = scheme.getStyle(i);
+			if (style != null) {
+				Font font = style.font != null ? style.font : textArea.getFont();
+				style.font = font.deriveFont(font.getSize2D() * 4);
+			}
+		}
+		textArea.onGraphicsChange();
+
+		view.setSize(1000, 800);
+		Assertions.assertTrue(view.getPreferredSpan(View.Y_AXIS) > before);
+	}
+
+
 	@Test
 	void testGetPreferredSpan_yAxis_codeFoldingEnabled_nothingCollapsed() {
 
