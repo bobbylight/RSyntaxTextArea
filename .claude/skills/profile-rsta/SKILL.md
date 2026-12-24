@@ -27,6 +27,10 @@ From the request, list:
   Give a spec a short label with `LABEL=SPEC`, e.g. `pr818=dir:/Users/me/wt/pr818`.
 - **JDKs**: major versions, e.g. `25`, `21`. Check that they're installed with
   `/usr/libexec/java_home -V`. If one is missing, say so and continue with the rest.
+- **Line heights** (optional): to profile a spec with taller lines, pass
+  `--line-height LABEL=N`, e.g. `--line-height master_lh14=1.4`. This needs an RSTA
+  version with configurable line heights (#160). To compare line heights for one
+  version, give it two labels, e.g. `--rsta master=master --rsta master_lh14=master`.
 
 ## 2. Tell the user, then run it in the background
 
@@ -40,7 +44,8 @@ is allowed to:
 
 ```bash
 .claude/skills/profile-rsta/profile.sh --out <scratchpad>/rsta-profile-<timestamp> \
-    --jdk 25 [--jdk 21] --rsta 3.6.0 --rsta 4.0.2 [--rsta label=dir:/path]
+    --jdk 25 [--jdk 21] --rsta 3.6.0 --rsta 4.0.2 [--rsta label=dir:/path] \
+    [--line-height label=1.4]
 ```
 
 Use `--quick` (3 runs and a 2 s budget per scenario) only to check that the setup

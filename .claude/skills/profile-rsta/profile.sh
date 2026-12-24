@@ -12,6 +12,8 @@
 #   dir:/path          an existing checkout, built as it is (uncommitted changes included)
 # A spec may be given a label with LABEL=SPEC, e.g. "pr818=dir:/path".
 #
+# --line-height LABEL=N: profile that spec with its line height multiplier set
+# to N, e.g. "--line-height master_lh14=1.4".  Needs RSTA with #160.
 # --quick: 3 runs and a 2 s budget per scenario, to check that everything works.
 set -euo pipefail
 
@@ -20,6 +22,7 @@ REPO="$(git -C "$SKILL_DIR" rev-parse --show-toplevel)"
 OUT=""
 JDKS=()
 SPECS=()
+LINE_HEIGHTS=()
 RUNS=20
 BUDGET_MS=8000
 
@@ -28,6 +31,7 @@ while [[ $# -gt 0 ]]; do
 		--out) OUT="$2"; shift 2 ;;
 		--jdk) JDKS+=("$2"); shift 2 ;;
 		--rsta) SPECS+=("$2"); shift 2 ;;
+		--line-height) LINE_HEIGHTS+=("$2"); shift 2 ;;
 		--quick) RUNS=3; BUDGET_MS=2000; shift ;;
 		*) echo "Unknown argument: $1" >&2; exit 2 ;;
 	esac
@@ -98,8 +102,13 @@ for jdk in "${JDKS[@]}"; do
 	java_home="$(resolve_jdk "$jdk")"
 	for label in "${LABELS[@]}"; do
 		name="jdk${jdk}_$label"
+		line_height_arg=()
+		for lh in ${LINE_HEIGHTS[@]+"${LINE_HEIGHTS[@]}"}; do
+			[[ "${lh%%=*}" == "$label" ]] && line_height_arg=("-Dbench.lineHeight=${lh#*=}")
+		done
 		echo "Profiling RSTA $label on JDK $jdk (a window will open; don't touch it)..."
 		caffeinate -dimsu "$java_home/bin/java" -Dbench.label="$label" -Dbench.runs="$RUNS" \
+			${line_height_arg[@]+"${line_height_arg[@]}"} \
 			-Dbench.budgetMs="$BUDGET_MS" -cp "$OUT/classes/$label:$OUT/jars/$label.jar" \
 			ProfileBench "$CORPUS" > "$OUT/results/$name.tsv" 2> "$OUT/logs/$name.log" || {
 			echo "  FAILED; see $OUT/logs/$name.log" >&2
