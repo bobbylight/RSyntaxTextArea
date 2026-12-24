@@ -18,6 +18,13 @@ interface RSTAView {
 
 
 	/**
+	 * Called when the font metrics used to measure text change, so this view
+	 * can refresh any values it computed from them.
+	 */
+	void fontMetricsChanged();
+
+
+	/**
 	 * Returns the y-coordinate of the specified line.<p>
 	 *
 	 * This method is quicker than using traditional

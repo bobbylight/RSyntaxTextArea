@@ -2214,12 +2214,8 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 		// It is assumed that any rendering hints are already applied to g2d.
 		defaultFontMetrics = g2d.getFontMetrics(getFont());
 		syntaxScheme.refreshFontMetrics(g2d);
-		if (!getLineWrap()) {
-			// HORRIBLE HACK!  The un-wrapped view needs to refresh its cached
-			// longest-line information.
-			SyntaxView sv = (SyntaxView)getUI().getRootView(this).getView(0);
-			sv.calculateLongestLine();
-		}
+		// Our views cache values computed from the font metrics, so they must be refreshed.
+		((RSTAView)getUI().getRootView(this).getView(0)).fontMetricsChanged();
 	}
 
 

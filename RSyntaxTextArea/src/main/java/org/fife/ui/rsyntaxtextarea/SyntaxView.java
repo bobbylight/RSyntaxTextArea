@@ -95,7 +95,7 @@ public class SyntaxView extends View implements TabExpander,
 	 * is updated to indicate the font used to calculate the
 	 * longest line.
 	 */
-	void calculateLongestLine() {
+	private void calculateLongestLine() {
 		Component c = getContainer();
 		font = c.getFont();
 		metrics = c.getFontMetrics(font);
@@ -313,6 +313,12 @@ public class SyntaxView extends View implements TabExpander,
 		}
 
 		return x;
+	}
+
+
+	@Override
+	public void fontMetricsChanged() {
+		calculateLongestLine();
 	}
 
 
