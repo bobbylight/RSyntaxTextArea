@@ -1891,6 +1891,43 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 
 	@Test
+	void testCss_comment_containingPhp() {
+		assertPhpInCss("/* foo ", " bar */", TokenTypes.COMMENT_MULTILINE);
+	}
+
+
+	@Test
+	void testCss_charLiteral_containingPhp() {
+		assertPhpInCss("'foo ", " bar'", TokenTypes.LITERAL_CHAR);
+	}
+
+
+	@Test
+	void testCss_string_containingPhp() {
+		assertPhpInCss("\"foo ", " bar\"", TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
+	}
+
+
+	/**
+	 * Verifies that the CSS on either side of a PHP block has the same type.
+	 */
+	private void assertPhpInCss(String before, String after, int expectedType) {
+
+		Segment segment = createSegment(before + "<?php $x ?>" + after);
+		Token t = createTokenMaker().getTokenList(segment, CSS_VALUE_PREV_TOKEN_TYPE, 0);
+
+		Assertions.assertTrue(t.is(expectedType, before), "Unexpected token: " + t);
+		t = t.getNextToken();
+		Assertions.assertTrue(t.is(TokenTypes.SEPARATOR, "<?php"), "Unexpected token: " + t);
+		while (!t.is(TokenTypes.MARKUP_TAG_DELIMITER, "?>")) {
+			t = t.getNextToken();
+		}
+		t = t.getNextToken();
+		Assertions.assertTrue(t.is(expectedType, after), "Unexpected token: " + t);
+	}
+
+
+	@Test
 	void testHtml_attribute_doubleQuote() {
 		assertAllTokensOfType(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE,
 			HTML_INTAG_PREV_TOKEN_TYPE,
