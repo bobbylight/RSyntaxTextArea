@@ -1541,7 +1541,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 }
 
 <CSS_STRING> {
-	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR); validJSString = true; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
+	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
 	[^\n\\\"<]+			{}
 	"<"					{ /* Allowing "<?" and "<?php" to start PHP */ }
 	\\.				{ /* Skip escaped chars. */ }
@@ -1553,7 +1553,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 }
 
 <CSS_CHAR_LITERAL> {
-	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR); validJSString = true; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
+	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.LITERAL_CHAR); addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
 	[^\n\\\'<]+			{}
 	"<"					{ /* Allowing "<?" and "<?php" to start PHP */ }
 	\\.				{ /* Skip escaped chars. */ }
@@ -1565,7 +1565,7 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 }
 
 <CSS_C_STYLE_COMMENT> {
-	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR); validJSString = true; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
+	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
 	[^hwf\n\*<]+			{}
 	"<"					{ /* Allowing "<?" and "<?php" to start PHP */ }
 	{URL}				{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos; }
