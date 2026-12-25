@@ -134,6 +134,48 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 	/**
+	 * Handles text such as <code>a:hover</code> in a block.  In
+	 * <code>&#64;media</code> rules and nested CSS it's a selector, which is
+	 * added as one token.  Otherwise, it's a property and its value, as in
+	 * <code>color:red</code>, so just the property is added, and scanning
+	 * continues at the colon.  When highlighting Less, it's always handled as
+	 * a selector.
+	 *
+	 * @param pseudoClass Whether the text after the colon is a known
+	 *        pseudo-class.  This decides if the rest of the line doesn't.
+	 */
+	private void addPropertyOrNestedSelector(boolean pseudoClass) {
+		if (!highlightingLess && !isNestedSelector(pseudoClass)) {
+			yypushback(yylength() - yytext().indexOf(':'));
+		}
+		addToken(TokenTypes.RESERVED_WORD);
+	}
+
+
+	/**
+	 * Returns whether the current match is part of a selector, based on
+	 * whether a block starts before the end of the current declaration.
+	 *
+	 * @param defaultValue The value to return if the line ends first.
+	 * @return Whether the current match is part of a selector.
+	 */
+	private boolean isNestedSelector(boolean defaultValue) {
+		for (int i = zzMarkedPos; i < zzEndRead; i++) {
+			switch (zzBuffer[i]) {
+				case '{':
+					return true;
+				case ';':
+				case '}':
+					return false;
+				default:
+					break;
+			}
+		}
+		return defaultValue;
+	}
+
+
+	/**
 	 * Adds the token specified to the current linked list of tokens.
 	 *
 	 * @param tokenType The token's type.
@@ -357,7 +399,7 @@ WhiteSpace					= ([ \t]+)
 MlcStart					= ("/*")
 MlcEnd						= ("*/")
 
-CSS_Property				= ([\*]?{LetterOrUnderscoreOrDash}({LetterOrUnderscoreOrDash}|{Digit})*(:[\w]+)?)
+CSS_Property				= ([\*]?{LetterOrUnderscoreOrDash}({LetterOrUnderscoreOrDash}|{Digit})*)
 CSS_ValueChar				= ({LetterOrUnderscoreOrDash}|[\\/])
 CSS_Value					= ({CSS_ValueChar}*)
 CSS_Function				= ({CSS_Value}\()
@@ -422,6 +464,9 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 
 <CSS_PROPERTY> {
 	{CSS_Property}			{ addToken(TokenTypes.RESERVED_WORD); }
+	/* Either a selector in a nested block, or a property and value with no space between them. */
+	{CSS_Property}{CSS_PseudoClass}+	{ addPropertyOrNestedSelector(true); }
+	{CSS_Property}":"[\w]+	{ addPropertyOrNestedSelector(false); }
 	{CSS_Less_Var}			{ addToken(highlightingLess ? TokenTypes.VARIABLE : TokenTypes.IDENTIFIER); }
 	{Less_Nested_Selector_With_Pseudo}	{ addToken(highlightingLess ? TokenTypes.RESERVED_WORD : TokenTypes.IDENTIFIER); }
 	{Less_Selector_ParentRef}	{
