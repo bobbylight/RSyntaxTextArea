@@ -850,7 +850,17 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	\`						{ int type = validJSString ? TokenTypes.LITERAL_BACKQUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(YYINITIAL); }
 
 	/* Line ending in '\' => continue to next line, though not necessary in template strings. */
-	\\ |
+	\\						{
+								if (validJSString) {
+									addToken(start,zzStartRead, TokenTypes.LITERAL_BACKQUOTE);
+									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_VALID);
+								}
+								else {
+									addToken(start,zzStartRead, TokenTypes.ERROR_STRING_DOUBLE);
+									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
+								}
+								return firstToken;
+							}
 	<<EOF>>					{
 								if (validJSString) {
 									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);

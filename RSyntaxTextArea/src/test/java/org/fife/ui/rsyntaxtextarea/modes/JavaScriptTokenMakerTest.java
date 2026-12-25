@@ -1123,6 +1123,15 @@ class JavaScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testJS_TemplateLiterals_trailingBackslash() {
+		assertEndOfLine(JS_PREV_TOKEN_TYPE, "`foo\\",
+			TokenTypes.LITERAL_BACKQUOTE, "`foo\\", JS_VALID_TEMPLATE_LITERAL_PREV_TOKEN_TYPE);
+		assertEndOfLine(JS_PREV_TOKEN_TYPE, "`\\xG7\\",
+			TokenTypes.ERROR_STRING_DOUBLE, "`\\xG7\\", JS_INVALID_TEMPLATE_LITERAL_PREV_TOKEN_TYPE);
+	}
+
+
+	@Test
 	void testJS_TemplateLiterals_unclosedExpression() {
 
 		String code = "`Hello ${unclosedName";
