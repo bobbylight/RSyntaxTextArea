@@ -2092,11 +2092,11 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
           case 97: break;
           case 28:
             { if (validJSString) {
-									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
+									addToken(start,zzStartRead, TokenTypes.LITERAL_BACKQUOTE);
 									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_VALID);
 								}
 								else {
-									addToken(start,zzStartRead - 1, TokenTypes.ERROR_STRING_DOUBLE);
+									addToken(start,zzStartRead, TokenTypes.ERROR_STRING_DOUBLE);
 									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
 								}
 								return firstToken;
