@@ -70,6 +70,34 @@ class TokenMakerBaseTest {
 
 
 	@Test
+	void testStripTrailingNewlines_crlf() {
+		TestTokenMaker tm = new TestTokenMaker();
+		Segment text = segment("foo\r\n", 0, 5);
+		Segment result = tm.stripTrailingNewlines(text);
+		assertSegment(text.array, 0, 3, result);
+		Assertions.assertEquals(5, text.count, "The caller's segment shouldn't be modified");
+	}
+
+
+	@Test
+	void testStripTrailingNewlines_carriageReturn() {
+		TestTokenMaker tm = new TestTokenMaker();
+		Segment text = segment("foo\r", 0, 4);
+		assertSegment(text.array, 0, 3, tm.stripTrailingNewlines(text));
+	}
+
+
+	@Test
+	void testStripTrailingNewlines_mixedLineTerminators() {
+		TestTokenMaker tm = new TestTokenMaker();
+		Segment text = segment("foo\r\n\n\r", 0, 7);
+		assertSegment(text.array, 0, 3, tm.stripTrailingNewlines(text));
+		Segment onlyTerminators = segment("\r\n\r\n", 0, 4);
+		assertSegment(onlyTerminators.array, 0, 0, tm.stripTrailingNewlines(onlyTerminators));
+	}
+
+
+	@Test
 	void testStripTrailingNewlines_logsOncePerInstance() {
 
 		Logger logger = Logger.getLogger(TokenMakerBase.class.getName());
