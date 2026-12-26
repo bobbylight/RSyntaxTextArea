@@ -1186,4 +1186,28 @@ class JavaTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			"\f"
 		);
 	}
+
+
+	@Test
+	void testTrailingLineTerminators() {
+		String code = "int a = 1;";
+		Token expected = createTokenMaker().getTokenList(createSegment(code), TokenTypes.NULL, 0);
+		for (String terminator : new String[] { "\n", "\r", "\r\n" }) {
+			Token actual = Assertions.assertDoesNotThrow(() -> createTokenMaker()
+				.getTokenList(createSegment(code + terminator), TokenTypes.NULL, 0),
+				"Unexpected error for line terminator: " + terminator);
+			assertTokenListsEqual(expected, actual);
+		}
+	}
+
+
+	private static void assertTokenListsEqual(Token expected, Token actual) {
+		while (expected != null && actual != null) {
+			Assertions.assertEquals(expected, actual);
+			expected = expected.getNextToken();
+			actual = actual.getNextToken();
+		}
+		Assertions.assertNull(expected);
+		Assertions.assertNull(actual);
+	}
 }

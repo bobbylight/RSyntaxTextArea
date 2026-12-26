@@ -214,35 +214,40 @@ public abstract class TokenMakerBase implements TokenMaker {
 
 
 	/**
-	 * Returns text without any trailing newline characters.
+	 * Returns text without any trailing line terminator characters.
 	 * {@link #getTokenList(Segment, int, int)} expects a single line of text
 	 * without its line terminator, which is what {@code RSyntaxDocument}
 	 * passes.  Implementations call this first, so a caller passing a line
-	 * that still ends in one or more newlines gets the same tokens as for the
-	 * line without them.  The first time this happens for an instance, a
-	 * warning is logged.  Newlines elsewhere in the text aren't removed;
-	 * such text isn't supported.
+	 * that still ends in one or more newlines or carriage returns gets the
+	 * same tokens as for the line without them.  The first time this happens
+	 * for an instance, a warning is logged.  Line terminators elsewhere in
+	 * the text aren't removed; such text isn't supported.
 	 *
 	 * @param text The text passed to {@code getTokenList()}.
-	 * @return {@code text} itself if it doesn't end with a newline, which is
-	 *         the usual case and allocates nothing.  Otherwise, a new segment
-	 *         over the same array, without the trailing newlines.
+	 * @return {@code text} itself if it doesn't end with a line terminator,
+	 *         which is the usual case and allocates nothing.  Otherwise, a new
+	 *         segment over the same array, without the trailing terminators.
 	 */
 	protected Segment stripTrailingNewlines(Segment text) {
 
 		int count = text.count;
-		if (count == 0 || text.array[text.offset + count - 1] != '\n') {
-			return text;
+		int end = count;
+		while (count > 0) {
+			char ch = text.array[text.offset + count - 1];
+			if (ch != '\n' && ch != '\r') {
+				break;
+			}
+			count--;
 		}
 
-		do {
-			count--;
-		} while (count > 0 && text.array[text.offset + count - 1] == '\n');
+		if (count == end) {
+			return text;
+		}
 
 		if (!loggedTrailingNewline) {
 			loggedTrailingNewline = true;
 			LOGGER.log(System.Logger.Level.WARNING, () -> getClass().getName() +
-				".getTokenList() was passed text ending in a newline.  Trailing newlines " +
+				".getTokenList() was passed text ending in a newline.  Trailing line terminators " +
 				"are ignored; pass a single line of text without its line terminator.");
 		}
 
