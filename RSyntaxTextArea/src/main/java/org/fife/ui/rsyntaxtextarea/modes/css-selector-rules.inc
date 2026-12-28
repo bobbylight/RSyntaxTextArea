@@ -1,8 +1,10 @@
 /*
- * Rules for CSS outside of a block: selectors and at-rules.  These go inside a
- * state's braces in the including spec.  See css-rules.inc for what that spec
- * must define.
+ * Rules for selectors and at-rules, both nested and outside of any block.
+ * These go inside a state's braces in the including spec.  See css-rules.inc
+ * for what that spec must define.
  */
+	{CSS_Digits}		{ /* In a media query or @keyframes */ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
+	"&" |
 	{CSS_SelectorPiece}	{ addToken(TokenTypes.DATA_TYPE); }
 	{CSS_PseudoClass}	{ addToken(TokenTypes.RESERVED_WORD); }
 	":"					{ /* Unknown pseudo class */ addToken(TokenTypes.DATA_TYPE); }

@@ -210,11 +210,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	static final int INTERNAL_IN_HB_MLC_2				= -(6<<11);
 
-	/**
-	 * The state previous CSS-related state we were in before going into a CSS
-	 * string, multi-line comment, etc.
-	 */
-	private int cssPrevState;
+%include css-code.inc
 
 	/**
 	 * Whether closing markup tags are automatically completed for HTML.
@@ -316,27 +312,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 		}
 		for (int i=0; i<Math.max(depth, 1); i++) {
 			varDepths.push(Boolean.TRUE);
-		}
-	}
-
-
-	/**
-	 * Ends the current line in a CSS lexical state, so the next line starts
-	 * in that state.
-	 *
-	 * @param state The lexical state, such as <code>CSS_VALUE</code>.
-	 */
-	private void addEndTokenForCssState(int state) {
-		switch (state) {
-			case CSS_PROPERTY:
-				addEndToken(INTERNAL_CSS_PROPERTY);
-				break;
-			case CSS_VALUE:
-				addEndToken(INTERNAL_CSS_VALUE);
-				break;
-			default: // Should be CSS
-				addEndToken(INTERNAL_CSS);
-				break;
 		}
 	}
 
@@ -508,7 +483,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
 		hbInState = YYINITIAL; // Shouldn't be necessary
-		cssPrevState = CSS; // Shouldn't be necessary
+		startCssLine();
 		int languageIndex = 0;
 
 		// Start off in the proper state.
