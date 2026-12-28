@@ -232,6 +232,11 @@ import org.fife.ui.rsyntaxtextarea.*;
 	private int jspInState;
 
 	/**
+	 * The language index we were in when JSP was started.
+	 */
+	private int jspInLangIndex;
+
+	/**
 	 * Whether closing markup tags are automatically completed for JSP.
 	 */
 	private static boolean completeCloseTags;
@@ -255,6 +260,11 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * Language state set on CSS tokens.
 	 */
 	static final int LANG_INDEX_CSS = 2;
+
+	/**
+	 * Language state set on Java tokens.
+	 */
+	static final int LANG_INDEX_JAVA = 3;
 
 	private Stack<Boolean> varDepths;
 
@@ -328,6 +338,17 @@ import org.fife.ui.rsyntaxtextarea.*;
 				addEndToken(INTERNAL_CSS);
 				break;
 		}
+	}
+
+
+	/**
+	 * Adds an end token that encodes the information necessary to return
+	 * to the pre-Java state and language index.
+	 *
+	 * @param endTokenState The Java-related end-token state.
+	 */
+	private void addJavaEndToken(int endTokenState) {
+		addEndToken(endTokenState - jspInState - (jspInLangIndex<<16));
 	}
 
 
@@ -409,7 +430,8 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 	@Override
 	public boolean getCurlyBracesDenoteCodeBlocks(int languageIndex) {
-		return languageIndex==LANG_INDEX_CSS || languageIndex==LANG_INDEX_JS;
+		return languageIndex==LANG_INDEX_CSS || languageIndex==LANG_INDEX_JS ||
+				languageIndex==LANG_INDEX_JAVA;
 	}
 
 
@@ -417,6 +439,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 	public String[] getLineCommentStartAndEnd(int languageIndex) {
 		switch (languageIndex) {
 			case LANG_INDEX_JS:
+			case LANG_INDEX_JAVA:
 				return new String[] { "//", null };
 			case LANG_INDEX_CSS:
 				return new String[] { "/*", "*/" };
@@ -434,7 +457,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 	/**
-	 * Overridden to handle newlines in JS and CSS differently than those in
+	 * Overridden to handle newlines in JS, CSS and Java differently than those in
 	 * markup.
 	 */
 	@Override
@@ -469,6 +492,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
 		jspInState = YYINITIAL; // Shouldn't be necessary
+		jspInLangIndex = LANG_INDEX_DEFAULT; // Shouldn't be necessary
 		cssPrevState = CSS; // Shouldn't be necessary
 		int languageIndex = 0;
 
@@ -569,9 +593,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 				break;
 			default:
 				if (initialTokenType<-1024) {
-					// INTERNAL_IN_JAVAxxx - jspInState or
+					// INTERNAL_IN_JAVAxxx - jspInState - (jspInLangIndex<<16) or
 					// INTERNAL_IN_CSSxxx - cssPrevState
-					int main = -(-initialTokenType & 0xffffff00);
+					int main = -(-initialTokenType & 0x0000ff00);
 					switch (main) {
 						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID:
 						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID:
@@ -583,15 +607,21 @@ import org.fife.ui.rsyntaxtextarea.*;
 						default: // Should never happen
 						case INTERNAL_IN_JAVA_DOCCOMMENT:
 							state = JAVA_DOCCOMMENT;
+							languageIndex = LANG_INDEX_JAVA;
 							jspInState = -initialTokenType&0xff;
+							jspInLangIndex = (-initialTokenType&0x00ff0000)>>16;
 							break;
 						case INTERNAL_IN_JAVA_EXPRESSION:
 							state = JAVA_EXPRESSION;
+							languageIndex = LANG_INDEX_JAVA;
 							jspInState = -initialTokenType&0xff;
+							jspInLangIndex = (-initialTokenType&0x00ff0000)>>16;
 							break;
 						case INTERNAL_IN_JAVA_MLC:
 							state = JAVA_MLC;
+							languageIndex = LANG_INDEX_JAVA;
 							jspInState = -initialTokenType&0xff;
+							jspInLangIndex = (-initialTokenType&0x00ff0000)>>16;
 							break;
 						case INTERNAL_CSS_STRING:
 							state = CSS_STRING;
@@ -632,11 +662,19 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 	/**
-	 * Overridden to accept letters, digits, underscores, and hyphens.
+	 * Overridden to also accept hyphens and periods in HTML and CSS.
 	 */
 	@Override
 	public boolean isIdentifierChar(int languageIndex, char ch) {
-		return Character.isLetterOrDigit(ch) || ch=='-' || ch=='.' || ch=='_';
+		switch (languageIndex) {
+			case LANG_INDEX_CSS:
+			case LANG_INDEX_DEFAULT:
+				return Character.isLetterOrDigit(ch) || ch=='-' || ch=='.' || ch=='_';
+			case LANG_INDEX_JS:
+			case LANG_INDEX_JAVA:
+			default:
+				return super.isIdentifierChar(languageIndex, ch);
+		}
 	}
 
 
@@ -650,6 +688,17 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	public static void setCompleteCloseTags(boolean complete) {
 		completeCloseTags = complete;
+	}
+
+
+	/**
+	 * Overridden to remember the language index we're leaving.
+	 */
+	@Override
+	protected void yybegin(int state, int languageIndex) {
+		jspInLangIndex = getLanguageIndex();
+		yybegin(state);
+		setLanguageIndex(languageIndex);
 	}
 
 
@@ -872,7 +921,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	"<!"						{ start = zzMarkedPos-2; yybegin(DTD); }
 	"<?"						{ start = zzMarkedPos-2; yybegin(PI); }
 	"<%--"					{ start = zzMarkedPos-4; yybegin(HIDDEN_COMMENT); }
-	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
+	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	"<%@"                         { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(JSP_DIRECTIVE); }
 	"<"({Letter}|{Digit})+		{
 									int count = yylength();
@@ -1065,7 +1114,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 }
 
 <INTAG> {
-	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
+	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	"/"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); }
 	{InTagIdentifier}			{ addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
 	{Whitespace}				{ addToken(TokenTypes.WHITESPACE); }
@@ -1078,7 +1127,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 }
 
 <INATTR_DOUBLE> {
-	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
+	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	[^\"<]+					{}
 	"<"						{ /* Allowing JSP expressions, etc. */ }
 	[\"]					{ addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); yybegin(INTAG); }
@@ -1086,7 +1135,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 }
 
 <INATTR_SINGLE> {
-	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
+	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	[^\'<]+					{}
 	"<"						{ /* Allowing JSP expressions, etc. */ }
 	[\']					{ addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); yybegin(INTAG); }
@@ -1094,7 +1143,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 }
 
 <INTAG_SCRIPT> {
-	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
+	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	{InTagIdentifier}			{ addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
 	"/>"					{	addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(YYINITIAL); }
 	"/"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); } // Won't appear in valid HTML.
@@ -1107,7 +1156,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 }
 
 <INATTR_DOUBLE_SCRIPT> {
-	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
+	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	[^\"<]+					{}
 	"<"						{ /* Allowing JSP expressions, etc. */ }
 	[\"]					{ yybegin(INTAG_SCRIPT); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
@@ -1115,7 +1164,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 }
 
 <INATTR_SINGLE_SCRIPT> {
-	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
+	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	[^\'<]+					{}
 	"<"						{ /* Allowing JSP expressions, etc. */ }
 	[\']					{ yybegin(INTAG_SCRIPT); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
@@ -1274,7 +1323,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	{JS_Separator}					{ addToken(TokenTypes.SEPARATOR); }
 	{JS_Separator2}				{ addToken(TokenTypes.IDENTIFIER); }
 
-	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION); }
+	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 
 	/* Operators. */
 	{JS_Operator}					{ addToken(TokenTypes.OPERATOR); }
@@ -1547,7 +1596,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 <JAVA_EXPRESSION> {
 
-	"%>"							{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); start = zzMarkedPos; yybegin(jspInState); }
+	"%>"							{ yybegin(jspInState, jspInLangIndex); addToken(TokenTypes.MARKUP_TAG_DELIMITER); start = zzMarkedPos; }
 
 	/* Keywords */
 	"abstract"|
@@ -1932,17 +1981,17 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 
 	/* String/Character literals. */
 	{JCharLiteral}					{ addToken(TokenTypes.LITERAL_CHAR); }
-	{JUnclosedCharLiteral}			{ addToken(TokenTypes.ERROR_CHAR); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken; }
+	{JUnclosedCharLiteral}			{ addToken(TokenTypes.ERROR_CHAR); addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken; }
 	{JErrorCharLiteral}				{ addToken(TokenTypes.ERROR_CHAR); }
 	{JStringLiteral}				{ addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
-	{JUnclosedStringLiteral}			{ addToken(TokenTypes.ERROR_STRING_DOUBLE); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken; }
+	{JUnclosedStringLiteral}			{ addToken(TokenTypes.ERROR_STRING_DOUBLE); addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken; }
 	{JErrorStringLiteral}			{ addToken(TokenTypes.ERROR_STRING_DOUBLE); }
 
 	/* Comment literals. */
 	"/**/"						{ addToken(TokenTypes.COMMENT_MULTILINE); }
 	{MLCBegin}					{ start = zzMarkedPos-2; yybegin(JAVA_MLC); }
 	{DocCommentBegin}				{ start = zzMarkedPos-3; yybegin(JAVA_DOCCOMMENT); }
-	{LineCommentBegin}.*			{ addToken(TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken; }
+	{LineCommentBegin}.*			{ addToken(TokenTypes.COMMENT_EOL); addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken; }
 
 	/* Annotations. */
 	{Annotation}					{ addToken(TokenTypes.ANNOTATION); }
@@ -1964,7 +2013,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	{ErrorIdentifier}				{ addToken(TokenTypes.ERROR_IDENTIFIER); }
 
 	/* Ended with a line not in a string or comment. */
-	<<EOF>>						{ addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken; }
+	<<EOF>>						{ addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken; }
 
 	/* Catch any other (unhandled) characters and flag them as bad. */
 	.							{ addToken(TokenTypes.ERROR_IDENTIFIER); }
@@ -1978,7 +2027,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	[hwf]					{}
 	{MLCEnd}					{ yybegin(JAVA_EXPRESSION); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*						{}
-	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JAVA_MLC - jspInState); return firstToken; }
+	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addJavaEndToken(INTERNAL_IN_JAVA_MLC); return firstToken; }
 }
 
 
@@ -2016,7 +2065,7 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	\<							{}
 	{MLCEnd}					{ yybegin(JAVA_EXPRESSION); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION); }
 	\*							{}
-	<<EOF>>						{ yybegin(JAVA_EXPRESSION); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JAVA_DOCCOMMENT - jspInState); return firstToken; }
+	<<EOF>>						{ yybegin(JAVA_EXPRESSION); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); addJavaEndToken(INTERNAL_IN_JAVA_DOCCOMMENT); return firstToken; }
 
 }
 

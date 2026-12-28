@@ -5612,6 +5612,11 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 	private int jspInState;
 
 	/**
+	 * The language index we were in when JSP was started.
+	 */
+	private int jspInLangIndex;
+
+	/**
 	 * Whether closing markup tags are automatically completed for JSP.
 	 */
 	private static boolean completeCloseTags;
@@ -5635,6 +5640,11 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 	 * Language state set on CSS tokens.
 	 */
 	static final int LANG_INDEX_CSS = 2;
+
+	/**
+	 * Language state set on Java tokens.
+	 */
+	static final int LANG_INDEX_JAVA = 3;
 
 	private Stack<Boolean> varDepths;
 
@@ -5708,6 +5718,17 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 				addEndToken(INTERNAL_CSS);
 				break;
 		}
+	}
+
+
+	/**
+	 * Adds an end token that encodes the information necessary to return
+	 * to the pre-Java state and language index.
+	 *
+	 * @param endTokenState The Java-related end-token state.
+	 */
+	private void addJavaEndToken(int endTokenState) {
+		addEndToken(endTokenState - jspInState - (jspInLangIndex<<16));
 	}
 
 
@@ -5789,7 +5810,8 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 
 	@Override
 	public boolean getCurlyBracesDenoteCodeBlocks(int languageIndex) {
-		return languageIndex==LANG_INDEX_CSS || languageIndex==LANG_INDEX_JS;
+		return languageIndex==LANG_INDEX_CSS || languageIndex==LANG_INDEX_JS ||
+				languageIndex==LANG_INDEX_JAVA;
 	}
 
 
@@ -5797,6 +5819,7 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 	public String[] getLineCommentStartAndEnd(int languageIndex) {
 		switch (languageIndex) {
 			case LANG_INDEX_JS:
+			case LANG_INDEX_JAVA:
 				return new String[] { "//", null };
 			case LANG_INDEX_CSS:
 				return new String[] { "/*", "*/" };
@@ -5814,7 +5837,7 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 
 
 	/**
-	 * Overridden to handle newlines in JS and CSS differently than those in
+	 * Overridden to handle newlines in JS, CSS and Java differently than those in
 	 * markup.
 	 */
 	@Override
@@ -5849,6 +5872,7 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
 		jspInState = YYINITIAL; // Shouldn't be necessary
+		jspInLangIndex = LANG_INDEX_DEFAULT; // Shouldn't be necessary
 		cssPrevState = CSS; // Shouldn't be necessary
 		int languageIndex = 0;
 
@@ -5949,9 +5973,9 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 				break;
 			default:
 				if (initialTokenType<-1024) {
-					// INTERNAL_IN_JAVAxxx - jspInState or
+					// INTERNAL_IN_JAVAxxx - jspInState - (jspInLangIndex<<16) or
 					// INTERNAL_IN_CSSxxx - cssPrevState
-					int main = -(-initialTokenType & 0xffffff00);
+					int main = -(-initialTokenType & 0x0000ff00);
 					switch (main) {
 						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID:
 						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID:
@@ -5963,15 +5987,21 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 						default: // Should never happen
 						case INTERNAL_IN_JAVA_DOCCOMMENT:
 							state = JAVA_DOCCOMMENT;
+							languageIndex = LANG_INDEX_JAVA;
 							jspInState = -initialTokenType&0xff;
+							jspInLangIndex = (-initialTokenType&0x00ff0000)>>16;
 							break;
 						case INTERNAL_IN_JAVA_EXPRESSION:
 							state = JAVA_EXPRESSION;
+							languageIndex = LANG_INDEX_JAVA;
 							jspInState = -initialTokenType&0xff;
+							jspInLangIndex = (-initialTokenType&0x00ff0000)>>16;
 							break;
 						case INTERNAL_IN_JAVA_MLC:
 							state = JAVA_MLC;
+							languageIndex = LANG_INDEX_JAVA;
 							jspInState = -initialTokenType&0xff;
+							jspInLangIndex = (-initialTokenType&0x00ff0000)>>16;
 							break;
 						case INTERNAL_CSS_STRING:
 							state = CSS_STRING;
@@ -6012,11 +6042,19 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 
 
 	/**
-	 * Overridden to accept letters, digits, underscores, and hyphens.
+	 * Overridden to also accept hyphens and periods in HTML and CSS.
 	 */
 	@Override
 	public boolean isIdentifierChar(int languageIndex, char ch) {
-		return Character.isLetterOrDigit(ch) || ch=='-' || ch=='.' || ch=='_';
+		switch (languageIndex) {
+			case LANG_INDEX_CSS:
+			case LANG_INDEX_DEFAULT:
+				return Character.isLetterOrDigit(ch) || ch=='-' || ch=='.' || ch=='_';
+			case LANG_INDEX_JS:
+			case LANG_INDEX_JAVA:
+			default:
+				return super.isIdentifierChar(languageIndex, ch);
+		}
 	}
 
 
@@ -6030,6 +6068,17 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 	 */
 	public static void setCompleteCloseTags(boolean complete) {
 		completeCloseTags = complete;
+	}
+
+
+	/**
+	 * Overridden to remember the language index we're leaving.
+	 */
+	@Override
+	protected void yybegin(int state, int languageIndex) {
+		jspInLangIndex = getLanguageIndex();
+		yybegin(state);
+		setLanguageIndex(languageIndex);
 	}
 
 
@@ -6355,13 +6404,13 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_HIDDEN_COMMENT); return firstToken;
             }
             case JAVA_DOCCOMMENT: {
-              yybegin(JAVA_EXPRESSION); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JAVA_DOCCOMMENT - jspInState); return firstToken;
+              yybegin(JAVA_EXPRESSION); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); addJavaEndToken(INTERNAL_IN_JAVA_DOCCOMMENT); return firstToken;
             }
             case JAVA_EXPRESSION: {
-              addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken;
+              addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken;
             }
             case JAVA_MLC: {
-              addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JAVA_MLC - jspInState); return firstToken;
+              addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addJavaEndToken(INTERNAL_IN_JAVA_MLC); return firstToken;
             }
             case JSP_DIRECTIVE: {
               addToken(zzMarkedPos,zzMarkedPos, INTERNAL_IN_JSP_DIRECTIVE); return firstToken;
@@ -6596,10 +6645,10 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
 								return firstToken;
             }
           case 36:
-            { addToken(TokenTypes.ERROR_STRING_DOUBLE); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken;
+            { addToken(TokenTypes.ERROR_STRING_DOUBLE); addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken;
             }
           case 37:
-            { addToken(TokenTypes.ERROR_CHAR); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken;
+            { addToken(TokenTypes.ERROR_CHAR); addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken;
             }
           case 38:
             { addToken(TokenTypes.ANNOTATION);
@@ -6756,7 +6805,7 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
           // fall through
           case 187: break;
           case 66:
-            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION);
+            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA);
             }
           // fall through
           case 188: break;
@@ -6779,7 +6828,7 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
           // fall through
           case 191: break;
           case 70:
-            { int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION);
+            { int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA);
             }
           // fall through
           case 192: break;
@@ -6849,7 +6898,7 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
           // fall through
           case 205: break;
           case 84:
-            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); start = zzMarkedPos; yybegin(jspInState);
+            { yybegin(jspInState, jspInLangIndex); addToken(TokenTypes.MARKUP_TAG_DELIMITER); start = zzMarkedPos;
             }
           // fall through
           case 206: break;
@@ -6859,7 +6908,7 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
           // fall through
           case 207: break;
           case 86:
-            { addToken(TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_JAVA_EXPRESSION - jspInState); return firstToken;
+            { addToken(TokenTypes.COMMENT_EOL); addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken;
             }
           case 87:
             { yybegin(JAVA_EXPRESSION); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
