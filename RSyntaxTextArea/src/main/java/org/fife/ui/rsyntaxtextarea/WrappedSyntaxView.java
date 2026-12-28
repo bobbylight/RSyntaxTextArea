@@ -818,9 +818,14 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	 * and {@code getPositionBelow()}, calls {@code modelToView()} once per
 	 * character in the current row and in the target row, and each of those
 	 * calls measures the line from its start.  For long wrapped lines that's
-	 * very slow.  This computes the same result: the offset in the row above
-	 * or below whose x-coordinate is closest to the caret's, ties going to
-	 * the rightmost offset when moving up and the leftmost when moving down.
+	 * very slow.  It also treats lines hidden by collapsed folds as part of
+	 * the next visible row, which is slow for large folds, and can return an
+	 * offset in hidden text.<p>
+	 *
+	 * This computes the same result, except that it skips hidden lines: the
+	 * offset in the row above or below whose x-coordinate is closest to the
+	 * caret's, ties going to the rightmost offset when moving up and the
+	 * leftmost when moving down.
 	 * It computes the rows of the lines involved once, then binary searches
 	 * the target row.
 	 *
@@ -838,8 +843,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 		host = (RSyntaxTextArea)getContainer();
 		if ((direction == NORTH || direction == SOUTH) && pos >= 0 &&
-				b == Position.Bias.Forward && a != null && host != null &&
-				!hasHiddenLines()) {
+				b == Position.Bias.Forward && a != null && host != null) {
 			int next = getNextNorthSouthPosition(pos, a, direction == NORTH);
 			if (next != NO_FAST_POSITION) {
 				biasRet[0] = Position.Bias.Forward;
@@ -854,7 +858,10 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 	/**
 	 * Returns the position in the row above or below the one containing
 	 * {@code pos} that's closest to the caret's x-coordinate.  This matches
-	 * {@code Utilities.getPositionAbove()} and {@code getPositionBelow()}.
+	 * {@code Utilities.getPositionAbove()} and {@code getPositionBelow()},
+	 * except that lines hidden by collapsed folds are skipped.  Those methods
+	 * treat hidden lines as part of the next visible row, so they can return
+	 * offsets in hidden text.
 	 *
 	 * @param pos The caret position.
 	 * @param a The allocation of this view.
@@ -907,41 +914,25 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 			return NO_FAST_POSITION;
 		}
 
-		int targetLine = line;
-		int[] target;
-		if (north) {
-			if (row > 0) {
-				target = rows.get(row - 1);
-			}
-			else if (line > 0) {
-				targetLine = line - 1;
-				List<int[]> prevRows = ((WrappedLine)getView(targetLine)).getRows(lineX);
-				if (prevRows.isEmpty()) {
-					return NO_FAST_POSITION;
-				}
-				target = prevRows.get(prevRows.size() - 1);
-			}
-			else {
-				return -1; // Like Utilities.getPositionAbove()
-			}
+		if (north && row > 0) {
+			int[] target = rows.get(row - 1);
+			return getClosestOffsetInRow(line, target[0], target[1], lineX, x, true);
 		}
-		else {
-			if (row < rows.size() - 1) {
-				target = rows.get(row + 1);
-			}
-			else if (line < getViewCount() - 1) {
-				targetLine = line + 1;
-				List<int[]> nextRows = ((WrappedLine)getView(targetLine)).getRows(lineX);
-				if (nextRows.isEmpty()) {
-					return NO_FAST_POSITION;
-				}
-				target = nextRows.get(0);
-			}
-			else {
-				return pos; // Like Utilities.getPositionBelow()
-			}
+		if (!north && row < rows.size() - 1) {
+			int[] target = rows.get(row + 1);
+			return getClosestOffsetInRow(line, target[0], target[1], lineX, x, false);
 		}
 
+		int targetLine = north ? getVisibleLineAbove(line) : getVisibleLineBelow(line);
+		if (targetLine < 0) {
+			// Like Utilities.getPositionAbove() and getPositionBelow()
+			return north ? -1 : pos;
+		}
+		List<int[]> targetRows = ((WrappedLine)getView(targetLine)).getRows(lineX);
+		if (targetRows.isEmpty()) {
+			return NO_FAST_POSITION;
+		}
+		int[] target = targetRows.get(north ? targetRows.size() - 1 : 0);
 		return getClosestOffsetInRow(targetLine, target[0], target[1], lineX, x, north);
 	}
 
@@ -1028,11 +1019,32 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 
 	/**
-	 * Returns whether any lines are hidden by collapsed folds.  Up and down
-	 * fall back to the default implementation then.
+	 * Returns the closest line above another that isn't hidden by a collapsed
+	 * fold.
 	 *
-	 * @return Whether any lines are hidden.
+	 * @param line The line.
+	 * @return The line above it, or {@code -1} if there isn't one.
 	 */
+	private int getVisibleLineAbove(int line) {
+		return hasHiddenLines() ? host.getFoldManager().getVisibleLineAbove(line) : line - 1;
+	}
+
+
+	/**
+	 * Returns the closest line below another that isn't hidden by a collapsed
+	 * fold.
+	 *
+	 * @param line The line.
+	 * @return The line below it, or {@code -1} if there isn't one.
+	 */
+	private int getVisibleLineBelow(int line) {
+		if (hasHiddenLines()) {
+			return host.getFoldManager().getVisibleLineBelow(line);
+		}
+		return line < getViewCount() - 1 ? line + 1 : -1;
+	}
+
+
 	private boolean hasHiddenLines() {
 		return host.isCodeFoldingEnabled() && host.getFoldManager().getHiddenLineCount() > 0;
 	}
