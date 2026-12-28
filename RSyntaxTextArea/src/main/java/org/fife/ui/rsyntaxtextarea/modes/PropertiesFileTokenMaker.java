@@ -73,7 +73,7 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_CMAP_TOP = zzUnpackcmap_top();
 
   private static final String ZZ_CMAP_TOP_PACKED_0 =
-    "\1\0\37\u0100\1\u0200\267\u0100\10\u0300\u1020\u0100";
+    "\1\0\327\u0100\10\u0200\u1020\u0100";
 
   private static int [] zzUnpackcmap_top() {
     int [] result = new int[4352];
@@ -101,13 +101,12 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_CMAP_BLOCKS = zzUnpackcmap_blocks();
 
   private static final String ZZ_CMAP_BLOCKS_PACKED_0 =
-    "\11\0\1\1\1\2\3\3\22\0\1\1\1\4\1\0"+
-    "\1\4\3\0\1\5\22\0\1\6\2\0\1\6\36\0"+
-    "\1\7\36\0\1\10\1\0\1\11\7\0\1\3\u01a2\0"+
-    "\2\3\326\0\u0100\3";
+    "\11\0\1\1\1\2\25\0\1\1\1\3\1\0\1\3"+
+    "\3\0\1\4\22\0\1\5\2\0\1\5\36\0\1\6"+
+    "\36\0\1\7\1\0\1\10\u0182\0\u0100\11";
 
   private static int [] zzUnpackcmap_blocks() {
-    int [] result = new int[1024];
+    int [] result = new int[768];
     int offset = 0;
     offset = zzUnpackcmap_blocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
     return result;
@@ -187,12 +186,11 @@ public class PropertiesFileTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_TRANS = zzUnpacktrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\1\3\1\4\1\0\1\3\1\5\1\3\1\6\3\3"+
-    "\5\7\1\10\1\7\1\11\1\12\1\7\1\3\2\0"+
-    "\1\3\1\0\1\3\1\0\3\3\1\0\1\4\10\0"+
-    "\2\5\2\0\6\5\12\0\5\7\1\0\1\7\2\0"+
-    "\1\7\5\10\1\13\4\10\2\14\2\0\6\14\11\12"+
-    "\1\15";
+    "\1\3\1\4\1\0\1\5\1\3\1\6\4\3\4\7"+
+    "\1\10\1\7\1\11\1\12\2\7\1\3\3\0\1\3"+
+    "\1\0\4\3\1\0\1\4\10\0\2\5\1\0\6\5"+
+    "\13\0\4\7\1\0\1\7\2\0\2\7\4\10\1\13"+
+    "\5\10\2\14\1\0\6\14\1\0\10\12\1\15\1\12";
 
   private static int [] zzUnpacktrans() {
     int [] result = new int[100];

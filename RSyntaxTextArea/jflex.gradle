@@ -63,8 +63,12 @@ def configureJFlex = { JavaExec task, File outputDir, Provider<List<File>> specs
 		languageVersion = JavaLanguageVersion.of(jflexJavaVersion)
 	}
 	task.jvmArgs '-Dfile.encoding=UTF-8'
+	// --legacydot makes "." match everything but a newline.  By default it also
+	// doesn't match the other Unicode line terminators, such as \r and U+2028.
+	// Swing documents only split lines on newlines, so those can be in a line,
+	// and a spec whose catch-all rule is "." would throw an Error for them.
 	task.argumentProviders.add({
-		['-q', '--nobak', '--skel', jflexSkeleton.absolutePath, '-d', outputDir.absolutePath] +
+		['-q', '--nobak', '--legacydot', '--skel', jflexSkeleton.absolutePath, '-d', outputDir.absolutePath] +
 			specs.get()*.absolutePath
 	} as CommandLineArgumentProvider)
 	// These tasks check or rewrite source files, so never skip them as up to date

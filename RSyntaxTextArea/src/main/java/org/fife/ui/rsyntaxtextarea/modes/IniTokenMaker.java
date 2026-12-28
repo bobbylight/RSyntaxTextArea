@@ -76,7 +76,7 @@ public class IniTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_CMAP_TOP = zzUnpackcmap_top();
 
   private static final String ZZ_CMAP_TOP_PACKED_0 =
-    "\1\0\37\u0100\1\u0200\267\u0100\10\u0300\u1020\u0100";
+    "\1\0\327\u0100\10\u0200\u1020\u0100";
 
   private static int [] zzUnpackcmap_top() {
     int [] result = new int[4352];
@@ -104,14 +104,13 @@ public class IniTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_CMAP_BLOCKS = zzUnpackcmap_blocks();
 
   private static final String ZZ_CMAP_BLOCKS_PACKED_0 =
-    "\11\0\1\1\1\2\3\3\22\0\1\1\1\0\1\4"+
-    "\1\5\3\0\1\6\10\0\1\7\12\0\1\5\1\0"+
-    "\1\10\35\0\1\11\1\12\1\13\10\0\1\7\7\0"+
-    "\1\7\3\0\1\7\1\0\1\7\20\0\1\3\u01a2\0"+
-    "\2\3\326\0\u0100\3";
+    "\11\0\1\1\1\2\25\0\1\1\1\0\1\3\1\4"+
+    "\3\0\1\5\10\0\1\6\12\0\1\4\1\0\1\7"+
+    "\35\0\1\10\1\11\1\12\10\0\1\6\7\0\1\6"+
+    "\3\0\1\6\1\0\1\6\u018b\0\u0100\13";
 
   private static int [] zzUnpackcmap_blocks() {
-    int [] result = new int[1024];
+    int [] result = new int[768];
     int offset = 0;
     offset = zzUnpackcmap_blocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
     return result;
@@ -193,14 +192,14 @@ public class IniTokenMaker extends AbstractJFlexTokenMaker {
   private static final int [] ZZ_TRANS = zzUnpacktrans();
 
   private static final String ZZ_TRANS_PACKED_0 =
-    "\1\6\1\7\1\10\2\6\1\11\2\6\1\12\1\13"+
-    "\2\6\1\14\1\15\3\14\1\16\7\14\1\17\2\14"+
-    "\1\20\5\14\1\21\2\14\1\17\4\14\1\20\3\14"+
-    "\1\21\1\14\1\22\1\7\2\22\1\23\1\22\1\24"+
-    "\5\22\1\6\2\0\2\6\1\0\2\6\2\0\2\6"+
-    "\1\0\1\7\26\0\2\11\2\0\10\11\13\13\1\25"+
-    "\1\0\1\15\12\0\2\16\2\0\10\16\1\0\1\17"+
-    "\16\0\4\26\2\0\1\26\1\0";
+    "\1\6\1\7\1\10\1\6\1\11\2\6\1\12\1\13"+
+    "\3\6\1\14\1\15\2\14\1\16\10\14\1\17\1\14"+
+    "\1\20\5\14\1\21\3\14\1\17\3\14\1\20\3\14"+
+    "\1\21\2\14\1\22\1\7\1\22\1\23\1\22\1\24"+
+    "\6\22\1\6\2\0\1\6\1\0\2\6\2\0\3\6"+
+    "\1\0\1\7\26\0\2\11\1\0\10\11\1\0\12\13"+
+    "\1\25\1\13\1\0\1\15\12\0\2\16\1\0\10\16"+
+    "\2\0\1\17\15\0\4\26\2\0\1\26\2\0";
 
   private static int [] zzUnpacktrans() {
     int [] result = new int[168];
