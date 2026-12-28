@@ -20065,8 +20065,20 @@ public class PHPTokenMaker extends AbstractMarkupTokenMaker {
           // fall through
           case 157: break;
           case 37:
-            { addToken(TokenTypes.COMMENT_EOL); addPhpEndToken(INTERNAL_IN_PHP); return firstToken;
+            { // "?>" ends the PHP code, even in a line comment
+										int phpEnd = yytext().indexOf("?>");
+										if (phpEnd > -1) {
+											yypushback(yylength() - phpEnd);
+											addToken(TokenTypes.COMMENT_EOL);
+										}
+										else {
+											addToken(TokenTypes.COMMENT_EOL);
+											addPhpEndToken(INTERNAL_IN_PHP);
+											return firstToken;
+										}
             }
+          // fall through
+          case 158: break;
           case 38:
             { start = zzMarkedPos-1; yybegin(PHP_CHAR);
             }

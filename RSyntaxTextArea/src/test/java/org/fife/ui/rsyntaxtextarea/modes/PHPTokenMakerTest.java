@@ -2305,4 +2305,42 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 	void testGetBracketPairs() {
 		Assertions.assertEquals("{}()[]", createTokenMaker().getBracketPairs());
 	}
+
+
+	/**
+	 * PHP's end tag also ends a line comment before it.
+	 */
+	@Test
+	void testPhp_lineCommentEndsAtPhpEnd() {
+
+		for (String comment : new String[] { "// note ", "# note ", "//", "#", "// a ?" }) {
+			for (int initialTokenType : new int[] { TokenTypes.NULL, PHPTokenMaker.INTERNAL_IN_JS }) {
+
+				String code = "<?php " + comment + "?>y";
+				Token t = createTokenMaker().getTokenList(createSegment(code), initialTokenType, 0);
+				int outerLanguageIndex = t.getLanguageIndex();
+
+				t = t.getNextToken().getNextToken();
+				Assertions.assertTrue(t.is(TokenTypes.COMMENT_EOL, comment), "Unexpected token: " + t);
+				t = t.getNextToken();
+				Assertions.assertTrue(t.is(TokenTypes.MARKUP_TAG_DELIMITER, "?>"), "Unexpected token: " + t);
+				t = t.getNextToken();
+				Assertions.assertEquals("y", t.getLexeme());
+				Assertions.assertEquals(outerLanguageIndex, t.getLanguageIndex());
+
+				// The next line isn't PHP
+				assertNextLineType(initialTokenType, code, initialTokenType);
+			}
+		}
+	}
+
+
+	@Test
+	void testPhp_lineCommentWithoutPhpEnd() {
+		for (String comment : new String[] { "// why? a > b ?", "# why? a > b ?" }) {
+			Token t = createTokenMaker().getTokenList(createSegment("<?php " + comment), TokenTypes.NULL, 0);
+			t = t.getNextToken().getNextToken();
+			Assertions.assertTrue(t.is(TokenTypes.COMMENT_EOL, comment), "Unexpected token: " + t);
+		}
+	}
 }
