@@ -5,6 +5,7 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.awt.event.ActionEvent;
 import java.awt.font.TextAttribute;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
@@ -26,6 +27,8 @@ import org.fife.util.SwingUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 
 /**
@@ -1144,13 +1147,187 @@ class WrappedSyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 	}
 
 
-	@Test
-	void testGetNextVisualPositionFrom_upDown_withHiddenLines_matchesSwing() throws BadLocationException {
-		// Collapsed folds use the default implementation
-		RSyntaxTextArea textArea = createWrappingTextArea();
+	private static final String FOLDED_CODE = "int top_level_variable = 42;\n" +
+		"class A {\n    int a;\n    void foo() {\n        bar(1, 2, 3);\n    }\n}\n" +
+		"class B extends A {\n\tvoid someMethod() {\n\t\tif (true) {\n\t\t\tfoo();\n\t\t}\n\t}\n\tint b;\n}\n" +
+		"\n" +
+		"class C {\n    int c;\n}";
+
+
+	/**
+	 * Creates a word-wrapped text area with some folds collapsed.
+	 *
+	 * @param collapsed For each top-level fold, whether to collapse it
+	 *        ({@code 'x'}), its first child ({@code 'c'}), or neither.
+	 */
+	private static RSyntaxTextArea createFoldedTextArea(int width, String collapsed) {
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, FOLDED_CODE);
+		textArea.setCodeFoldingEnabled(true);
+		textArea.getFoldManager().reparse();
+		Assertions.assertEquals(collapsed.length(), textArea.getFoldManager().getFoldCount());
+		for (int i = 0; i < collapsed.length(); i++) {
+			Fold fold = textArea.getFoldManager().getFold(i);
+			if (collapsed.charAt(i) == 'x') {
+				fold.setCollapsed(true);
+			}
+			else if (collapsed.charAt(i) == 'c') {
+				fold.getChild(0).setCollapsed(true);
+			}
+		}
+		textArea.setLineWrap(true);
+		textArea.setBounds(0, 0, width, 2000);
+		textArea.addNotify();
 		paintOnce(textArea);
-		Assertions.assertTrue(textArea.getFoldManager().getHiddenLineCount() > 0);
-		assertUpDownMatchesSwing(textArea, false);
+		return textArea;
+	}
+
+
+	/**
+	 * Up and down should act as if hidden lines weren't in the document, so
+	 * this compares them to a text area without those lines.
+	 */
+	@ParameterizedTest
+	@CsvSource({
+		"1000,x--", "1000,-x-", "1000,--x", "1000,xxx", "1000,-c-", "1000,cc-", "1000,xcx",
+		"90,x--", "90,-x-", "90,--x", "90,xxx", "90,-c-", "90,cc-", "90,xcx"
+	})
+	void testGetNextVisualPositionFrom_upDown_skipsHiddenLines(int width, String collapsed)
+			throws BadLocationException {
+
+		RSyntaxTextArea textArea = createFoldedTextArea(width, collapsed);
+		FoldManager fm = textArea.getFoldManager();
+		Assertions.assertTrue(fm.getHiddenLineCount() > 0);
+
+		// The offsets in textArea of each char in visible lines
+		List<Integer> visibleOffsets = new ArrayList<>();
+		StringBuilder visibleText = new StringBuilder();
+		for (int line = 0; line < textArea.getLineCount(); line++) {
+			if (!fm.isLineHidden(line)) {
+				int end = textArea.getLineEndOffset(line);
+				for (int offs = textArea.getLineStartOffset(line); offs < end; offs++) {
+					visibleOffsets.add(offs);
+					visibleText.append(textArea.getText(offs, 1));
+				}
+			}
+		}
+		if (fm.isLineHidden(textArea.getLineCount() - 1)) {
+			// The newline of the last visible line is now the end of the document
+			visibleText.setLength(visibleText.length() - 1);
+		}
+		else {
+			visibleOffsets.add(textArea.getDocument().getLength());
+		}
+
+		RSyntaxTextArea visible = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, visibleText.toString());
+		visible.setLineWrap(true);
+		visible.setBounds(0, 0, width, 2000);
+		visible.addNotify();
+		paintOnce(visible);
+
+		Position.Bias[] bias = new Position.Bias[1];
+		for (int x = -2; x <= width + 2; x += 5) {
+			for (int i = 0; i < visibleOffsets.size(); i++) {
+				int offs = visibleOffsets.get(i);
+				for (int direction : new int[] { SwingConstants.NORTH, SwingConstants.SOUTH }) {
+					textArea.getCaret().setMagicCaretPosition(new Point(x, 0));
+					visible.getCaret().setMagicCaretPosition(new Point(x, 0));
+					int expected = visibleOffsets.get(getSwingPositionAboveOrBelow(visible, i,
+						direction == SwingConstants.NORTH));
+					int actual = textArea.getUI().getNextVisualPositionFrom(textArea, offs,
+						Position.Bias.Forward, direction, bias);
+					int finalX = x;
+					Assertions.assertEquals(expected, actual, () ->
+						(direction == SwingConstants.NORTH ? "Up" : "Down") + " from " + offs +
+						", magic x " + finalX);
+				}
+			}
+		}
+	}
+
+
+	@Test
+	void testGetNextVisualPositionFrom_upDown_fromHiddenLine() throws BadLocationException {
+		RSyntaxTextArea textArea = createFoldedTextArea(1000, "x--");
+		textArea.getCaret().setMagicCaretPosition(new Point(0, 0));
+		int hidden = FOLDED_CODE.indexOf("bar");
+		Position.Bias[] bias = new Position.Bias[1];
+		Assertions.assertEquals(FOLDED_CODE.indexOf("class A"), textArea.getUI().getNextVisualPositionFrom(
+			textArea, hidden, Position.Bias.Forward, SwingConstants.NORTH, bias));
+		Assertions.assertEquals(FOLDED_CODE.indexOf("class B"), textArea.getUI().getNextVisualPositionFrom(
+			textArea, hidden, Position.Bias.Forward, SwingConstants.SOUTH, bias));
+	}
+
+
+	/**
+	 * Tests the actions the arrow keys run.  The caret's navigation filter
+	 * moves it out of hidden lines, but not to the right line or column, and
+	 * not when selecting.
+	 */
+	@ParameterizedTest
+	@CsvSource({
+		DefaultEditorKit.upAction + ",-1", DefaultEditorKit.selectionUpAction + ",-1",
+		DefaultEditorKit.downAction + ",1", DefaultEditorKit.selectionDownAction + ",1"
+	})
+	void testUpDownActions_collapsedFolds_moveToNextVisibleLine(String action, int delta)
+			throws BadLocationException {
+
+		RSyntaxTextArea textArea = createFoldedTextArea(1000, "xxx");
+		FoldManager fm = textArea.getFoldManager();
+		List<Integer> visibleLines = new ArrayList<>();
+		for (int line = 0; line < textArea.getLineCount(); line++) {
+			if (!fm.isLineHidden(line)) {
+				visibleLines.add(line);
+			}
+		}
+		Assertions.assertEquals(5, visibleLines.size());
+
+		for (int i = 0; i < visibleLines.size(); i++) {
+			if (i + delta < 0 || i + delta >= visibleLines.size()) {
+				continue;
+			}
+			int start = textArea.getLineStartOffset(visibleLines.get(i));
+			int length = textArea.getLineEndOffset(visibleLines.get(i)) - 1 - start;
+			int targetStart = textArea.getLineStartOffset(visibleLines.get(i + delta));
+			int targetLength = textArea.getLineEndOffset(visibleLines.get(i + delta)) - 1 - targetStart;
+
+			// The font is monospaced, so the caret should stay in the same column
+			for (int col = 0; col <= length; col++) {
+				textArea.setCaretPosition(start + col);
+				textArea.getCaret().setMagicCaretPosition(null);
+				textArea.getActionMap().get(action).actionPerformed(
+					new ActionEvent(textArea, ActionEvent.ACTION_PERFORMED, null));
+				Assertions.assertEquals(targetStart + Math.min(col, targetLength),
+					textArea.getCaretPosition(), action + " from " + (start + col));
+			}
+		}
+	}
+
+
+	@Test
+	void testGetNextVisualPositionFrom_upDown_pastLargeCollapsedFoldIsFast() throws BadLocationException {
+
+		// Each up/down used to call modelToView() once per hidden char
+		String code = "class A {\n" + "    int value = compute(1, 2);\n".repeat(5_000) + "}\nclass B {\n}\n";
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_JAVA, code);
+		textArea.setCodeFoldingEnabled(true);
+		textArea.getFoldManager().reparse();
+		textArea.getFoldManager().getFold(0).setCollapsed(true);
+		textArea.setLineWrap(true);
+		textArea.setBounds(0, 0, 800, 1000);
+		textArea.addNotify();
+		paintOnce(textArea);
+
+		int classB = code.indexOf("class B");
+		int pos = classB;
+		long start = System.nanoTime();
+		for (int i = 0; i < 20; i++) {
+			pos = textArea.getUI().getNextVisualPositionFrom(textArea, pos,
+				Position.Bias.Forward, i % 2 == 0 ? SwingConstants.NORTH : SwingConstants.SOUTH,
+				new Position.Bias[1]);
+			Assertions.assertEquals(i % 2 == 0 ? 0 : classB, pos);
+		}
+		long millis = (System.nanoTime() - start) / 1_000_000;
+		Assertions.assertTrue(millis < 500, "20 ups/downs took " + millis + " ms");
 	}
 
 
