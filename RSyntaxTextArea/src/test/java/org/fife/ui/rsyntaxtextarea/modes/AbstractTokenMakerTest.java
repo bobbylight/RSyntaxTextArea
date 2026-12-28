@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.*;
@@ -351,17 +352,65 @@ abstract class AbstractTokenMakerTest {
 
 
 	/**
-	 * Verifies that {@code getTokenList()} ignores trailing newlines, i.e. a
-	 * line gets the same tokens with or without them.
+	 * Verifies that {@code getTokenList()} ignores trailing newlines and
+	 * carriage returns, i.e. a line gets the same tokens with or without them.
 	 */
 	@Test
 	void testCommon_getTokenList_trailingNewlinesIgnored() {
 		String[] lines = { "", "foo", "foo bar", "\"foo", "/* foo", "<foo" };
 		for (String line : lines) {
 			String expected = describeTokens(line);
-			Assertions.assertEquals(expected, describeTokens(line + "\n"), "Line: " + line);
-			Assertions.assertEquals(expected, describeTokens(line + "\n\n"), "Line: " + line);
+			for (String end : new String[] { "\n", "\n\n", "\r", "\r\n" }) {
+				Assertions.assertEquals(expected, describeTokens(line + end), "Line: " + line);
+			}
 		}
+	}
+
+
+	/**
+	 * Verifies that the characters Unicode treats as line terminators, other
+	 * than a newline, are tokenized like any others.  Swing documents only
+	 * split lines on newlines, so these can be anywhere in a line (see #842).
+	 */
+	@Test
+	void testCommon_getTokenList_lineTerminatorsInsideLine() {
+
+		// Carriage return, vertical tab, form feed, next line, line separator, paragraph separator
+		char[] terminators = { 0x0d, 0x0b, 0x0c, 0x85, 0x2028, 0x2029 };
+		String[] starts = {
+			"", " ", "foo", "1", "\"", "'", "`", "\\", "// ", "# ", "/* ", "/** ", "{", "$",
+			"<", "<a ", "<a href=\"", "<a href='", "<!-- ", "<![CDATA[", "<script>", "<script> \"", "<script> `${",
+			"<style>", "<style> a {", "<style> a { color:", "<?php ", "<?php \"", "<% ", "<% /* ", "{{",
+		};
+
+		for (String start : starts) {
+			int nextLineState = createTokenMaker().getLastTokenTypeOnLine(createSegment(start), TokenTypes.NULL);
+			for (char terminator : terminators) {
+				String end = "" + terminator + terminator + "bar " + terminator + " bar";
+				// After the start of a construct, and on the line after it
+				assertTokensCoverLine(start + end, TokenTypes.NULL);
+				assertTokensCoverLine(end, nextLineState);
+			}
+		}
+	}
+
+
+	/**
+	 * Verifies that a line is tokenized without errors, and that its tokens
+	 * contain all of its text.
+	 */
+	private void assertTokensCoverLine(String line, int initialTokenType) {
+		String context = "Initial token type: " + initialTokenType + ", line: " +
+			line.chars().mapToObj(ch -> ch >= ' ' && ch < 0x7f ? String.valueOf((char)ch) :
+				String.format("<%04x>", ch)).collect(Collectors.joining());
+		StringBuilder text = new StringBuilder();
+		Assertions.assertDoesNotThrow(() -> {
+			Token t = createTokenMaker().getTokenList(createSegment(line), initialTokenType, 0);
+			for (; t != null && t.isPaintable(); t = t.getNextToken()) {
+				text.append(t.getLexeme());
+			}
+		}, context);
+		Assertions.assertEquals(line, text.toString(), context);
 	}
 
 

@@ -179,7 +179,7 @@ public interface TokenMaker {
 	 * terminator.  Lines passed by {@link RSyntaxDocument} never contain a
 	 * newline, but can contain carriage returns if the document's text does.
 	 * Implementations extending {@link TokenMakerBase} ignore any trailing
-	 * newlines and carriage returns, but text containing them elsewhere isn't
+	 * newlines and carriage returns.  Newlines elsewhere in the text aren't
 	 * supported, and may cause an {@code Error} to be thrown.
 	 *
 	 * @param text The line of text from which to get tokens.
