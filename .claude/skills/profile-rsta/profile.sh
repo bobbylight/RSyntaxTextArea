@@ -80,9 +80,18 @@ resolve_rsta() { # $1 = spec, $2 = destination jar
 	fi
 }
 
-# A Java corpus for the 100K-line scenarios: this repo's own sources
+# A Java corpus for the 100K-line scenarios: this repo's own sources, as of a
+# fixed release so results can be compared between runs.  Changing it changes
+# the results, some of them a lot
+CORPUS_REF=4.1.0
 CORPUS="$OUT/corpus.java"
-find "$REPO/RSyntaxTextArea/src/main/java" -name '*.java' | sort | xargs cat > "$CORPUS"
+git -C "$REPO" rev-parse --quiet --verify "$CORPUS_REF^{commit}" > /dev/null || {
+	echo "The benchmark's text comes from the $CORPUS_REF tag. Fetch it with: git fetch --tags" >&2
+	exit 1
+}
+mkdir -p "$OUT/corpus-src"
+git -C "$REPO" archive "$CORPUS_REF" RSyntaxTextArea/src/main/java | tar -x -C "$OUT/corpus-src"
+find "$OUT/corpus-src" -name '*.java' | LC_ALL=C sort | tr '\n' '\0' | xargs -0 cat > "$CORPUS"
 
 LABELS=()
 for entry in "${SPECS[@]}"; do
