@@ -54,6 +54,10 @@ same check locally:
 
     ./gradlew :RSyntaxTextArea:verifyTokenMakers
 
+Rules for CSS embedded in another language are shared by the HTML, JSP, PHP and
+Handlebars specs, which `%include` them from `css-macros.inc` and
+`css-rules.inc`. If you change either file, regenerate all four.
+
 # Demos
 
 There are several simple demo applications in the

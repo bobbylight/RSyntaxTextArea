@@ -694,20 +694,7 @@ JS_Regex					= ("/"([^\*\\/]|\\.)([^/\\]|\\.)*"/"[gim]*)
 JS_TemplateLiteralExprStart	= ("${")
 
 // CSS stuff.
-CSS_SelectorPiece			= (("*"|"."|{LetterOrUnderscoreOrDash})({LetterOrUnderscoreOrDash}|"."|{Digit})*)
-CSS_PseudoClass				= (":"("root"|"nth-child"|"nth-last-child"|"nth-of-type"|"nth-last-of-type"|"first-child"|"last-child"|"first-of-type"|"last-of-type"|"only-child"|"only-of-type"|"empty"|"link"|"visited"|"active"|"hover"|"focus"|"target"|"lang"|"enabled"|"disabled"|"checked"|":first-line"|":first-letter"|":before"|":after"|"not"))
-CSS_AtKeyword				= ("@"{CSS_SelectorPiece})
-CSS_Id						= ("#"{CSS_SelectorPiece})
-CSS_Separator				= ([;\(\)\[\]])
-CSS_MlcStart				= ({JS_MLCBegin})
-CSS_MlcEnd					= ({JS_MLCEnd})
-CSS_Property				= ([\*]?{LetterOrUnderscoreOrDash}({LetterOrUnderscoreOrDash}|{Digit})*)
-CSS_ValueChar				= ({LetterOrUnderscoreOrDash}|[\\/])
-CSS_Value					= ({CSS_ValueChar}*)
-CSS_Function				= ({CSS_Value}\()
-CSS_Digits					= ([\-]?{Digit}+([0-9\.]+)?(pt|pc|in|mm|cm|em|ex|px|ms|s|%)?)
-CSS_Hex						= ("#"[0-9a-fA-F]+)
-CSS_Number					= ({CSS_Digits}|{CSS_Hex})
+%include css-macros.inc
 
 
 URLGenDelim				= ([:\/\?#\[\]@])
@@ -1320,99 +1307,4 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 
 }
 
-<CSS> {
-	{EndStyleTag}		{
-						  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
-						  addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-						  addToken(zzMarkedPos-6,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
-						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
-						}
-	{CSS_SelectorPiece}	{ addToken(TokenTypes.DATA_TYPE); }
-	{CSS_PseudoClass}	{ addToken(TokenTypes.RESERVED_WORD); }
-	":"					{ /* Unknown pseudo class */ addToken(TokenTypes.DATA_TYPE); }
-	{CSS_AtKeyword}		{ addToken(TokenTypes.REGEX); }
-	{CSS_Id}			{ addToken(TokenTypes.VARIABLE); }
-	"{"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS_PROPERTY); }
-	[,]					{ addToken(TokenTypes.IDENTIFIER); }
-	\"					{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING); }
-	\'					{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL); }
-	[+>~\^$\|=]			{ addToken(TokenTypes.OPERATOR); }
-	{CSS_Separator}		{ addToken(TokenTypes.SEPARATOR); }
-	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
-	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
-	.					{ /*System.out.println("CSS: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	<<EOF>>				{ addEndToken(INTERNAL_CSS); return firstToken; }
-}
-
-<CSS_PROPERTY> {
-	{EndStyleTag}		{
-						  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
-						  addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-						  addToken(zzMarkedPos-6,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
-						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
-						}
-	{CSS_Property}		{ addToken(TokenTypes.RESERVED_WORD); }
-	"{"					{ addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */ }
-	"}"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS); }
-	":"					{ addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE); }
-	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
-	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
-	.					{ /*System.out.println("css_property: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	<<EOF>>				{ addEndToken(INTERNAL_CSS_PROPERTY); return firstToken; }
-}
-
-<CSS_VALUE> {
-	{EndStyleTag}		{
-						  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
-						  addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-						  addToken(zzMarkedPos-6,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
-						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
-						}
-	{CSS_ValueChar}+			{ addToken(TokenTypes.IDENTIFIER); }
-	"!important"		{ addToken(TokenTypes.PREPROCESSOR); }
-	{CSS_Function}		{ int temp = zzMarkedPos - 2;
-						  addToken(zzStartRead, temp, TokenTypes.FUNCTION);
-						  addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
-						  zzStartRead = zzCurrentPos = zzMarkedPos;
-						}
-	{CSS_Number}		{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
-	\"					{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING); }
-	\'					{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL); }
-	")"					{ /* End of a function */ addToken(TokenTypes.SEPARATOR); }
-	[;]					{ addToken(TokenTypes.OPERATOR); yybegin(CSS_PROPERTY); }
-	[,\.]				{ addToken(TokenTypes.IDENTIFIER); }
-	"}"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS); }
-	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
-	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
-	.					{ /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	<<EOF>>				{ addEndToken(INTERNAL_CSS_VALUE); return firstToken; }
-}
-
-<CSS_STRING> {
-	[^\n\\\"]+			{}
-	\\.				{ /* Skip escaped chars. */ }
-	\\					{ /* Line ending in '\' => the string continues on the next line. */
-							addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken; }
-	\"					{ addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(cssPrevState); }
-	<<EOF>>				{ /* An unescaped line end ends the string, making it invalid. */
-							addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndTokenForCssState(cssPrevState); return firstToken; }
-}
-
-<CSS_CHAR_LITERAL> {
-	[^\n\\\']+			{}
-	\\.				{ /* Skip escaped chars. */ }
-	\\					{ /* Line ending in '\' => the string continues on the next line. */
-							addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken; }
-	\'					{ addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState); }
-	<<EOF>>				{ /* An unescaped line end ends the string, making it invalid. */
-							addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndTokenForCssState(cssPrevState); return firstToken; }
-}
-
-<CSS_C_STYLE_COMMENT> {
-	[^hwf\n\*]+			{}
-	{URL}				{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos; }
-	[hwf]				{}
-	{CSS_MlcEnd}		{ addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); yybegin(cssPrevState); }
-	\*					{}
-	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_CSS_MLC - cssPrevState); return firstToken; }
-}
+%include css-rules.inc
