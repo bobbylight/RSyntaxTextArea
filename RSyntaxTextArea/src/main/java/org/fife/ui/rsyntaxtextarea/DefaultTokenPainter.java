@@ -77,6 +77,7 @@ public class DefaultTokenPainter implements TokenPainter {
 
 
 	@Override
+	@Deprecated(since = "4.2.0")
 	public final float paint(Token token, Graphics2D g, float x, float y,
 						RSyntaxTextArea host, TabExpander e) {
 		return paint(token, g, x,y, host, e, 0);
@@ -84,6 +85,7 @@ public class DefaultTokenPainter implements TokenPainter {
 
 
 	@Override
+	@Deprecated(since = "4.2.0")
 	public float paint(Token token, Graphics2D g, float x, float y,
 			RSyntaxTextArea host, TabExpander e, float clipStart) {
 		return paintImpl(token, g, x, y, host, e, clipStart, false, false);
@@ -210,6 +212,7 @@ public class DefaultTokenPainter implements TokenPainter {
 
 
 	@Override
+	@Deprecated(since = "4.2.0")
 	public float paintSelected(Token token, Graphics2D g, float x, float y,
 			RSyntaxTextArea host, TabExpander e, boolean useSTC) {
 		return paintSelected(token, g, x, y, host, e, 0, useSTC);
