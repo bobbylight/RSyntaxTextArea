@@ -2580,7 +2580,19 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	/* Comment literals. */
 	"/**/"						{ addToken(TokenTypes.COMMENT_MULTILINE); }
 	{JS_MLCBegin}					{ start = zzMarkedPos-2; yybegin(PHP_MLC); }
-	{PHP_LineCommentBegin}.*			{ addToken(TokenTypes.COMMENT_EOL); addPhpEndToken(INTERNAL_IN_PHP); return firstToken; }
+	{PHP_LineCommentBegin}.*			{
+										// "?>" ends the PHP code, even in a line comment
+										int phpEnd = yytext().indexOf("?>");
+										if (phpEnd > -1) {
+											yypushback(yylength() - phpEnd);
+											addToken(TokenTypes.COMMENT_EOL);
+										}
+										else {
+											addToken(TokenTypes.COMMENT_EOL);
+											addPhpEndToken(INTERNAL_IN_PHP);
+											return firstToken;
+										}
+									}
 
 	/* Separators. */
 	{JS_Separator}					{ addToken(TokenTypes.SEPARATOR); }
