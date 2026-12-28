@@ -14,6 +14,7 @@ import org.fife.ui.SwingRunnerExtension;
 import org.fife.ui.rtextarea.SearchContext;
 import org.fife.ui.rtextarea.SearchEngine;
 import org.fife.ui.rtextarea.SmartHighlightPainter;
+import org.fife.util.SwingUtils;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -616,5 +617,95 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 		textArea.doBracketMatching();
 		Assertions.assertNotNull(textArea.getMatchRectangle());
 		assertHighlightNotCovered(textArea);
+	}
+
+
+	/**
+	 * Highlights the bracket matching the "(" in {@code js}.
+	 */
+	private static RSyntaxTextArea createMatchedBracketTextArea(boolean wrap, String js) {
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, js);
+		textArea.setAnimateBracketMatching(false);
+		textArea.setHighlightCurrentLine(false);
+		textArea.setMatchedBracketBGColor(HIGHLIGHT);
+		textArea.getCaret().setVisible(false);
+		paintToImage(textArea); // Bracket positions are off until first painted
+		textArea.setCaretPosition(textArea.getText().indexOf('(') + 1);
+		return textArea;
+	}
+
+
+	/**
+	 * Asserts that a bracket, its highlight and the highlight's border look the
+	 * same with secondary language backgrounds painted as they do without them.
+	 */
+	private static void assertBracketNotCovered(RSyntaxTextArea textArea, Rectangle r,
+			char bracket) throws BadLocationException {
+		Assertions.assertNotNull(r);
+		Rectangle bracketBounds = SwingUtils.getBounds(textArea, textArea.getText().indexOf(bracket));
+		Assertions.assertTrue(bracketBounds.contains(r), r + " isn't in " + bracketBounds);
+		BufferedImage withBG = paintToImage(textArea);
+		textArea.setHighlightSecondaryLanguages(false);
+		BufferedImage withoutBG = paintToImage(textArea);
+		textArea.setHighlightSecondaryLanguages(true);
+		Assertions.assertTrue(countPixels(withBG, SECONDARY_BG) > 0);
+		for (int y = r.y; y < r.y + r.height; y++) {
+			for (int x = r.x; x <= r.x + r.width; x++) {
+				Assertions.assertEquals(withoutBG.getRGB(x, y), withBG.getRGB(x, y),
+					"Different color at " + x + "," + y);
+			}
+		}
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue852_bracketInSameColumnOfLaterLine(boolean wrap) throws BadLocationException {
+		RSyntaxTextArea textArea = createMatchedBracketTextArea(wrap, "(a)\n b)");
+		assertBracketNotCovered(textArea, textArea.getMatchRectangle(), ')');
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue852_fractionalFontMetrics(boolean wrap) throws BadLocationException {
+		RSyntaxTextArea textArea = createMatchedBracketTextArea(wrap, "if (a) b;");
+		textArea.setFont(textArea.getFont().deriveFont(13.3f));
+		textArea.setFractionalFontMetricsEnabled(true);
+		paintToImage(textArea);
+		textArea.setCaretPosition(0);
+		textArea.setCaretPosition(textArea.getText().indexOf('(') + 1);
+		assertBracketNotCovered(textArea, textArea.getMatchRectangle(), ')');
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue852_bothBracketsHighlighted(boolean wrap) throws BadLocationException {
+		RSyntaxTextArea textArea = createMatchedBracketTextArea(wrap, "if (a) b;");
+		textArea.setCaretPosition(0);
+		textArea.setPaintMatchedBracketPair(true);
+		textArea.setCaretPosition(textArea.getText().indexOf('(') + 1);
+		assertBracketNotCovered(textArea, textArea.getMatchRectangle(), ')');
+		assertBracketNotCovered(textArea, textArea.getDotRectangle(), '(');
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue852_highlightShrunkByAnimation(boolean wrap) throws BadLocationException {
+		RSyntaxTextArea textArea = createMatchedBracketTextArea(wrap, "if (a) b;");
+		textArea.getMatchRectangle().grow(-2, -2);
+		assertBracketNotCovered(textArea, textArea.getMatchRectangle(), ')');
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue852_notHighlightedWhenBracketMatchingDisabled(boolean wrap) {
+		RSyntaxTextArea textArea = createMatchedBracketTextArea(wrap, "if (a) b;");
+		Assertions.assertTrue(countPixels(paintToImage(textArea), HIGHLIGHT) > 0);
+		textArea.setBracketMatchingEnabled(false);
+		Assertions.assertEquals(0, countPixels(paintToImage(textArea), HIGHLIGHT));
 	}
 }

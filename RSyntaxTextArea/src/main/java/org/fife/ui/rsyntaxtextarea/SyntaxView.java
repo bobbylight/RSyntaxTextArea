@@ -405,13 +405,6 @@ public class SyntaxView extends View implements TabExpander,
 					FontMetrics fm = host.getFontMetricsForTokenType(token.getType());
 					bgPainter.paintBackground(x, y, width, fm.getHeight(), g,
 						fm.getAscent(), host, bg);
-
-					// The matched bracket was painted before this background
-					Rectangle match = host.getMatchRectangle();
-					if (token.length()==1 && match!=null && match.x==x) {
-						((RSyntaxTextAreaUI)host.getUI()).paintMatchedBracketImpl(
-							g, host, match);
-					}
 				}
 
 				x += width;
