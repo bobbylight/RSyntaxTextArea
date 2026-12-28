@@ -6908,8 +6908,20 @@ public class JSPTokenMaker extends AbstractMarkupTokenMaker {
           // fall through
           case 207: break;
           case 86:
-            { addToken(TokenTypes.COMMENT_EOL); addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken;
+            { // "%>" ends the Java code, even in a line comment
+										int jspEnd = yytext().indexOf("%>");
+										if (jspEnd > -1) {
+											yypushback(yylength() - jspEnd);
+											addToken(TokenTypes.COMMENT_EOL);
+										}
+										else {
+											addToken(TokenTypes.COMMENT_EOL);
+											addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION);
+											return firstToken;
+										}
             }
+          // fall through
+          case 208: break;
           case 87:
             { yybegin(JAVA_EXPRESSION); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE);
             }
