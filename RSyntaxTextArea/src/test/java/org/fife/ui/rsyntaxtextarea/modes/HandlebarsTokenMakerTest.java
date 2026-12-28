@@ -1171,4 +1171,132 @@ class HandlebarsTokenMakerTest extends AbstractMarkupTokenMakerTest {
 	}
 
 
+	@Test
+	void testHandlebars_inTag() {
+
+		String x = " " + TokenTypes.SEPARATOR + ":{{ " + TokenTypes.IDENTIFIER + ":x " +
+			TokenTypes.SEPARATOR + ":}} ";
+		String attr = TokenTypes.MARKUP_TAG_ATTRIBUTE + ":";
+		String close = TokenTypes.MARKUP_TAG_DELIMITER + ":>";
+
+		for (String tag : new String[] { "p", "script", "style" }) {
+
+			String open = TokenTypes.MARKUP_TAG_DELIMITER + ":< " + TokenTypes.MARKUP_TAG_NAME + ":" + tag;
+
+			// As an attribute
+			Assertions.assertEquals(open + x + close,
+				describe(TokenTypes.NULL, "<" + tag + " {{x}}>"));
+			// As an unquoted value, and as part of one
+			Assertions.assertEquals(open + " " + attr + "a " + TokenTypes.OPERATOR + ":=" + x + close,
+				describe(TokenTypes.NULL, "<" + tag + " a={{x}}>"));
+			Assertions.assertEquals(open + " " + attr + "a" + x + attr + "b " + close,
+				describe(TokenTypes.NULL, "<" + tag + " a{{x}}b>"));
+
+			// In quoted values
+			for (char quote : new char[] { '"', '\'' }) {
+				String value = TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE + ":" + quote;
+				Assertions.assertEquals(
+					open + " " + attr + "a " + TokenTypes.OPERATOR + ":= " + value + x.stripTrailing() + " " +
+						value + " " + close,
+					describe(TokenTypes.NULL, "<" + tag + " a=" + quote + "{{x}}" + quote + ">"));
+			}
+		}
+	}
+
+
+	@Test
+	void testHandlebars_inTag_singleCurlyIsNotAnExpression() {
+		assertAllTokensOfType(TokenTypes.MARKUP_TAG_ATTRIBUTE, HTML_INTAG_PREV_TOKEN_TYPE,
+			"{", "{foo", "foo{bar}", "foo}");
+	}
+
+
+	@Test
+	void testHandlebars_inTag_comment() {
+		String[] comments = { "{{! don't }}", "{{!-- don't --}}" };
+		for (String comment : comments) {
+			Assertions.assertEquals(
+				TokenTypes.MARKUP_TAG_DELIMITER + ":< " + TokenTypes.MARKUP_TAG_NAME + ":p " +
+					TokenTypes.COMMENT_MULTILINE + ":" + comment + " " +
+					TokenTypes.MARKUP_TAG_ATTRIBUTE + ":a " + TokenTypes.MARKUP_TAG_DELIMITER + ":>",
+				describe(TokenTypes.NULL, "<p " + comment + " a>"));
+		}
+	}
+
+
+	@Test
+	void testHandlebars_inTag_continuedOnNextLine() {
+		String expected = TokenTypes.MARKUP_TAG_ATTRIBUTE + ":a " + TokenTypes.MARKUP_TAG_DELIMITER + ":>";
+		for (String tag : new String[] { "p", "script", "style" }) {
+			int state = createTokenMaker().getLastTokenTypeOnLine(createSegment("<" + tag + " {{x"), TokenTypes.NULL);
+			Assertions.assertEquals(TokenTypes.IDENTIFIER + ":y " + TokenTypes.SEPARATOR + ":}} " + expected,
+				describe(state, "y}} a>"));
+			state = createTokenMaker().getLastTokenTypeOnLine(createSegment("<" + tag + " {{! x"), TokenTypes.NULL);
+			Assertions.assertEquals(TokenTypes.COMMENT_MULTILINE + ":y}} " + expected, describe(state, "y}} a>"));
+		}
+	}
+
+
+	/**
+	 * How many curlies opened an expression isn't affected by whatever else
+	 * the token maker highlights before the line that ends it.
+	 */
+	@Test
+	void testHandlebars_curlyCountContinuedOnNextLine() {
+
+		String[] curlies = { "{{", "{{{", "{{{{" };
+
+		for (String open : curlies) {
+			String close = open.replace('{', '}');
+			for (String other : curlies) {
+
+				TokenMaker tm = createTokenMaker();
+				int state = tm.getLastTokenTypeOnLine(createSegment(open + "x"), TokenTypes.NULL);
+				tm.getTokenList(createSegment(other + "z" + other.replace('{', '}')), TokenTypes.NULL, 0);
+
+				Token t = tm.getTokenList(createSegment("y" + close + "<p>"), state, 0);
+				Assertions.assertTrue(t.is(TokenTypes.IDENTIFIER, "y"), "Unexpected token: " + t);
+				t = t.getNextToken();
+				Assertions.assertTrue(t.is(TokenTypes.SEPARATOR, close), "Unexpected token: " + t);
+				t = t.getNextToken();
+				Assertions.assertTrue(t.is(TokenTypes.MARKUP_TAG_DELIMITER, "<"), "Unexpected token: " + t);
+			}
+		}
+	}
+
+
+	/**
+	 * The state an unfinished comment or expression saves for the next line
+	 * doesn't depend on expressions highlighted earlier.  Otherwise, an edit
+	 * could cause more lines to be re-highlighted than necessary.
+	 */
+	@Test
+	void testHandlebars_endOfLineStateDoesNotDependOnEarlierExpressions() {
+		for (String line : new String[] { "{{! x", "{{!-- x", "{{x", "<p {{! x", "<p {{!-- x", "<p {{x" }) {
+			int expected = createTokenMaker().getLastTokenTypeOnLine(createSegment(line), TokenTypes.NULL);
+			for (String earlier : new String[] { "{{x}}", "{{{x}}}", "{{{{x}}}}" }) {
+				TokenMaker tm = createTokenMaker();
+				tm.getTokenList(createSegment(earlier), TokenTypes.NULL, 0);
+				Assertions.assertEquals(expected,
+					tm.getLastTokenTypeOnLine(createSegment(line), TokenTypes.NULL),
+					"Line: " + line + ", highlighted after: " + earlier);
+			}
+		}
+	}
+
+
+	/**
+	 * Returns the types and lexemes of a line's paintable tokens, ignoring
+	 * whitespace.
+	 */
+	private String describe(int initialTokenType, String code) {
+		StringBuilder sb = new StringBuilder();
+		Token t = createTokenMaker().getTokenList(createSegment(code), initialTokenType, 0);
+		for (; t != null && t.isPaintable(); t = t.getNextToken()) {
+			if (!t.isWhitespace()) {
+				sb.append(t.getType()).append(':').append(t.getLexeme()).append(' ');
+			}
+		}
+		return sb.toString().trim();
+	}
 }
