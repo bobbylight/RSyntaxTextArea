@@ -1926,6 +1926,39 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 
 	/**
+	 * A scriptlet's end tag also ends a line comment before it.
+	 */
+	@Test
+	void testJava_lineCommentEndsAtScriptletEnd() {
+
+		Assertions.assertEquals("0:<% 3:// note  0:%> 0:< 0:b 0:>",
+			describeLanguageIndexes(TokenTypes.NULL, "<% // note %><b>"));
+		Assertions.assertEquals("1:<% 3:// note  1:%> 1:y",
+			describeLanguageIndexes(JS_PREV_TOKEN_TYPE, "<% // note %>y"));
+		// Only the "%" next to the ">" is part of the end tag
+		Assertions.assertEquals("0:<% 3://% 0:%> 0:y",
+			describeLanguageIndexes(TokenTypes.NULL, "<% //%%>y"));
+
+		Token t = createTokenMaker().getTokenList(createSegment("<% // note %>"), TokenTypes.NULL, 0);
+		t = t.getNextToken().getNextToken();
+		Assertions.assertTrue(t.is(TokenTypes.COMMENT_EOL, "// note "), "Unexpected token: " + t);
+
+		// The next line isn't Java
+		Assertions.assertEquals(TokenTypes.NULL, createTokenMaker().getLastTokenTypeOnLine(
+			createSegment("<% // note %>"), TokenTypes.NULL));
+		Assertions.assertEquals(JS_PREV_TOKEN_TYPE, createTokenMaker().getLastTokenTypeOnLine(
+			createSegment("<% // note %>"), JS_PREV_TOKEN_TYPE));
+	}
+
+
+	@Test
+	void testJava_lineCommentWithoutScriptletEnd() {
+		Assertions.assertEquals("0:<% 3:// 100% of a > b %",
+			describeLanguageIndexes(TokenTypes.NULL, "<% // 100% of a > b %"));
+	}
+
+
+	/**
 	 * Java has its own language index.  Its delimiters, and whatever follows
 	 * it, have that of the surrounding language.
 	 */

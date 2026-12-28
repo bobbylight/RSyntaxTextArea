@@ -1991,7 +1991,19 @@ CSS_Number					= ({CSS_Digits}|{CSS_Hex})
 	"/**/"						{ addToken(TokenTypes.COMMENT_MULTILINE); }
 	{MLCBegin}					{ start = zzMarkedPos-2; yybegin(JAVA_MLC); }
 	{DocCommentBegin}				{ start = zzMarkedPos-3; yybegin(JAVA_DOCCOMMENT); }
-	{LineCommentBegin}.*			{ addToken(TokenTypes.COMMENT_EOL); addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION); return firstToken; }
+	{LineCommentBegin}.*			{
+										// "%>" ends the Java code, even in a line comment
+										int jspEnd = yytext().indexOf("%>");
+										if (jspEnd > -1) {
+											yypushback(yylength() - jspEnd);
+											addToken(TokenTypes.COMMENT_EOL);
+										}
+										else {
+											addToken(TokenTypes.COMMENT_EOL);
+											addJavaEndToken(INTERNAL_IN_JAVA_EXPRESSION);
+											return firstToken;
+										}
+									}
 
 	/* Annotations. */
 	{Annotation}					{ addToken(TokenTypes.ANNOTATION); }
