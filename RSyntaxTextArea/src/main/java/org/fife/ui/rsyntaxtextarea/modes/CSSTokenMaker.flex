@@ -11,9 +11,10 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 /**
- * This class splits up text into tokens representing a CSS 3 file.  It's
- * written with a few extra internal states so that it can easily be copy
- * and pasted into HTML, PHP, and JSP TokenMarkers when it is updated.<p>
+ * This class splits up text into tokens representing a CSS 3 file.  Most of its
+ * rules are in <code>.inc</code> files that it shares with
+ * {@link LessTokenMaker} and the token makers for HTML, JSP, PHP and
+ * Handlebars.<p>
  *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
@@ -53,6 +54,17 @@ import org.fife.ui.rsyntaxtextarea.*;
 %{
 
 	/**
+	 * The lexical state for CSS outside of any block.  The shared CSS rules
+	 * use this name for it.
+	 */
+	private static final int CSS = YYINITIAL;
+
+	/**
+	 * Internal type denoting a line ending in CSS, outside of any block.
+	 */
+	private static final int INTERNAL_CSS					= TokenTypes.NULL;
+
+	/**
 	 * Internal type denoting a line ending in a CSS property.
 	 */
 	public static final int INTERNAL_CSS_PROPERTY			= -1;
@@ -87,9 +99,10 @@ import org.fife.ui.rsyntaxtextarea.*;
 	private int cssPrevState;
 
 	/**
-	 * Whether we are highlighting less instead of CSS.
+	 * Used if we're highlighting Less, or <code>null</code> if it's CSS.  This
+	 * goes away with {@link #setHighlightingLess(boolean)}.
 	 */
-	private boolean highlightingLess;
+	private LessTokenMaker lessTokenMaker;
 
 
 	/**
@@ -108,7 +121,12 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * @param tokenType The token's type.
 	 */
 	private void addEndToken(int tokenType) {
-		addToken(zzMarkedPos,zzMarkedPos, tokenType);
+		if (tokenType == INTERNAL_CSS) {
+			addNullToken();
+		}
+		else {
+			addToken(zzMarkedPos,zzMarkedPos, tokenType);
+		}
 	}
 
 
@@ -126,8 +144,8 @@ import org.fife.ui.rsyntaxtextarea.*;
 			case CSS_VALUE:
 				addEndToken(INTERNAL_CSS_VALUE);
 				break;
-			default: // Should be YYINITIAL
-				addNullToken();
+			default: // Should be CSS
+				addEndToken(INTERNAL_CSS);
 				break;
 		}
 	}
@@ -138,14 +156,13 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * <code>&#64;media</code> rules and nested CSS it's a selector, which is
 	 * added as one token.  Otherwise, it's a property and its value, as in
 	 * <code>color:red</code>, so just the property is added, and scanning
-	 * continues at the colon.  When highlighting Less, it's always handled as
-	 * a selector.
+	 * continues at the colon.
 	 *
 	 * @param pseudoClass Whether the text after the colon is a known
 	 *        pseudo-class.  This decides if the rest of the line doesn't.
 	 */
 	private void addPropertyOrNestedSelector(boolean pseudoClass) {
-		if (!highlightingLess && !isNestedSelector(pseudoClass)) {
+		if (!isNestedSelector(pseudoClass)) {
 			yypushback(yylength() - yytext().indexOf(':'));
 		}
 		addToken(TokenTypes.RESERVED_WORD);
@@ -278,10 +295,14 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	public Token getTokenList(Segment text, int initialTokenType, int startOffset) {
 
+		if (lessTokenMaker != null) {
+			return lessTokenMaker.getTokenList(text, initialTokenType, startOffset);
+		}
+
 		text = stripTrailingNewlines(text);
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
-		cssPrevState = YYINITIAL; // Shouldn't be necessary
+		cssPrevState = CSS; // Shouldn't be necessary
 
 		// Start off in the proper state.
 		int state;
@@ -341,9 +362,12 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * Toggles whether we're highlighting less instead of just CSS.
 	 *
 	 * @param highlightingLess Whether we're highlighting less.
+	 * @deprecated Use a {@link LessTokenMaker} instead.  This will be removed
+	 *             in 5.0.0.
 	 */
+	@Deprecated(since = "4.2.0")
 	public void setHighlightingLess(boolean highlightingLess) {
-		this.highlightingLess = highlightingLess;
+		lessTokenMaker = highlightingLess ? new LessTokenMaker() : null;
 	}
 
 
@@ -384,34 +408,16 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 %}
 
+Whitespace					= ([ \t]+)
 Digit						= ([0-9])
 Letter						= ([A-Za-z])
 LetterOrUnderscore			= ({Letter}|[_])
 LetterOrUnderscoreOrDash	= ({LetterOrUnderscore}|[\-])
 
-CSS_SelectorPiece			= (("*"|"."|{LetterOrUnderscoreOrDash})({LetterOrUnderscoreOrDash}|"."|{Digit})*)
-CSS_PseudoClass				= (":"("root"|"nth-child"|"nth-last-child"|"nth-of-type"|"nth-last-of-type"|"first-child"|"last-child"|"first-of-type"|"last-of-type"|"only-child"|"only-of-type"|"empty"|"link"|"visited"|"active"|"hover"|"focus"|"target"|"lang"|"enabled"|"disabled"|"checked"|":first-line"|":first-letter"|":before"|":after"|"not"))
-CSS_AtRule					= ("@"(charset|import|namespace|media|document|page|font-face|keyframes|viewport))
-CSS_Less_Var				= ("@"({LetterOrUnderscoreOrDash})({LetterOrUnderscoreOrDash}|"."|{Digit})*)
-CSS_Id						= ("#"{CSS_SelectorPiece})
-CSS_Separator				= ([;\(\)\[\]])
-WhiteSpace					= ([ \t]+)
-MlcStart					= ("/*")
-MlcEnd						= ("*/")
+%include css-macros.inc
 
-CSS_Property				= ([\*]?{LetterOrUnderscoreOrDash}({LetterOrUnderscoreOrDash}|{Digit})*)
-CSS_ValueChar				= ({LetterOrUnderscoreOrDash}|[\\/])
-CSS_Value					= ({CSS_ValueChar}*)
-CSS_Function				= ({CSS_Value}\()
-CSS_Digits					= ([\-]?{Digit}+([0-9\.]+)?(pt|pc|in|mm|cm|em|ex|px|ms|s|%)?)
-CSS_Hex						= ("#"[0-9a-fA-F]+)
-CSS_Number					= ({CSS_Digits}|{CSS_Hex})
-
-// Less_Nested_Selector includes pseudo-classes for ease of highlighting, even
-// though it is not as detailed as standard CSS selector highlighting.
-Less_Nested_Selector_With_Pseudo	= ({CSS_SelectorPiece}{CSS_PseudoClass}*)
-Less_Selector_ParentRef		= ("&"{CSS_SelectorPiece})
-Less_LineCommentBegin		= "//"
+// A selector in a block, such as in an @media rule
+CSS_NestedSelector			= (({CSS_SelectorPiece}{CSS_PseudoClass}*)|("&"{CSS_SelectorPiece}))
 
 URLGenDelim				= ([:\/\?#\[\]@])
 URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
@@ -427,150 +433,26 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 %state CSS_STRING
 %state CSS_CHAR_LITERAL
 %state CSS_C_STYLE_COMMENT
-%state LESS_EOL_COMMENT
 
 %%
 
 <YYINITIAL> {
-	{CSS_SelectorPiece}		{ addToken(TokenTypes.DATA_TYPE); }
-	{CSS_PseudoClass}		{ addToken(TokenTypes.RESERVED_WORD); }
-	":"						{ /* Unknown pseudo class */ addToken(TokenTypes.DATA_TYPE); }
-	{CSS_AtRule}			{ addToken(TokenTypes.REGEX); }
-	{CSS_Less_Var}			{ addToken(highlightingLess ? TokenTypes.VARIABLE : TokenTypes.REGEX); }
-	{CSS_Number}			{ addToken(highlightingLess ? TokenTypes.LITERAL_NUMBER_DECIMAL_INT : TokenTypes.IDENTIFIER); }
-	{CSS_Id}				{ addToken(highlightingLess ? TokenTypes.ANNOTATION : TokenTypes.VARIABLE); }
-	"{"						{ addToken(TokenTypes.SEPARATOR); yybegin(CSS_PROPERTY); }
-	[,]						{ addToken(TokenTypes.IDENTIFIER); }
-	\"						{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING); }
-	\'						{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL); }
-	"}"						{ addToken(highlightingLess ? TokenTypes.SEPARATOR : TokenTypes.IDENTIFIER); }
-	[+>~\^$\|=]				{ addToken(TokenTypes.OPERATOR); }
-	{CSS_Separator}			{ addToken(TokenTypes.SEPARATOR); }
-	{WhiteSpace}			{ addToken(TokenTypes.WHITESPACE); }
-	{MlcStart}				{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
-	{Less_LineCommentBegin}	{
-								if (highlightingLess) {
-									start = zzMarkedPos-2; yybegin(LESS_EOL_COMMENT);
-								}
-								else { // Highlight the "//" as an identifier and continue on
-									int temp = zzStartRead + 2;
-									addToken(zzStartRead, zzStartRead + 1, TokenTypes.IDENTIFIER);
-									zzStartRead = temp;
-								}
-							}
-	.						{ /*System.out.println("yyinitial: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	<<EOF>>					{ addNullToken(); return firstToken; }
+	{CSS_Hex}				{ addToken(TokenTypes.IDENTIFIER); }
+%include css-selector-rules.inc
+	{CSS_Digits}			{ addToken(TokenTypes.IDENTIFIER); }
+	"//"					{ addToken(TokenTypes.IDENTIFIER); }
 }
 
+%include css-rules.inc
+
 <CSS_PROPERTY> {
-	{CSS_Property}			{ addToken(TokenTypes.RESERVED_WORD); }
 	/* Either a selector in a nested block, or a property and value with no space between them. */
 	{CSS_Property}{CSS_PseudoClass}+	{ addPropertyOrNestedSelector(true); }
 	{CSS_Property}":"[\w]+	{ addPropertyOrNestedSelector(false); }
-	{CSS_Less_Var}			{ addToken(highlightingLess ? TokenTypes.VARIABLE : TokenTypes.IDENTIFIER); }
-	{Less_Nested_Selector_With_Pseudo}	{ addToken(highlightingLess ? TokenTypes.RESERVED_WORD : TokenTypes.IDENTIFIER); }
-	{Less_Selector_ParentRef}	{
-									if (highlightingLess) {
-										// Unfortunately, as we're sharing the CSS and Less
-										// syntax highlighting, we do not color nested selectors
-										// properly.  For uniformity, color this the same as
-										// CSS_Property
-										addToken(TokenTypes.RESERVED_WORD);
-									}
-									else {
-										addToken(TokenTypes.IDENTIFIER);
-									}
-								}
-	"{"						{ addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */ }
-	"}"						{ addToken(TokenTypes.SEPARATOR); yybegin(YYINITIAL); }
-	":"						{ addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE); }
-	{WhiteSpace}			{ addToken(TokenTypes.WHITESPACE); }
-	{MlcStart}				{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
-	{Less_LineCommentBegin}	{
-								if (highlightingLess) {
-									cssPrevState = zzLexicalState;
-									start = zzMarkedPos-2; yybegin(LESS_EOL_COMMENT);
-								}
-								else { // Highlight the "//" as an identifier and continue on
-									int temp = zzStartRead + 2;
-									addToken(zzStartRead, zzStartRead + 1, TokenTypes.IDENTIFIER);
-									zzStartRead = temp;
-								}
-							}
-	.						{ /*System.out.println("css_property: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	<<EOF>>					{ addEndToken(INTERNAL_CSS_PROPERTY); return firstToken; }
+	{CSS_NestedSelector}	{ addToken(TokenTypes.IDENTIFIER); }
+	"//"					{ addToken(TokenTypes.IDENTIFIER); }
 }
 
-<CSS_VALUE> {
-	{Less_LineCommentBegin}	{
-								// This must be before {CSS_Value} since "//" is a valid CSS value
-								if (highlightingLess) {
-									cssPrevState = zzLexicalState;
-									start = zzMarkedPos-2; yybegin(LESS_EOL_COMMENT);
-								}
-								else { // Highlight the "//" as an identifier and continue on
-									int temp = zzStartRead + 2;
-									addToken(zzStartRead, zzStartRead + 1, TokenTypes.IDENTIFIER);
-									zzStartRead = temp;
-								}
-							}
-	{CSS_ValueChar}+				{ addToken(TokenTypes.IDENTIFIER); }
-	"!important"			{ addToken(TokenTypes.PREPROCESSOR); }
-	{CSS_Function}			{ int temp = zzMarkedPos - 2;
-							  addToken(zzStartRead, temp, TokenTypes.FUNCTION);
-							  addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
-							  zzStartRead = zzCurrentPos = zzMarkedPos;
-							}
-	{CSS_Number}			{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
-	{CSS_Less_Var}			{ addToken(highlightingLess ? TokenTypes.VARIABLE : TokenTypes.IDENTIFIER); }
-	\"						{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING); }
-	\'						{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL); }
-	")"						{ /* End of a function */ addToken(TokenTypes.SEPARATOR); }
-	[;]						{ addToken(TokenTypes.OPERATOR); yybegin(CSS_PROPERTY); }
-	[,\.]					{ addToken(TokenTypes.IDENTIFIER); }
-	"}"						{ addToken(TokenTypes.SEPARATOR); yybegin(YYINITIAL); }
-	{WhiteSpace}			{ addToken(TokenTypes.WHITESPACE); }
-	{MlcStart}				{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
-	.						{ /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	<<EOF>>					{ addEndToken(INTERNAL_CSS_VALUE); return firstToken; }
-}
-
-<CSS_STRING> {
-	[^\n\\\"]+			{}
-	\\.				{ /* Skip escaped chars. */ }
-	\\					{ /* Line ending in '\' => the string continues on the next line. */
-							addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken; }
-	\"					{ addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(cssPrevState); }
-	<<EOF>>				{ /* An unescaped line end ends the string, making it invalid. */
-							addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addEndTokenForCssState(cssPrevState); return firstToken; }
-}
-
-<CSS_CHAR_LITERAL> {
-	[^\n\\\']+			{}
-	\\.				{ /* Skip escaped chars. */ }
-	\\					{ /* Line ending in '\' => the string continues on the next line. */
-							addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken; }
-	\'					{ addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState); }
-	<<EOF>>				{ /* An unescaped line end ends the string, making it invalid. */
-							addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addEndTokenForCssState(cssPrevState); return firstToken; }
-}
-
-<CSS_C_STYLE_COMMENT> {
-	[^hwf\n\*]+			{}
-	{URL}				{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos; }
-	[hwf]				{}
-	{MlcEnd}			{ addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); yybegin(cssPrevState); }
-	\*					{}
-	<<EOF>>				{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_CSS_MLC - cssPrevState); return firstToken; }
-}
-
-<LESS_EOL_COMMENT> {
-	[^hwf\n]+				{}
-	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; }
-	[hwf]					{}
-	<<EOF>>					{
-								addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL);
-								addEndTokenForCssState(cssPrevState);
-								return firstToken;
-							}
+<CSS_PROPERTY, CSS_VALUE> {
+	{CSS_AtKeyword}			{ addToken(TokenTypes.IDENTIFIER); }
 }

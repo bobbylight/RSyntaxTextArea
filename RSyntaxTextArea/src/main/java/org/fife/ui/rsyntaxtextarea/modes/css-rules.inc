@@ -1,49 +1,22 @@
 /*
- * Rules for CSS embedded in another language, such as in HTML's <style> tags.
- * Included by the HTML, JSP, PHP and Handlebars specs, along with
- * css-macros.inc.  CSSTokenMaker.flex, which also handles Less, has its own.
+ * Rules for CSS in a block, and for its strings and comments.  Shared by the
+ * CSS and Less specs, and by embedded-css-rules.inc for the languages that CSS
+ * can be embedded in.  The rules for selectors are in css-selector-rules.inc.
  *
- * The including spec must define:
- *   - The macros EndStyleTag, URL and Whitespace.
- *   - The states CSS, CSS_PROPERTY, CSS_VALUE, CSS_STRING, CSS_CHAR_LITERAL
- *     and CSS_C_STYLE_COMMENT.
- *   - The INTERNAL_CSS* end token types, LANG_INDEX_DEFAULT, the fields start
- *     and cssPrevState, and addEndTokenForCssState().
+ * The including spec must include css-macros.inc and define:
+ *   - The macros URL and Whitespace.
+ *   - The states CSS_PROPERTY, CSS_VALUE, CSS_STRING, CSS_CHAR_LITERAL and
+ *     CSS_C_STYLE_COMMENT.
+ *   - CSS, the state with the rules in css-selector-rules.inc.
+ *   - The INTERNAL_CSS* end token types, the fields start and cssPrevState,
+ *     addEndToken() and addEndTokenForCssState().
  *
- * To highlight other tags inside CSS, such as PHP's, add rules for these
- * states to the including spec.
+ * To highlight more than CSS in these states, such as PHP tags or Less
+ * variables, add rules for them to the including spec.  When two rules match
+ * the same text, JFlex uses the first, so rules that should replace one here go
+ * before the %include.
  */
-<CSS> {
-	{EndStyleTag}		{
-						  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
-						  addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-						  addToken(zzMarkedPos-6,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
-						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
-						}
-	{CSS_SelectorPiece}	{ addToken(TokenTypes.DATA_TYPE); }
-	{CSS_PseudoClass}	{ addToken(TokenTypes.RESERVED_WORD); }
-	":"					{ /* Unknown pseudo class */ addToken(TokenTypes.DATA_TYPE); }
-	{CSS_AtKeyword}		{ addToken(TokenTypes.REGEX); }
-	{CSS_Id}			{ addToken(TokenTypes.VARIABLE); }
-	"{"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS_PROPERTY); }
-	[,]					{ addToken(TokenTypes.IDENTIFIER); }
-	\"					{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING); }
-	\'					{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL); }
-	[+>~\^$\|=]			{ addToken(TokenTypes.OPERATOR); }
-	{CSS_Separator}		{ addToken(TokenTypes.SEPARATOR); }
-	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
-	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
-	.					{ /*System.out.println("CSS: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
-	<<EOF>>				{ addEndToken(INTERNAL_CSS); return firstToken; }
-}
-
 <CSS_PROPERTY> {
-	{EndStyleTag}		{
-						  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
-						  addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-						  addToken(zzMarkedPos-6,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
-						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
-						}
 	{CSS_Property}		{ addToken(TokenTypes.RESERVED_WORD); }
 	"{"					{ addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */ }
 	"}"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS); }
@@ -55,12 +28,6 @@
 }
 
 <CSS_VALUE> {
-	{EndStyleTag}		{
-						  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
-						  addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-						  addToken(zzMarkedPos-6,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
-						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
-						}
 	{CSS_ValueChar}+			{ addToken(TokenTypes.IDENTIFIER); }
 	"!important"		{ addToken(TokenTypes.PREPROCESSOR); }
 	{CSS_Function}		{ int temp = zzMarkedPos - 2;

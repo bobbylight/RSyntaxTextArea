@@ -1483,7 +1483,7 @@ JS_TemplateLiteralExprStart	= ("${")
 }
 
 
-%include css-rules.inc
+%include embedded-css-rules.inc
 
 
 <JAVA_EXPRESSION> {

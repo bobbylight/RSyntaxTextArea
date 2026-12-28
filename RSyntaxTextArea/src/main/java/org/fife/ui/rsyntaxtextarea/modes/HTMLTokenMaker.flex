@@ -1307,4 +1307,4 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 
 }
 
-%include css-rules.inc
+%include embedded-css-rules.inc

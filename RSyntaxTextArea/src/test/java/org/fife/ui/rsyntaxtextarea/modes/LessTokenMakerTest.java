@@ -8,6 +8,7 @@ import java.util.Set;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.Token;
+import org.fife.ui.rsyntaxtextarea.TokenImpl;
 import org.fife.ui.rsyntaxtextarea.TokenMaker;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
 import org.junit.jupiter.api.Assertions;
@@ -40,7 +41,7 @@ class LessTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	@Override
 	protected Set<Integer> getStatesNotCarriedPastNextLine() {
 		// A string ending in a backslash continues onto one more line
-		return Set.of(CSSTokenMaker.INTERNAL_CSS_STRING);
+		return Set.of(LessTokenMaker.INTERNAL_CSS_STRING);
 	}
 
 
@@ -168,7 +169,7 @@ class LessTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		String code = "background-image: url(\"test.png\");";
 		Segment segment = createSegment(code);
 		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, CSSTokenMaker.INTERNAL_CSS_PROPERTY, 0);
+		Token token = tm.getTokenList(segment, LessTokenMaker.INTERNAL_CSS_PROPERTY, 0);
 
 		Assertions.assertTrue(token.is(TokenTypes.RESERVED_WORD, "background-image"));
 		token = token.getNextToken();
@@ -189,7 +190,7 @@ class LessTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		code = "background-image: url('test.png');";
 		segment = createSegment(code);
 		tm = createTokenMaker();
-		token = tm.getTokenList(segment, CSSTokenMaker.INTERNAL_CSS_PROPERTY, 0);
+		token = tm.getTokenList(segment, LessTokenMaker.INTERNAL_CSS_PROPERTY, 0);
 
 		Assertions.assertTrue(token.is(TokenTypes.RESERVED_WORD, "background-image"));
 		token = token.getNextToken();
@@ -277,9 +278,223 @@ class LessTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 		String code = "&.extraClass";
 		Segment s = createSegment(code);
-		Token t = tm.getTokenList(s, CSSTokenMaker.INTERNAL_CSS_PROPERTY, 0);
+		Token t = tm.getTokenList(s, LessTokenMaker.INTERNAL_CSS_PROPERTY, 0);
 		Assertions.assertTrue(t.is(TokenTypes.RESERVED_WORD, code));
 
+	}
+
+
+	@Test
+	void testLess_lineComment() {
+		assertAllTokensOfType(TokenTypes.COMMENT_EOL,
+			CSS_PREV_TOKEN_TYPE,
+			"//",
+			"// This is a comment"
+		);
+	}
+
+
+	@Test
+	void testLess_lineComment_url() {
+
+		String[] eolCommentLiterals = {
+			"// Hello world file://test.txt",
+			"// Hello world ftp://ftp.google.com",
+			"// Hello world https://www.google.com",
+			"// Hello world https://www.google.com",
+			"// Hello world www.google.com"
+		};
+
+		for (String code : eolCommentLiterals) {
+
+			Segment segment = createSegment(code);
+			TokenMaker tm = createTokenMaker();
+
+				Token token = tm.getTokenList(segment, CSS_PREV_TOKEN_TYPE, 0);
+			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
+
+			token = token.getNextToken();
+			Assertions.assertTrue(token.isHyperlink());
+			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
+
+		}
+	}
+
+
+	@Test
+	void testLess_variable() {
+		assertAllTokensOfType(TokenTypes.VARIABLE,
+			CSS_PREV_TOKEN_TYPE,
+			"@something",
+			"@something-else"
+		);
+	}
+
+
+	@Test
+	void testLess_property_lineComment() {
+		assertAllTokensOfType(TokenTypes.COMMENT_EOL,
+			LessTokenMaker.INTERNAL_CSS_PROPERTY,
+			"// Hello world"
+		);
+	}
+
+
+	@Test
+	void testLess_property_lineComment_url() {
+
+		String[] eolCommentLiterals = {
+			"// Hello world file://test.txt",
+			"// Hello world ftp://ftp.google.com",
+			"// Hello world https://www.google.com",
+			"// Hello world https://www.google.com",
+			"// Hello world www.google.com"
+		};
+
+		for (String code : eolCommentLiterals) {
+
+			Segment segment = createSegment(code);
+			TokenMaker tm = createTokenMaker();
+
+			Token token = tm.getTokenList(segment, LessTokenMaker.INTERNAL_CSS_PROPERTY, 0);
+			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
+
+			token = token.getNextToken();
+			Assertions.assertTrue(token.isHyperlink());
+			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
+
+		}
+	}
+
+
+	@Test
+	void testLess_value_lineComment() {
+		assertAllTokensOfType(TokenTypes.COMMENT_EOL,
+			LessTokenMaker.INTERNAL_CSS_VALUE,
+			"// Hello world"
+		);
+	}
+
+
+	@Test
+	void testLess_value_lineComment_url() {
+
+		String[] eolCommentLiterals = {
+			"// Hello world file://test.txt",
+			"// Hello world ftp://ftp.google.com",
+			"// Hello world https://www.google.com",
+			"// Hello world https://www.google.com",
+			"// Hello world www.google.com"
+		};
+
+		for (String code : eolCommentLiterals) {
+
+			Segment segment = createSegment(code);
+			TokenMaker tm = createTokenMaker();
+
+			Token token = tm.getTokenList(segment, LessTokenMaker.INTERNAL_CSS_VALUE, 0);
+			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
+
+			token = token.getNextToken();
+			Assertions.assertTrue(token.isHyperlink());
+			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
+
+		}
+	}
+
+
+	@Test
+	void testLess_value_variable() {
+		assertAllTokensOfType(TokenTypes.VARIABLE,
+			LessTokenMaker.INTERNAL_CSS_VALUE,
+			"@foo",
+			"@foo-bar"
+		);
+	}
+
+
+	@Test
+	void testLess_property_nestedSelectorWithPseudo() {
+
+		String[] tokens = {
+			"foo:root",
+			"foo:nth-child",
+			"foo:nth-last-child",
+			"foo:nth-of-type",
+			"foo:nth-last-of-type",
+			"foo:before",
+			"foo:after",
+			"foo:not",
+		};
+		TokenMaker tm = createTokenMaker();
+
+		for (String code: tokens) {
+			Segment segment = createSegment(code);
+			Token t = tm.getTokenList(segment, LessTokenMaker.INTERNAL_CSS_PROPERTY, 0);
+			Assertions.assertEquals(TokenTypes.RESERVED_WORD, t.getType(),
+				"Token not a reserved word: " + t);
+		}
+	}
+
+
+	/**
+	 * A line comment after a block has closed doesn't put the next line back
+	 * in that block.
+	 */
+	@Test
+	void testLess_lineComment_afterBlockWithComment() {
+		assertNextLineType(CSS_PREV_TOKEN_TYPE, "a { /* one */ } // two", CSS_PREV_TOKEN_TYPE);
+	}
+
+
+	@Test
+	void testLess_getShouldIndentNextLineAfter() {
+
+		TokenMaker tm = createTokenMaker();
+
+		Assertions.assertFalse(tm.getShouldIndentNextLineAfter(null));
+		Assertions.assertFalse(tm.getShouldIndentNextLineAfter(new TokenImpl()));
+		for (String text : new String[] { "{", "(", "x" }) {
+			Token t = new TokenImpl(text.toCharArray(), 0, 0, 0, TokenTypes.SEPARATOR, 0);
+			Assertions.assertEquals(!"x".equals(text), tm.getShouldIndentNextLineAfter(t));
+		}
+	}
+
+
+	@Test
+	void testLess_strings() {
+		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, "\"Hello \\\"world\\\"\"");
+		assertAllTokensOfType(TokenTypes.LITERAL_CHAR, "'Hello world'");
+	}
+
+
+	@Test
+	void testLess_statesContinueToNextLine() {
+		assertNextLineType(LessTokenMaker.INTERNAL_CSS_PROPERTY, "\"", LessTokenMaker.INTERNAL_CSS_PROPERTY);
+		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, CSS_PREV_TOKEN_TYPE, LessTokenMaker.INTERNAL_CSS_STRING,
+			"\"continued \\");
+		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, CSS_PREV_TOKEN_TYPE, LessTokenMaker.INTERNAL_CSS_CHAR,
+			"'continued \\");
+		assertAllLinesEndInState(TokenTypes.LITERAL_CHAR, LessTokenMaker.INTERNAL_CSS_CHAR, CSS_PREV_TOKEN_TYPE,
+			"to here'");
+		assertAllLinesEndInState(TokenTypes.COMMENT_MULTILINE, CSS_PREV_TOKEN_TYPE, LessTokenMaker.INTERNAL_CSS_MLC,
+			"/* continued");
+		assertAllLinesEndInState(TokenTypes.COMMENT_MULTILINE, LessTokenMaker.INTERNAL_CSS_MLC, CSS_PREV_TOKEN_TYPE,
+			"to here */");
+	}
+
+
+	@Test
+	void testLess_getClosestStandardTokenTypeForInternalType() {
+		TokenMaker tm = createTokenMaker();
+		Assertions.assertEquals(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+			tm.getClosestStandardTokenTypeForInternalType(LessTokenMaker.INTERNAL_CSS_STRING));
+		Assertions.assertEquals(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+			tm.getClosestStandardTokenTypeForInternalType(LessTokenMaker.INTERNAL_CSS_CHAR));
+		Assertions.assertEquals(TokenTypes.COMMENT_MULTILINE,
+			tm.getClosestStandardTokenTypeForInternalType(LessTokenMaker.INTERNAL_CSS_MLC));
+		Assertions.assertEquals(TokenTypes.IDENTIFIER,
+			tm.getClosestStandardTokenTypeForInternalType(TokenTypes.IDENTIFIER));
 	}
 
 

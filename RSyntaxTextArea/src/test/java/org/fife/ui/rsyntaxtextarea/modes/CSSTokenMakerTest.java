@@ -73,29 +73,6 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	/**
-	 * Verifies that all tokens in an array have a specific token type with "less"
-	 * syntax highlighting enabled.
-	 *
-	 * @param expectedType The expected token type.
-	 * @param initialTokenType The initial token type.
-	 * @param tokens The tokens.
-	 */
-	private void assertAllTokensOfTypeLessMode(int expectedType, int initialTokenType,
-										 String... tokens) {
-
-		for (String token : tokens) {
-			Segment segment = createSegment(token);
-			CSSTokenMaker tm = (CSSTokenMaker)createTokenMaker();
-			tm.setHighlightingLess(true);
-			Token t = tm.getTokenList(segment, initialTokenType, 0);
-			Assertions.assertEquals(expectedType, t.getType(),
-				"Token has unexpected type: orig=" + token + ", actual=" + t);
-		}
-
-	}
-
-
-	/**
 	 * Returns a new instance of the <code>TokenMaker</code> to test.
 	 *
 	 * @return The <code>TokenMaker</code> to test.
@@ -312,57 +289,8 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
-	void testCss_lessLineComment_lessEnabled() {
-		assertAllTokensOfTypeLessMode(TokenTypes.COMMENT_EOL,
-			CSS_PREV_TOKEN_TYPE,
-			"//",
-			"// This is a comment"
-		);
-	}
-
-
-	@Test
-	void testCss_lessLineComment_lessEnabled_url() {
-
-
-		String[] eolCommentLiterals = {
-			"// Hello world file://test.txt",
-			"// Hello world ftp://ftp.google.com",
-			"// Hello world https://www.google.com",
-			"// Hello world https://www.google.com",
-			"// Hello world www.google.com"
-		};
-
-		for (String code : eolCommentLiterals) {
-
-			Segment segment = createSegment(code);
-			CSSTokenMaker tm = (CSSTokenMaker)createTokenMaker();
-			tm.setHighlightingLess(true);
-
-				Token token = tm.getTokenList(segment, CSS_PREV_TOKEN_TYPE, 0);
-			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
-
-			token = token.getNextToken();
-			Assertions.assertTrue(token.isHyperlink());
-			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
-
-		}
-	}
-
-
-	@Test
 	void testCss_lessVar_noLess() {
 		assertAllTokensOfType(TokenTypes.REGEX,
-			CSS_PREV_TOKEN_TYPE,
-			"@something",
-			"@something-else"
-		);
-	}
-
-
-	@Test
-	void testCss_lessVar_lessEnabled() {
-		assertAllTokensOfTypeLessMode(TokenTypes.VARIABLE,
 			CSS_PREV_TOKEN_TYPE,
 			"@something",
 			"@something-else"
@@ -456,44 +384,6 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			"*_",
 			"foo9"
 		);
-	}
-
-
-	@Test
-	void testCss_propertyBlock_property_less_lineComment() {
-		assertAllTokensOfTypeLessMode(TokenTypes.COMMENT_EOL,
-			CSS_PROPERTY_PREV_TOKEN_TYPE,
-			"// Hello world"
-		);
-	}
-
-
-	@Test
-	void testCss_propertyBlock_property_lessLineComment_lessEnabled_url() {
-
-
-		String[] eolCommentLiterals = {
-			"// Hello world file://test.txt",
-			"// Hello world ftp://ftp.google.com",
-			"// Hello world https://www.google.com",
-			"// Hello world https://www.google.com",
-			"// Hello world www.google.com"
-		};
-
-		for (String code : eolCommentLiterals) {
-
-			Segment segment = createSegment(code);
-			CSSTokenMaker tm = (CSSTokenMaker)createTokenMaker();
-			tm.setHighlightingLess(true);
-
-			Token token = tm.getTokenList(segment, CSS_PROPERTY_PREV_TOKEN_TYPE, 0);
-			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
-
-			token = token.getNextToken();
-			Assertions.assertTrue(token.isHyperlink());
-			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
-
-		}
 	}
 
 
@@ -604,54 +494,6 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
-	void testCss_propertyBlock_value_less_lineComment() {
-		assertAllTokensOfTypeLessMode(TokenTypes.COMMENT_EOL,
-			CSS_VALUE_PREV_TOKEN_TYPE,
-			"// Hello world"
-		);
-	}
-
-
-	@Test
-	void testCss_propertyBlock_value_lessLineComment_lessEnabled_url() {
-
-
-		String[] eolCommentLiterals = {
-			"// Hello world file://test.txt",
-			"// Hello world ftp://ftp.google.com",
-			"// Hello world https://www.google.com",
-			"// Hello world https://www.google.com",
-			"// Hello world www.google.com"
-		};
-
-		for (String code : eolCommentLiterals) {
-
-			Segment segment = createSegment(code);
-			CSSTokenMaker tm = (CSSTokenMaker)createTokenMaker();
-			tm.setHighlightingLess(true);
-
-			Token token = tm.getTokenList(segment, CSS_VALUE_PREV_TOKEN_TYPE, 0);
-			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
-
-			token = token.getNextToken();
-			Assertions.assertTrue(token.isHyperlink());
-			Assertions.assertEquals(TokenTypes.COMMENT_EOL, token.getType());
-
-		}
-	}
-
-
-	@Test
-	void testCss_propertyBlock_value_less_lessVar() {
-		assertAllTokensOfTypeLessMode(TokenTypes.VARIABLE,
-			CSS_VALUE_PREV_TOKEN_TYPE,
-			"@foo",
-			"@foo-bar"
-		);
-	}
-
-
-	@Test
 	void testCss_propertyBlock_value_operators() {
 		assertAllTokensOfType(TokenTypes.OPERATOR,
 			CSS_VALUE_PREV_TOKEN_TYPE,
@@ -741,31 +583,6 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 			Assertions.assertTrue(t.is(TokenTypes.RESERVED_WORD, expected), "Unexpected token: " + t);
 			assertNextLineType(CSS_PROPERTY_PREV_TOKEN_TYPE, line,
 				line.endsWith("}") ? TokenTypes.NULL : CSS_PROPERTY_PREV_TOKEN_TYPE);
-		}
-	}
-
-
-	@Test
-	void testCss_property_lessNestedSelectorWithPseudo_less() {
-
-		String[] tokens = {
-			"foo:root",
-			"foo:nth-child",
-			"foo:nth-last-child",
-			"foo:nth-of-type",
-			"foo:nth-last-of-type",
-			"foo:before",
-			"foo:after",
-			"foo:not",
-		};
-		CSSTokenMaker tm = (CSSTokenMaker)createTokenMaker();
-		tm.setHighlightingLess(true);
-
-		for (String code: tokens) {
-			Segment segment = createSegment(code);
-			Token t = tm.getTokenList(segment, CSSTokenMaker.INTERNAL_CSS_PROPERTY, 0);
-			Assertions.assertEquals(TokenTypes.RESERVED_WORD, t.getType(),
-				"Token not a reserved word: " + t);
 		}
 	}
 
@@ -936,6 +753,23 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 		assertAllLinesEndInState(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, CSS_STRING_PREV_TOKEN_TYPE, CSS_STRING_PREV_TOKEN_TYPE,
 			"still continued \\"
 		);
+	}
+
+
+	@Test
+	@SuppressWarnings("deprecation")
+	void testSetHighlightingLess() {
+
+		CSSTokenMaker tm = new CSSTokenMaker();
+		Assertions.assertEquals(TokenTypes.REGEX, tm.getTokenList(createSegment("@foo"), CSS_PREV_TOKEN_TYPE, 0).getType());
+
+		tm.setHighlightingLess(true);
+		Assertions.assertEquals(TokenTypes.VARIABLE, tm.getTokenList(createSegment("@foo"), CSS_PREV_TOKEN_TYPE, 0).getType());
+		Assertions.assertEquals(CSSTokenMaker.INTERNAL_CSS_PROPERTY,
+			tm.getLastTokenTypeOnLine(createSegment("a { // comment"), CSS_PREV_TOKEN_TYPE));
+
+		tm.setHighlightingLess(false);
+		Assertions.assertEquals(TokenTypes.REGEX, tm.getTokenList(createSegment("@foo"), CSS_PREV_TOKEN_TYPE, 0).getType());
 	}
 
 

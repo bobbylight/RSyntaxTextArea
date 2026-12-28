@@ -1,14 +1,13 @@
 /*
- * Macros for CSS embedded in another language, such as in HTML's <style> tags.
- * Included by the HTML, JSP, PHP and Handlebars specs; css-rules.inc has the
- * rules that use them.  CSSTokenMaker.flex, which also handles Less, has its
- * own.
+ * Macros for CSS, shared by the CSS and Less specs and the specs for languages
+ * that CSS can be embedded in: HTML, JSP, PHP and Handlebars.  The rules that
+ * use them are in css-selector-rules.inc and css-rules.inc.
  *
  * The including spec must define Digit and LetterOrUnderscoreOrDash.
  */
 CSS_SelectorPiece			= (("*"|"."|{LetterOrUnderscoreOrDash})({LetterOrUnderscoreOrDash}|"."|{Digit})*)
 CSS_PseudoClass				= (":"("root"|"nth-child"|"nth-last-child"|"nth-of-type"|"nth-last-of-type"|"first-child"|"last-child"|"first-of-type"|"last-of-type"|"only-child"|"only-of-type"|"empty"|"link"|"visited"|"active"|"hover"|"focus"|"target"|"lang"|"enabled"|"disabled"|"checked"|":first-line"|":first-letter"|":before"|":after"|"not"))
-CSS_AtKeyword				= ("@"{CSS_SelectorPiece})
+CSS_AtKeyword				= ("@"{LetterOrUnderscoreOrDash}({LetterOrUnderscoreOrDash}|"."|{Digit})*)
 CSS_Id						= ("#"{CSS_SelectorPiece})
 CSS_Separator				= ([;\(\)\[\]])
 CSS_MlcStart				= "/*"
