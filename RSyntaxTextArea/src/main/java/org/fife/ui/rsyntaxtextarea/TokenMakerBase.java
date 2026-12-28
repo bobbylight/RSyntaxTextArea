@@ -224,8 +224,8 @@ public abstract class TokenMakerBase implements TokenMaker {
 	 * Implementations call this first, so a line that still ends in one or
 	 * more newlines or carriage returns gets the same tokens as for the line
 	 * without them.  The first time this happens for an instance, a warning is
-	 * logged.  Line terminators elsewhere in the text aren't removed; such
-	 * text isn't supported.
+	 * logged.  Line terminators elsewhere in the text aren't removed, and
+	 * newlines there aren't supported.
 	 *
 	 * @param text The text passed to {@code getTokenList()}.
 	 * @return {@code text} itself if it doesn't end with a line terminator,

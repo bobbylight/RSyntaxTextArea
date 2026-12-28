@@ -182,7 +182,7 @@ import org.fife.ui.rsyntaxtextarea.TokenImpl;
 /* Lexical states */
 %state BLOCK_COMMENT
 
-LineTerminator = (\n|\r|\r\n)
+LineTerminator = (\n)
 WhiteSpace = [ \t\f]
 Letter = [a-zA-Z]
 Digit = [0-9]
