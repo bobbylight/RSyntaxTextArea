@@ -223,9 +223,10 @@ public abstract class TokenMakerBase implements TokenMaker {
 	 * <p>
 	 * Implementations call this first, so a line that still ends in one or
 	 * more newlines or carriage returns gets the same tokens as for the line
-	 * without them.  The first time this happens for an instance, a warning is
-	 * logged.  Line terminators elsewhere in the text aren't removed, and
-	 * newlines there aren't supported.
+	 * without them.  The first time an instance is passed a line that still
+	 * ends in a newline, a warning is logged, since the caller should remove
+	 * it.  Line terminators elsewhere in the text aren't removed, and newlines
+	 * there aren't supported.
 	 *
 	 * @param text The text passed to {@code getTokenList()}.
 	 * @return {@code text} itself if it doesn't end with a line terminator,
@@ -236,11 +237,13 @@ public abstract class TokenMakerBase implements TokenMaker {
 
 		int count = text.count;
 		int end = count;
+		boolean newlineFound = false;
 		while (count > 0) {
 			char ch = text.array[text.offset + count - 1];
 			if (ch != '\n' && ch != '\r') {
 				break;
 			}
+			newlineFound |= ch == '\n';
 			count--;
 		}
 
@@ -248,11 +251,11 @@ public abstract class TokenMakerBase implements TokenMaker {
 			return text;
 		}
 
-		if (!loggedTrailingNewline) {
+		if (newlineFound && !loggedTrailingNewline) {
 			loggedTrailingNewline = true;
 			LOGGER.log(System.Logger.Level.WARNING, () -> getClass().getName() +
-				".getTokenList() was passed text ending in a newline.  Trailing line terminators " +
-				"are ignored; pass a single line of text without its line terminator.");
+				".getTokenList() was passed text ending in a newline.  Trailing newlines " +
+				"are ignored; pass a single line of text without its newline.");
 		}
 
 		return new Segment(text.array, text.offset, count);

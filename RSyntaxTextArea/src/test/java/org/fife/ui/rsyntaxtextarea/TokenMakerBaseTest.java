@@ -135,6 +135,13 @@ class TokenMakerBaseTest {
 			new TestTokenMaker().stripTrailingNewlines(segment("foo\n", 0, 4));
 			Assertions.assertEquals(2, records.size());
 
+			// Lines in a document can end in a carriage return, so that isn't logged
+			tm = new TestTokenMaker();
+			tm.stripTrailingNewlines(segment("foo\r", 0, 4));
+			Assertions.assertEquals(2, records.size());
+			tm.stripTrailingNewlines(segment("foo\r\n", 0, 5));
+			Assertions.assertEquals(3, records.size());
+
 		} finally {
 			logger.removeHandler(handler);
 		}
