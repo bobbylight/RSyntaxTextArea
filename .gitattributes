@@ -9,6 +9,5 @@ RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/*TokenMaker.java
 # until you do.
 RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/AbstractMarkupTokenMaker.java linguist-generated=false
 RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/JshintrcTokenMaker.java linguist-generated=false
-RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/LessTokenMaker.java linguist-generated=false
 RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/UnixShellTokenMaker.java linguist-generated=false
 RSyntaxTextArea/src/main/java/org/fife/ui/rsyntaxtextarea/modes/WindowsBatchTokenMaker.java linguist-generated=false
