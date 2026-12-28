@@ -231,6 +231,8 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 			JSPTokenMaker.LANG_INDEX_CSS));
 		Assertions.assertTrue(tm.getCurlyBracesDenoteCodeBlocks(
 			JSPTokenMaker.LANG_INDEX_JS));
+		Assertions.assertTrue(tm.getCurlyBracesDenoteCodeBlocks(
+			JSPTokenMaker.LANG_INDEX_JAVA));
 	}
 
 
@@ -250,6 +252,15 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 			JSPTokenMaker.LANG_INDEX_CSS);
 		Assertions.assertEquals("/*", startAndEnd[0]);
 		Assertions.assertEquals("*/", startAndEnd[1]);
+	}
+
+
+	@Test
+	void testCommon_getLineCommentStartAndEnd_java() {
+		String[] startAndEnd = createTokenMaker().getLineCommentStartAndEnd(
+			JSPTokenMaker.LANG_INDEX_JAVA);
+		Assertions.assertEquals("//", startAndEnd[0]);
+		Assertions.assertNull(startAndEnd[1]);
 	}
 
 
@@ -373,11 +384,10 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 
 	@Test
-	void testCommon_isIdentifierChar() {
+	void testCommon_isIdentifierChar_htmlAndCss() {
 		TokenMaker tm = createTokenMaker();
 
-		// All sub-languages support the same identifier chars
-		for (int i = 0; i < 2; i++) {
+		for (int i : new int[] { JSPTokenMaker.LANG_INDEX_DEFAULT, JSPTokenMaker.LANG_INDEX_CSS }) {
 
 			// letters
 			for (int ch = 'A'; ch <= 'Z'; ch++) {
@@ -391,6 +401,30 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 			Assertions.assertTrue(tm.isIdentifierChar(i, '.'));
 
 			// Other stuff isn't identifier chars
+			Assertions.assertFalse(tm.isIdentifierChar(i, '%'));
+		}
+	}
+
+
+	@Test
+	void testCommon_isIdentifierChar_jsAndJava() {
+		TokenMaker tm = createTokenMaker();
+
+		for (int i : new int[] { JSPTokenMaker.LANG_INDEX_JS, JSPTokenMaker.LANG_INDEX_JAVA }) {
+
+			// letters
+			for (int ch = 'A'; ch <= 'Z'; ch++) {
+				Assertions.assertTrue(tm.isIdentifierChar(i, (char)ch));
+				Assertions.assertTrue(tm.isIdentifierChar(i, (char)(ch+('a'-'A'))));
+			}
+
+			// some other chars
+			Assertions.assertTrue(tm.isIdentifierChar(i, '$'));
+			Assertions.assertTrue(tm.isIdentifierChar(i, '_'));
+
+			// Other stuff isn't identifier chars
+			Assertions.assertFalse(tm.isIdentifierChar(i, '-'));
+			Assertions.assertFalse(tm.isIdentifierChar(i, '.'));
 			Assertions.assertFalse(tm.isIdentifierChar(i, '%'));
 		}
 	}
@@ -1891,4 +1925,55 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 	}
 
 
+	/**
+	 * Java has its own language index.  Its delimiters, and whatever follows
+	 * it, have that of the surrounding language.
+	 */
+	@Test
+	void testJava_languageIndex() {
+		Assertions.assertEquals("0:< 0:p 0:> 0:<% 3:x 0:%> 0:y",
+			describeLanguageIndexes(TokenTypes.NULL, "<p><% x %>y"));
+		Assertions.assertEquals("0:< 0:p 0:a 0:= 0:\" 0:<%= 3:x 0:%> 0:\" 0:>",
+			describeLanguageIndexes(TokenTypes.NULL, "<p a=\"<%= x %>\">"));
+		Assertions.assertEquals("1:<%= 3:x 1:%> 1:y",
+			describeLanguageIndexes(JS_PREV_TOKEN_TYPE, "<%= x %>y"));
+	}
+
+
+	@Test
+	void testJava_languageIndex_continuedOnNextLine() {
+
+		String[] openers = { "<% x", "<% /* x", "<% /** x", "<% // x" };
+		String[] closers = { "x %>y", "x */ %>y", "x */ %>y", "x %>y" };
+
+		for (int i = 0; i < openers.length; i++) {
+			for (int initial : new int[] { TokenTypes.NULL, JS_PREV_TOKEN_TYPE }) {
+
+				int outer = initial == TokenTypes.NULL ? 0 : JSPTokenMaker.LANG_INDEX_JS;
+				int state = createTokenMaker().getLastTokenTypeOnLine(createSegment(openers[i]), initial);
+				// An intermediate line doesn't lose the outer language
+				state = createTokenMaker().getLastTokenTypeOnLine(createSegment("foo"), state);
+
+				String actual = describeLanguageIndexes(state, closers[i]);
+				Assertions.assertTrue(actual.startsWith("3:x"), actual);
+				Assertions.assertTrue(actual.endsWith(" " + outer + ":%> " + outer + ":y"), actual);
+			}
+		}
+	}
+
+
+	/**
+	 * Returns the language indexes and lexemes of a line's paintable tokens, ignoring
+	 * whitespace.
+	 */
+	private String describeLanguageIndexes(int initialTokenType, String code) {
+		StringBuilder sb = new StringBuilder();
+		Token t = createTokenMaker().getTokenList(createSegment(code), initialTokenType, 0);
+		for (; t != null && t.isPaintable(); t = t.getNextToken()) {
+			if (!t.isWhitespace()) {
+				sb.append(t.getLanguageIndex()).append(':').append(t.getLexeme()).append(' ');
+			}
+		}
+		return sb.toString().trim();
+	}
 }
