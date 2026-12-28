@@ -216,12 +216,16 @@ public abstract class TokenMakerBase implements TokenMaker {
 	/**
 	 * Returns text without any trailing line terminator characters.
 	 * {@link #getTokenList(Segment, int, int)} expects a single line of text
-	 * without its line terminator, which is what {@code RSyntaxDocument}
-	 * passes.  Implementations call this first, so a caller passing a line
-	 * that still ends in one or more newlines or carriage returns gets the
-	 * same tokens as for the line without them.  The first time this happens
-	 * for an instance, a warning is logged.  Line terminators elsewhere in
-	 * the text aren't removed; such text isn't supported.
+	 * without its line terminator.  {@code RSyntaxDocument} passes lines
+	 * without their newline, but Swing documents only treat <code>\n</code> as
+	 * a line terminator, so if text containing <code>\r\n</code> was added to
+	 * the document, its lines still end in a carriage return.
+	 * <p>
+	 * Implementations call this first, so a line that still ends in one or
+	 * more newlines or carriage returns gets the same tokens as for the line
+	 * without them.  The first time this happens for an instance, a warning is
+	 * logged.  Line terminators elsewhere in the text aren't removed; such
+	 * text isn't supported.
 	 *
 	 * @param text The text passed to {@code getTokenList()}.
 	 * @return {@code text} itself if it doesn't end with a line terminator,
