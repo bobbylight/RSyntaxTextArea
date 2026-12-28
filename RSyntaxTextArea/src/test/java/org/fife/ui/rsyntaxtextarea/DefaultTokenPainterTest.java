@@ -104,6 +104,7 @@ class DefaultTokenPainterTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	@SuppressWarnings("deprecation")
 	void testPaint_6args_matches_7args_with_0_clipStart() {
 		char[] chars = "\t".toCharArray();
 		Token t = new TokenImpl(chars, 0, chars.length - 1, 0, TokenTypes.WHITESPACE, 0);
@@ -116,6 +117,7 @@ class DefaultTokenPainterTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	@SuppressWarnings("deprecation")
 	void testPaint_7args_matches_8args_with_0_clipStart() {
 		char[] chars = "\t".toCharArray();
 		Token t = new TokenImpl(chars, 0, chars.length - 1, 0, TokenTypes.WHITESPACE, 0);
@@ -169,6 +171,7 @@ class DefaultTokenPainterTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	@SuppressWarnings("deprecation")
 	void testPaintSelected_noClipStart() {
 		char[] chars = "foobar".toCharArray();
 		Token t = new TokenImpl(chars, 0, chars.length - 1, 0, TokenTypes.IDENTIFIER, 0);

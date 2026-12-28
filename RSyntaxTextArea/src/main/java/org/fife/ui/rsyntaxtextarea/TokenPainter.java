@@ -44,7 +44,11 @@ public interface TokenPainter {
 	 * @param host The text area this token is in.
 	 * @param e How to expand tabs.
 	 * @return The x-coordinate representing the end of the painted text.
+	 * @deprecated Use {@link #paint(Token, Graphics2D, float, float,
+	 *             RSyntaxTextArea, TabExpander, float, boolean)} instead.  This
+	 *             will be removed in 5.0.
 	 */
+	@Deprecated(since = "4.2.0")
 	float paint(Token token, Graphics2D g, float x, float y,
 						RSyntaxTextArea host, TabExpander e);
 
@@ -62,7 +66,11 @@ public interface TokenPainter {
 	 *        painting.  This optimizes painting by allowing us to not paint
 	 *        when this token is "to the left" of the clip rectangle.
 	 * @return The x-coordinate representing the end of the painted text.
+	 * @deprecated Use {@link #paint(Token, Graphics2D, float, float,
+	 *             RSyntaxTextArea, TabExpander, float, boolean)} instead.  This
+	 *             will be removed in 5.0.
 	 */
+	@Deprecated(since = "4.2.0")
 	float paint(Token token, Graphics2D g, float x, float y,
 			RSyntaxTextArea host, TabExpander e, float clipStart);
 
@@ -79,7 +87,9 @@ public interface TokenPainter {
 	 * @param clipStart The left boundary of the clip rectangle in which we're
 	 *        painting.  This optimizes painting by allowing us to not paint
 	 *        when this token is "to the left" of the clip rectangle.
-	 * @param paintBG Whether to paint the background.
+	 * @param paintBG Whether to paint the background.  Text areas always pass
+	 *        {@code false}, since they paint token backgrounds separately,
+	 *        before any highlights.
 	 * @return The x-coordinate representing the end of the painted text.
 	 */
 	float paint(Token token, Graphics2D g, float x, float y,
@@ -100,7 +110,11 @@ public interface TokenPainter {
 	 * @param e How to expand tabs.
 	 * @param useSTC Whether to use the text area's "selected text color."
 	 * @return The x-coordinate representing the end of the painted text.
+	 * @deprecated Use {@link #paintSelected(Token, Graphics2D, float, float,
+	 *             RSyntaxTextArea, TabExpander, float, boolean)} instead.  This
+	 *             will be removed in 5.0.
 	 */
+	@Deprecated(since = "4.2.0")
 	float paintSelected(Token token, Graphics2D g, float x, float y,
 			RSyntaxTextArea host, TabExpander e, boolean useSTC);
 

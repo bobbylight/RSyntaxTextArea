@@ -40,4 +40,16 @@ public class SwingRunnerExtension implements InvocationInterceptor {
 			throw t;
 		}
 	}
+
+
+	/**
+	 * Handles parameterized and repeated tests, which JUnit doesn't pass to
+	 * {@code interceptTestMethod()}.
+	 */
+	@Override
+	public void interceptTestTemplateMethod(InvocationInterceptor.Invocation<Void> invocation,
+									ReflectiveInvocationContext<Method> invocationContext,
+									ExtensionContext extensionContext) throws Throwable {
+		interceptTestMethod(invocation, invocationContext, extensionContext);
+	}
 }

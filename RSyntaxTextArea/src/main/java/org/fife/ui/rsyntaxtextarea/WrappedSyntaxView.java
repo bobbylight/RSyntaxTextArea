@@ -448,11 +448,16 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				continue;
 			}
 
+			// Paint token backgrounds first, so they don't cover highlights
+			if (host.getPaintTokenBackgrounds(line, y)) {
+				SyntaxView.paintTokenBackgrounds(painter, token, p, g, x, y,
+					host, this, r.x, Float.MAX_VALUE);
+			}
+
 			h.paintLayeredHighlights(g, p0,p, r, host, this);
 
 			while (token!=null && token.isPaintable() && token.getEndOffset()-1<p) {//<=p) {
-				boolean paintBG = host.getPaintTokenBackgrounds(line, y);
-				x = painter.paint(token, g, x,y, host, this, 0, paintBG);
+				x = painter.paint(token, g, x,y, host, this, 0, false);
 				token = token.getNextToken();
 			}
 
@@ -461,8 +466,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				tempToken.set(drawSeg.array, tokenOffset-start, p-1-start,
 						tokenOffset, token.getType());
 				tempToken.setLanguageIndex(token.getLanguageIndex());
-				boolean paintBG = host.getPaintTokenBackgrounds(line, y);
-				painter.paint(tempToken, g, x,y, host, this, 0, paintBG);
+				painter.paint(tempToken, g, x,y, host, this, 0, false);
 				tempToken.copyFrom(token);
 				tempToken.makeStartAt(p);
 				token = new TokenImpl(tempToken);
@@ -600,10 +604,15 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				continue;
 			}
 
+			// Paint token backgrounds first, so they don't cover highlights
+			SyntaxView.paintTokenBackgrounds(painter, token, p, g, x, y,
+				host, this, r.x, Float.MAX_VALUE);
+
 			h.paintLayeredHighlights(g, p0,p, r, host, this);
 
 			while (token!=null && token.isPaintable() && token.getEndOffset()-1<p) {//<=p) {
-				x = SyntaxView.drawTokenWithSelection(painter, token, g, x, y, selStart, selEnd, host, this, 0);
+				x = SyntaxView.drawTokenWithSelection(painter, token, g, x, y, selStart, selEnd,
+					host, this, 0, false);
 				token = token.getNextToken();
 			}
 
@@ -622,7 +631,7 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 					if (selStart>token.getOffset()) {
 						tempToken.copyFrom(token);
 						tempToken.textCount = selStart - tempToken.getOffset();
-						x = painter.paint(tempToken,g,x,y,host, this);
+						x = painter.paint(tempToken,g,x,y,host, this, 0, false);
 						tempToken.textCount = token.length();
 						tempToken.makeStartAt(selStart);
 						// Clone required since token and tempToken must be
@@ -632,18 +641,17 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 
 					int selCount = Math.min(token.length(), selEnd-token.getOffset());
 					if (selCount==token.length()) {
-						x = painter.paintSelected(token, g, x,y, host, this,
-								useSTC);
+						x = painter.paintSelected(token, g, x,y, host, this, 0, useSTC);
 					}
 					else {
 						tempToken.copyFrom(token);
 						tempToken.textCount = selCount;
 						x = painter.paintSelected(tempToken, g, x,y, host,
-								this, useSTC);
+								this, 0, useSTC);
 						tempToken.textCount = token.length();
 						tempToken.makeStartAt(token.getOffset() + selCount);
 						token = tempToken;
-						x = painter.paint(token, g, x,y, host, this);
+						x = painter.paint(token, g, x,y, host, this, 0, false);
 					}
 
 				}
@@ -652,23 +660,22 @@ public class WrappedSyntaxView extends BoxView implements TabExpander,
 				else if (token.containsPosition(selEnd)) {
 					tempToken.copyFrom(token);
 					tempToken.textCount = selEnd - tempToken.getOffset();
-					x = painter.paintSelected(tempToken, g, x,y, host, this,
-							useSTC);
+					x = painter.paintSelected(tempToken, g, x,y, host, this, 0, useSTC);
 					tempToken.textCount = token.length();
 					tempToken.makeStartAt(selEnd);
 					token = tempToken;
-					x = painter.paint(token, g, x,y, host, this);
+					x = painter.paint(token, g, x,y, host, this, 0, false);
 				}
 
 				// This token is entirely selected
 				else if (token.getOffset()>=selStart &&
 						token.getEndOffset()<=selEnd) {
-					x = painter.paintSelected(token, g, x,y, host, this,useSTC);
+					x = painter.paintSelected(token, g, x,y, host, this, 0, useSTC);
 				}
 
 				// This token is entirely unselected
 				else {
-					x = painter.paint(token, g, x,y, host, this);
+					x = painter.paint(token, g, x,y, host, this, 0, false);
 				}
 
 				token = new TokenImpl(orig);

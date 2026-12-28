@@ -5,14 +5,21 @@
 package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import javax.swing.*;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Position;
 
 import org.fife.ui.SwingRunnerExtension;
+import org.fife.ui.rtextarea.SearchContext;
+import org.fife.ui.rtextarea.SearchEngine;
+import org.fife.ui.rtextarea.SmartHighlightPainter;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 
 
 /**
@@ -465,5 +472,149 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 			tokenListCount++;
 			return super.getTokenListForLine(line);
 		}
+	}
+
+	private static final Color HIGHLIGHT = new Color(250, 3, 200);
+	private static final Color SECONDARY_BG = new Color(1, 200, 250);
+
+
+	/**
+	 * Creates an HTML text area whose embedded JS has a background color.
+	 */
+	private static RSyntaxTextArea createSecondaryLanguageTextArea(boolean wrap, String js) {
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_HTML,
+			"<script>\n" + js + "\n</script>");
+		textArea.setMarkOccurrences(false);
+		textArea.setLineWrap(wrap);
+		textArea.setHighlightSecondaryLanguages(true);
+		textArea.setSecondaryLanguageBackground(1, SECONDARY_BG);
+		textArea.setBounds(0, 0, 300, 200);
+		textArea.setCaretPosition(0);
+		return textArea;
+	}
+
+
+	private static void markOccurrence(RSyntaxTextArea textArea, String text)
+			throws BadLocationException {
+		int start = textArea.getText().indexOf(text);
+		((RSyntaxTextAreaHighlighter)textArea.getHighlighter()).addMarkedOccurrenceHighlight(
+			start, start + text.length(), new SmartHighlightPainter(HIGHLIGHT));
+	}
+
+
+	private static BufferedImage paintToImage(RSyntaxTextArea textArea) {
+		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(),
+			BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = image.createGraphics();
+		try {
+			g.setClip(0, 0, image.getWidth(), image.getHeight());
+			textArea.paint(g);
+		} finally {
+			g.dispose();
+		}
+		return image;
+	}
+
+
+	private static int countPixels(BufferedImage image, Color color) {
+		int count = 0;
+		for (int y = 0; y < image.getHeight(); y++) {
+			for (int x = 0; x < image.getWidth(); x++) {
+				if (image.getRGB(x, y) == color.getRGB()) {
+					count++;
+				}
+			}
+		}
+		return count;
+	}
+
+
+	/**
+	 * Asserts a highlight is as visible with secondary language backgrounds
+	 * painted as it is without them.
+	 */
+	private static void assertHighlightNotCovered(RSyntaxTextArea textArea) {
+		BufferedImage withBG = paintToImage(textArea);
+		textArea.setHighlightSecondaryLanguages(false);
+		int expected = countPixels(paintToImage(textArea), HIGHLIGHT);
+		Assertions.assertTrue(expected > 0);
+		Assertions.assertEquals(expected, countPixels(withBG, HIGHLIGHT));
+		Assertions.assertTrue(countPixels(withBG, SECONDARY_BG) > 0);
+	}
+
+
+	@ParameterizedTest
+	@CsvSource({ "false,false", "false,true", "true,false", "true,true" })
+	void testPaint_issue98_markedOccurrenceInSecondaryLanguage(boolean wrap,
+			boolean whitespaceVisible) throws BadLocationException {
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, "var foo = 1;");
+		textArea.setWhitespaceVisible(whitespaceVisible);
+		markOccurrence(textArea, "foo");
+		assertHighlightNotCovered(textArea);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue98_markedOccurrenceInSecondaryLanguage_lineHasSelection(boolean wrap)
+			throws BadLocationException {
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, "var foo = 1;");
+		markOccurrence(textArea, "foo");
+		int selStart = textArea.getText().indexOf("= 1");
+		textArea.select(selStart, selStart + 3);
+		assertHighlightNotCovered(textArea);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue98_markAllInSecondaryLanguage(boolean wrap) {
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, "var foo = 1;");
+		textArea.setMarkAllHighlightColor(HIGHLIGHT);
+		SearchEngine.markAll(textArea, new SearchContext("foo"));
+		assertHighlightNotCovered(textArea);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue98_occurrenceSplitAcrossWrappedRows(boolean selection)
+			throws BadLocationException {
+		String longWord = "abcdefghijklmnopqrstuvwxyz".repeat(4);
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(true, longWord + " = 1;");
+		textArea.setBounds(0, 0, 200, 300);
+		markOccurrence(textArea, longWord);
+		if (selection) {
+			int selStart = textArea.getText().indexOf("= 1");
+			textArea.select(selStart, selStart + 3);
+		}
+		assertHighlightNotCovered(textArea);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_selectionPaintedOverSecondaryLanguageBackground(boolean wrap) {
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, "var foo = 1;");
+		textArea.setSelectionColor(HIGHLIGHT);
+		int selStart = textArea.getText().indexOf("foo");
+		textArea.select(selStart, selStart + 3);
+		textArea.getCaret().setSelectionVisible(true);
+		assertHighlightNotCovered(textArea);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_matchedBracketPaintedOverSecondaryLanguageBackground(boolean wrap) {
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, "(a);");
+		textArea.setAnimateBracketMatching(false);
+		textArea.setHighlightCurrentLine(false);
+		textArea.setMatchedBracketBGColor(HIGHLIGHT);
+		textArea.setCaretPosition(textArea.getText().indexOf("(a)") + 1);
+		textArea.getCaret().setVisible(false);
+		textArea.doBracketMatching();
+		Assertions.assertNotNull(textArea.getMatchRectangle());
+		assertHighlightNotCovered(textArea);
 	}
 }

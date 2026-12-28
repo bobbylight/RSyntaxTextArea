@@ -165,7 +165,8 @@ public class SyntaxView extends View implements TabExpander,
 	 * Draws the passed-in text using syntax highlighting for the current
 	 * language.  It is assumed that the entire line is either not in a
 	 * selected region, or painting with a selection-foreground color is turned
-	 * off.
+	 * off.  Token backgrounds are not painted; see
+	 * {@link #paintTokenBackgrounds}.
 	 *
 	 * @param painter The painter to render the tokens.
 	 * @param token The list of tokens to draw.
@@ -175,14 +176,13 @@ public class SyntaxView extends View implements TabExpander,
 	 * @return The x-coordinate representing the end of the painted text.
 	 */
 	private float drawLine(TokenPainter painter, Token token, Graphics2D g,
-			float x, float y, int line) {
+			float x, float y) {
 
 		float nextX = x;	// The x-value at the end of our text.
-		boolean paintBG = host.getPaintTokenBackgrounds(line, y);
 
 		while (token!=null && token.isPaintable() && nextX<clipEnd) {
 			nextX = painter.paint(token, g, nextX,y, host, this, clipStart,
-					paintBG);
+					false);
 			token = token.getNextToken();
 		}
 
@@ -213,7 +213,8 @@ public class SyntaxView extends View implements TabExpander,
 			Graphics2D g, float x, float y, int selStart, int selEnd) {
 
 		while (token!=null && token.isPaintable() && x<clipEnd) {
-			x = drawTokenWithSelection(painter, token, g, x, y, selStart, selEnd, host, this, clipStart);
+			x = drawTokenWithSelection(painter, token, g, x, y, selStart, selEnd, host, this,
+				clipStart, false);
 			token = token.getNextToken();
 		}
 
@@ -240,16 +241,46 @@ public class SyntaxView extends View implements TabExpander,
 	 * @param e The tab expander.
 	 * @param clipStart Whether to start clipping, or {@code 0} to clip nothing.
 	 * @return The x-coordinate representing the end of the painted text.
+	 * @deprecated This is no longer used by text areas.  It will be removed
+	 *             in 5.0 with no replacement.
 	 */
+	@Deprecated(since = "4.2.0")
 	public static float drawTokenWithSelection(TokenPainter painter, Token token,
 				Graphics2D g, float x, float y, int selStart, int selEnd,
 				RSyntaxTextArea host, TabExpander e, float clipStart) {
+		return drawTokenWithSelection(painter, token, g, x, y, selStart, selEnd,
+			host, e, clipStart, true);
+	}
+
+
+	/**
+	 * Renders a token with some amount of it selected.
+	 *
+	 * @param painter The painter to render the tokens.
+	 * @param token The list of tokens to draw.
+	 * @param g The graphics context in which to draw.
+	 * @param x The x-coordinate at which to draw.
+	 * @param y The y-coordinate at which to draw.
+	 * @param selStart The start of the selection.
+	 * @param selEnd The end of the selection.
+	 * @param host The parent text area.
+	 * @param e The tab expander.
+	 * @param clipStart Whether to start clipping, or {@code 0} to clip nothing.
+	 * @param paintBG Whether to paint the background of the unselected part of
+	 *        the token.
+	 * @return The x-coordinate representing the end of the painted text.
+	 */
+	@SuppressWarnings("checkstyle:ParameterNumber")
+	static float drawTokenWithSelection(TokenPainter painter, Token token,
+				Graphics2D g, float x, float y, int selStart, int selEnd,
+				RSyntaxTextArea host, TabExpander e, float clipStart,
+				boolean paintBG) {
 
 		boolean useSTC = host.getUseSelectedTextColor();
 
 		// The token might be before or after the entire selection
 		if (selEnd <= token.getOffset() || selStart >= token.getEndOffset()) {
-			x = painter.paint(token, g, x,y, host, e, clipStart);
+			x = painter.paint(token, g, x,y, host, e, clipStart, paintBG);
 		}
 
 		// If any part of a token is selected, we'll paint the entire thing multiple
@@ -272,7 +303,7 @@ public class SyntaxView extends View implements TabExpander,
 
 				// Render any chars not selected
 				g.setClip((int)selEndX, origClip.y, origClip.width - (int)(selEndX - origClip.x), origClip.height);
-				x = painter.paint(token, g, x, y, host, e, clipStart);
+				x = painter.paint(token, g, x, y, host, e, clipStart, paintBG);
 
 				g.setClip(origClip);
 			}
@@ -294,7 +325,7 @@ public class SyntaxView extends View implements TabExpander,
 			int unselectedCharCount = Math.min(token.length(), selStart - token.getOffset());
 			float selStartX = painter.nextX(token, unselectedCharCount, tokenX, host, e);
 			g.setClip((int)tokenX, origClip.y, (int)(selStartX - tokenX), origClip.height);
-			painter.paint(token, g, tokenX, y, host, e, clipStart);
+			painter.paint(token, g, tokenX, y, host, e, clipStart, paintBG);
 
 			// Render any chars selected
 			int selectedCharCount = Math.min(token.getEndOffset(), selEnd) - token.getOffset() - unselectedCharCount;
@@ -306,7 +337,7 @@ public class SyntaxView extends View implements TabExpander,
 			// Render any trailing chars unselected
 			if (token.getEndOffset() > selEnd) {
 				g.setClip((int)x, origClip.y, origClip.width - (int)(x - origClip.x), origClip.height);
-				x = painter.paint(token, g, tokenX, y, host, e, clipStart);
+				x = painter.paint(token, g, tokenX, y, host, e, clipStart, paintBG);
 			}
 
 			g.setClip(origClip);
@@ -319,6 +350,76 @@ public class SyntaxView extends View implements TabExpander,
 	@Override
 	public void fontMetricsChanged() {
 		calculateLongestLine();
+	}
+
+
+	/**
+	 * Paints the backgrounds of a line's (or wrapped row's) tokens.  This is
+	 * done before painting highlights such as marked occurrences, since token
+	 * backgrounds are usually opaque and would hide them.  The tokens' text
+	 * should then be painted without backgrounds.
+	 *
+	 * @param painter The painter used to render the tokens.
+	 * @param token The first token to paint.
+	 * @param end The offset at which to stop, exclusive.
+	 * @param g The graphics context in which to paint.
+	 * @param x The x-coordinate of the first token.
+	 * @param y The baseline of the tokens.
+	 * @param host The parent text area.
+	 * @param e The tab expander.
+	 * @param clipStart The left edge of the area to paint.
+	 * @param clipEnd The right edge of the area to paint.
+	 */
+	static void paintTokenBackgrounds(TokenPainter painter, Token token, int end,
+			Graphics2D g, float x, float y, RSyntaxTextArea host, TabExpander e,
+			float clipStart, float clipEnd) {
+
+		DefaultTokenPainter bgPainter = null;
+
+		// Tokens are only measured once one with a background is found, since
+		// most lines don't have any
+		Token unmeasured = token;
+
+		while (token!=null && token.isPaintable() && token.getOffset()<end) {
+
+			Color bg = host.getBackgroundForToken(token);
+			if (bg!=null) {
+
+				while (unmeasured!=token) {
+					x += unmeasured.getWidth(host, e, x);
+					unmeasured = unmeasured.getNextToken();
+				}
+				if (x>=clipEnd) {
+					return;
+				}
+
+				// The last token in a wrapped row may continue on the next row
+				int charCount = Math.min(token.length(), end - token.getOffset());
+				float width = token.getWidthUpTo(charCount, host, e, x);
+
+				if (x+width>=clipStart) {
+					if (bgPainter==null) {
+						bgPainter = painter instanceof DefaultTokenPainter ?
+							(DefaultTokenPainter)painter : new DefaultTokenPainter();
+					}
+					FontMetrics fm = host.getFontMetricsForTokenType(token.getType());
+					bgPainter.paintBackground(x, y, width, fm.getHeight(), g,
+						fm.getAscent(), host, bg);
+
+					// The matched bracket was painted before this background
+					Rectangle match = host.getMatchRectangle();
+					if (token.length()==1 && match!=null && match.x==x) {
+						((RSyntaxTextAreaUI)host.getUI()).paintMatchedBracketImpl(
+							g, host, match);
+					}
+				}
+
+				x += width;
+				unmeasured = token.getNextToken();
+			}
+
+			token = token.getNextToken();
+		}
 	}
 
 
@@ -744,14 +845,22 @@ public class SyntaxView extends View implements TabExpander,
 			//int endOffset = (line==lineCount ? lineElement.getEndOffset()-1 :
 			//							lineElement.getEndOffset()-1);
 			int endOffset = lineElement.getEndOffset()-1; // Why always "-1"?
+			token = document.getTokenListForLine(line);
+			boolean inSelection = selStart!=selEnd && startOffset<selEnd &&
+				endOffset>=selStart;
+
+			// Paint token backgrounds first, so they don't cover highlights
+			if (inSelection || host.getPaintTokenBackgrounds(line, y)) {
+				paintTokenBackgrounds(painter, token, endOffset, g2d, x, y,
+					host, this, clipStart, clipEnd);
+			}
+
 			h.paintLayeredHighlights(g2d, startOffset, endOffset,
 								a, host, this);
 
 			// Paint a line of text.
-			token = document.getTokenListForLine(line);
-			if (selStart==selEnd || startOffset>=selEnd ||
-					endOffset<selStart) {
-				drawLine(painter, token, g2d, x,y, line);
+			if (!inSelection) {
+				drawLine(painter, token, g2d, x,y);
 			}
 			else {
 				drawLineWithSelection(painter,token,g2d, x,y, selStart, selEnd);
