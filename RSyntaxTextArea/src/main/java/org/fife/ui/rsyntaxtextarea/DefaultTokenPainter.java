@@ -8,7 +8,6 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics2D;
-import java.awt.Rectangle;
 import java.awt.geom.Line2D;
 import java.awt.geom.Rectangle2D;
 import javax.swing.text.TabExpander;
@@ -128,6 +127,9 @@ public class DefaultTokenPainter implements TokenPainter {
 		}
 		bgRect.setRect(x,top, width,bgHeight);
 		g.fill(bgRect);
+
+		// Matched brackets are highlighted before any tokens are painted
+		((RSyntaxTextAreaUI)host.getUI()).repaintMatchedBracket(g, bgRect);
 	}
 
 
@@ -178,16 +180,11 @@ public class DefaultTokenPainter implements TokenPainter {
 		}
 
 		nextX = x + SwingUtils.charsWidth(fm, text, flushIndex, flushLen);
-		Rectangle r = host.getMatchRectangle();
 
 		if (flushLen>0 && nextX>=clipStart) {
 			if (bg!=null) {
 				paintBackground(x,y, nextX-x,fm.getHeight(),
 								g, fm.getAscent(), host, bg);
-				if (token.length()==1 && r!=null && r.x==x) {
-					((RSyntaxTextAreaUI)host.getUI()).paintMatchedBracketImpl(
-							g, host, r);
-				}
 			}
 			g.setColor(fg);
 			SwingUtils.drawChars(g, x, y, text, flushIndex, flushLen);

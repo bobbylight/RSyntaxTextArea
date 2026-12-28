@@ -6,7 +6,9 @@ package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.Color;
 import java.awt.Graphics;
+import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.geom.Rectangle2D;
 import java.beans.PropertyChangeEvent;
 import javax.swing.InputMap;
 import javax.swing.JComponent;
@@ -194,6 +196,35 @@ public class RSyntaxTextAreaUI extends RTextAreaUI {
 			g.setColor(rsta.getMatchedBracketBorderColor());
 			g.drawRect(r.x,r.y, r.width,r.height-1);
 		}
+	}
+
+
+	/**
+	 * Paints the parts of any matched bracket highlights that are in an area
+	 * again.  This should be called after painting something over them, such
+	 * as a token's background.
+	 *
+	 * @param g The graphics context.
+	 * @param area The area that was painted over.
+	 */
+	void repaintMatchedBracket(Graphics2D g, Rectangle2D area) {
+		RSyntaxTextArea rsta = (RSyntaxTextArea)textArea;
+		if (isHighlightIn(rsta.getMatchRectangle(), area) ||
+				isHighlightIn(rsta.getDotRectangle(), area)) {
+			Graphics2D g2d = (Graphics2D)g.create();
+			try {
+				g2d.clip(area);
+				paintMatchedBracket(g2d);
+			} finally {
+				g2d.dispose();
+			}
+		}
+	}
+
+
+	private static boolean isHighlightIn(Rectangle r, Rectangle2D area) {
+		// The border is painted one pixel past the right edge
+		return r!=null && area.intersects(r.x, r.y, r.width + 1, r.height);
 	}
 
 
