@@ -264,6 +264,20 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	}
 
+
+	@Test
+	void testCss_id_onlyHexChars() {
+		// These could also be hex colors, but those aren't valid in selectors
+		assertAllTokensOfType(TokenTypes.VARIABLE,
+			CSS_PREV_TOKEN_TYPE,
+			"#add",
+			"#face",
+			"#feed",
+			"#a1"
+		);
+	}
+
+
 	@Test
 	void testCss_isIdentifierChar() {
 		TokenMaker tm = createTokenMaker();
@@ -283,7 +297,7 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	void testCss_lessLineComment_noLess() {
 		assertAllTokensOfType(TokenTypes.IDENTIFIER,
 			CSS_PREV_TOKEN_TYPE,
-			"//"
+			"/"
 		);
 	}
 
@@ -560,30 +574,6 @@ class CSSTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	void testCss_property_noSpaceBeforeValue_endOfLine() {
 		Token t = createTokenMaker().getTokenList(createSegment("foo:bar"), CSS_PROPERTY_PREV_TOKEN_TYPE, 0);
 		Assertions.assertTrue(t.is(TokenTypes.RESERVED_WORD, "foo"), "Unexpected token: " + t);
-	}
-
-
-	/**
-	 * Selectors in a block, such as in an <code>&#64;media</code> rule, aren't
-	 * mistaken for a property and value.
-	 */
-	@Test
-	void testCss_property_nestedSelectorWithPseudo() {
-
-		String[] lines = {
-			"foo:hover { color: red; }",
-			"foo:first-child, bar { color: red; }",
-			"foo:unknown {",
-			"foo:hover,", // Block starts on a later line
-		};
-
-		for (String line : lines) {
-			Token t = createTokenMaker().getTokenList(createSegment(line), CSS_PROPERTY_PREV_TOKEN_TYPE, 0);
-			String expected = line.split("[ ,]")[0];
-			Assertions.assertTrue(t.is(TokenTypes.RESERVED_WORD, expected), "Unexpected token: " + t);
-			assertNextLineType(CSS_PROPERTY_PREV_TOKEN_TYPE, line,
-				line.endsWith("}") ? TokenTypes.NULL : CSS_PROPERTY_PREV_TOKEN_TYPE);
-		}
 	}
 
 

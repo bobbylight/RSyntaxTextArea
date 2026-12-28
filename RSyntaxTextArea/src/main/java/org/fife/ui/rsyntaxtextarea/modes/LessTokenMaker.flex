@@ -91,11 +91,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	public static final int INTERNAL_CSS_MLC				= -(3<<11);
 
-	/**
-	 * The state previous CSS-related state we were in before going into a CSS
-	 * string, multi-line comment, etc.
-	 */
-	private int cssPrevState;
+%include css-code.inc
 
 	/**
 	 * Constructor.  This must be here because JFlex does not generate a
@@ -118,27 +114,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 		}
 		else {
 			addToken(zzMarkedPos,zzMarkedPos, tokenType);
-		}
-	}
-
-
-	/**
-	 * Ends the current line in a CSS lexical state, so the next line starts
-	 * in that state.
-	 *
-	 * @param state The lexical state, such as <code>CSS_VALUE</code>.
-	 */
-	private void addEndTokenForCssState(int state) {
-		switch (state) {
-			case CSS_PROPERTY:
-				addEndToken(INTERNAL_CSS_PROPERTY);
-				break;
-			case CSS_VALUE:
-				addEndToken(INTERNAL_CSS_VALUE);
-				break;
-			default: // Should be CSS
-				addEndToken(INTERNAL_CSS);
-				break;
 		}
 	}
 
@@ -250,7 +225,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 		text = stripTrailingNewlines(text);
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
-		cssPrevState = CSS; // Shouldn't be necessary
+		startCssLine();
 
 		// Start off in the proper state.
 		int state;
@@ -351,10 +326,8 @@ LetterOrUnderscoreOrDash	= ({LetterOrUnderscore}|[\-])
 
 %include css-macros.inc
 
-CSS_AtRule					= ("@"(charset|import|namespace|media|document|page|font-face|keyframes|viewport))
-// Less_NestedSelector includes pseudo-classes for ease of highlighting, even
-// though it is not as detailed as standard CSS selector highlighting.
-Less_NestedSelector			= (({CSS_SelectorPiece}{CSS_PseudoClass}*)|("&"{CSS_SelectorPiece}))
+CSS_AtRule					= ("@"(charset|import|namespace|media|document|page|font-face|keyframes|viewport|supports|container|layer|scope|starting-style))
+Less_Interpolation			= ("@{"[^}\n]*"}")
 Less_LineCommentBegin		= "//"
 
 URLGenDelim				= ([:\/\?#\[\]@])
@@ -377,29 +350,30 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 
 <YYINITIAL> {
 	{CSS_AtRule}			{ addToken(TokenTypes.REGEX); }
-	{CSS_AtKeyword}			{ addToken(TokenTypes.VARIABLE); }
-	{Digit} |
+	{CSS_AtKeyword} |
+	{Less_Interpolation}	{ addToken(TokenTypes.VARIABLE); }
 	{CSS_Hex}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
 	{CSS_Id}				{ addToken(TokenTypes.ANNOTATION); }
 	"}"						{ addToken(TokenTypes.SEPARATOR); }
 	{Less_LineCommentBegin}	{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(LESS_EOL_COMMENT); }
 %include css-selector-rules.inc
-	{CSS_Digits}			{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
+}
+
+<CSS_PROPERTY> {
+	{CSS_AtRule}			{ if (!startNestedCssRule(false)) { addToken(TokenTypes.REGEX); } }
+	{Less_Interpolation}	{ if (!startNestedCssRule(false)) { addToken(TokenTypes.VARIABLE); } }
+	/* If it isn't a nested rule, it's a mixin call. */
+	"."{CSS_SelectorPiece}	{ if (!startNestedCssRule(false)) { addToken(TokenTypes.RESERVED_WORD); } }
+}
+
+<CSS_VALUE> {
+	{Less_Interpolation}	{ addToken(TokenTypes.VARIABLE); }
 }
 
 <CSS_PROPERTY, CSS_VALUE> {
 	{CSS_AtKeyword}			{ addToken(TokenTypes.VARIABLE); }
 	/* This must be before CSS_ValueChar, since "//" is a valid CSS value. */
 	{Less_LineCommentBegin}	{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(LESS_EOL_COMMENT); }
-}
-
-/*
- * Unfortunately, we do not color nested selectors properly.  For uniformity,
- * they're colored the same as CSS_Property.
- */
-<CSS_PROPERTY> {
-	{Less_NestedSelector} |
-	{CSS_Property}":"[\w]+	{ addToken(TokenTypes.RESERVED_WORD); }
 }
 
 %include css-rules.inc

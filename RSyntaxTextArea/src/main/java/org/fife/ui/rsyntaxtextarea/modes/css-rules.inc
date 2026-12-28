@@ -8,27 +8,42 @@
  *   - The states CSS_PROPERTY, CSS_VALUE, CSS_STRING, CSS_CHAR_LITERAL and
  *     CSS_C_STYLE_COMMENT.
  *   - CSS, the state with the rules in css-selector-rules.inc.
- *   - The INTERNAL_CSS* end token types, the fields start and cssPrevState,
- *     addEndToken() and addEndTokenForCssState().
+ *   - The INTERNAL_CSS* end token types, the field start and addEndToken().
+ *   - The code in css-code.inc.
  *
  * To highlight more than CSS in these states, such as PHP tags or Less
  * variables, add rules for them to the including spec.  When two rules match
  * the same text, JFlex uses the first, so rules that should replace one here go
  * before the %include.
  */
+/* Properties, and the starts of nested rules, which the CSS state handles. */
 <CSS_PROPERTY> {
-	{CSS_Property}		{ addToken(TokenTypes.RESERVED_WORD); }
+	{CSS_Property}		{ if (!startNestedCssRule(false)) { addToken(TokenTypes.RESERVED_WORD); } }
+	{CSS_Property}{CSS_PseudoClass}+	{
+						  if (!startNestedCssRule(true)) { // A property and value with no space between them
+							  int nameEnd = zzStartRead;
+							  while (zzBuffer[nameEnd] != ':') {
+								  nameEnd++;
+							  }
+							  yypushback(zzMarkedPos - nameEnd);
+							  addToken(TokenTypes.RESERVED_WORD);
+						  }
+						}
+	{CSS_AtKeyword}		{ if (!startNestedCssRule(false)) { addToken(TokenTypes.REGEX); } }
+	{CSS_Digits} |
+	{CSS_SelectorPiece}	{ if (!startNestedCssRule(false)) { addToken(TokenTypes.IDENTIFIER); } }
 	"{"					{ addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */ }
 	"}"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS); }
-	":"					{ addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE); }
+	":"					{ if (!startNestedCssRule(false)) { addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE); } }
 	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
 	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
-	.					{ /*System.out.println("css_property: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }
+	.					{ if (!startNestedCssRule(false)) { addToken(TokenTypes.IDENTIFIER); } }
 	<<EOF>>				{ addEndToken(INTERNAL_CSS_PROPERTY); return firstToken; }
 }
 
 <CSS_VALUE> {
-	{CSS_ValueChar}+			{ addToken(TokenTypes.IDENTIFIER); }
+	{CSS_AtKeyword} |
+	{CSS_ValueChar}+	{ addToken(TokenTypes.IDENTIFIER); }
 	"!important"		{ addToken(TokenTypes.PREPROCESSOR); }
 	{CSS_Function}		{ int temp = zzMarkedPos - 2;
 						  addToken(zzStartRead, temp, TokenTypes.FUNCTION);

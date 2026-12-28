@@ -272,19 +272,6 @@ class LessTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
-	void testLess_selectorReferencingParentSelector() {
-
-		TokenMaker tm = createTokenMaker();
-
-		String code = "&.extraClass";
-		Segment s = createSegment(code);
-		Token t = tm.getTokenList(s, LessTokenMaker.INTERNAL_CSS_PROPERTY, 0);
-		Assertions.assertTrue(t.is(TokenTypes.RESERVED_WORD, code));
-
-	}
-
-
-	@Test
 	void testLess_lineComment() {
 		assertAllTokensOfType(TokenTypes.COMMENT_EOL,
 			CSS_PREV_TOKEN_TYPE,
@@ -414,26 +401,18 @@ class LessTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
-	void testLess_property_nestedSelectorWithPseudo() {
+	void testLess_property_interpolation() {
+		assertAllTokensOfType(TokenTypes.VARIABLE, LessTokenMaker.INTERNAL_CSS_PROPERTY, "@{name}");
+		assertAllTokensOfType(TokenTypes.VARIABLE, LessTokenMaker.INTERNAL_CSS_VALUE, "@{name}");
+		assertAllTokensOfType(TokenTypes.VARIABLE, CSS_PREV_TOKEN_TYPE, "@{name}");
+	}
 
-		String[] tokens = {
-			"foo:root",
-			"foo:nth-child",
-			"foo:nth-last-child",
-			"foo:nth-of-type",
-			"foo:nth-last-of-type",
-			"foo:before",
-			"foo:after",
-			"foo:not",
-		};
-		TokenMaker tm = createTokenMaker();
 
-		for (String code: tokens) {
-			Segment segment = createSegment(code);
-			Token t = tm.getTokenList(segment, LessTokenMaker.INTERNAL_CSS_PROPERTY, 0);
-			Assertions.assertEquals(TokenTypes.RESERVED_WORD, t.getType(),
-				"Token not a reserved word: " + t);
-		}
+	@Test
+	void testLess_property_mixinCall() {
+		Token t = createTokenMaker().getTokenList(createSegment(".mixin();"), LessTokenMaker.INTERNAL_CSS_PROPERTY, 0);
+		Assertions.assertTrue(t.is(TokenTypes.RESERVED_WORD, ".mixin"), "Unexpected token: " + t);
+		assertNextLineType(LessTokenMaker.INTERNAL_CSS_PROPERTY, ".mixin();", LessTokenMaker.INTERNAL_CSS_PROPERTY);
 	}
 
 
