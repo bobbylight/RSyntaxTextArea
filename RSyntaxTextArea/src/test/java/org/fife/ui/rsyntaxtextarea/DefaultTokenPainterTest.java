@@ -6,6 +6,7 @@ package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
 import java.awt.geom.Rectangle2D;
+import java.awt.image.BufferedImage;
 import javax.swing.text.TabExpander;
 
 import org.fife.ui.SwingRunnerExtension;
@@ -181,5 +182,87 @@ class DefaultTokenPainterTest extends AbstractRSyntaxTextAreaTest {
 		char[] chars = "foobar".toCharArray();
 		Token t = new TokenImpl(chars, 0, chars.length - 1, 0, TokenTypes.IDENTIFIER, 0);
 		new DefaultTokenPainter().paintSelected(t, g2d, 0, 0, textArea, e, 0, false);
+	}
+
+
+	@Test
+	void testPaint_matchedBracketOverTokenBackground_bracketInSameColumnOfNextLine() {
+		// The ")" on each line is in the same column
+		RSyntaxTextArea textArea = createTextAreaWithMatchedBracket("(a)\n b)", 0);
+		BufferedImage image = paint(textArea);
+		assertHighlightedBracket(image, textArea.getMatchRectangle());
+	}
+
+
+	@Test
+	void testPaint_matchedBracketOverTokenBackground_fractionalFontMetrics() {
+		String text = "if (a) x";
+		RSyntaxTextArea textArea = createTextAreaWithMatchedBracket(text, text.indexOf('('));
+		textArea.setFractionalFontMetricsEnabled(true);
+		// Not all offsets are at whole pixels
+		textArea.setFont(textArea.getFont().deriveFont(13.3f));
+		BufferedImage image = paint(textArea);
+		assertHighlightedBracket(image, textArea.getMatchRectangle());
+	}
+
+
+	@Test
+	void testPaint_matchedBracketOverTokenBackground_bothBrackets() {
+		RSyntaxTextArea textArea = createTextAreaWithMatchedBracket("(aaa)", 0);
+		textArea.setCaretPosition(2); // Not next to a bracket
+		textArea.setPaintMatchedBracketPair(true);
+		textArea.setCaretPosition(1);
+		BufferedImage image = paint(textArea);
+		assertHighlightedBracket(image, textArea.getMatchRectangle());
+		assertHighlightedBracket(image, textArea.getDotRectangle());
+	}
+
+
+	private static RSyntaxTextArea createTextAreaWithMatchedBracket(String text, int bracketOffs) {
+		RSyntaxTextArea textArea = createTextArea(text);
+		textArea.setBounds(0, 0, 200, 80);
+		textArea.addNotify();
+		textArea.setAntiAliasingEnabled(false);
+		textArea.setHighlightCurrentLine(false);
+		textArea.setAnimateBracketMatching(false);
+		textArea.setMatchedBracketBGColor(Color.YELLOW);
+		textArea.setMatchedBracketBorderColor(Color.RED);
+		Style style = textArea.getSyntaxScheme().getStyle(TokenTypes.SEPARATOR);
+		style.background = Color.PINK;
+		style.foreground = Color.BLUE;
+		textArea.setCaretPosition(bracketOffs + 1);
+		return textArea;
+	}
+
+
+	/**
+	 * Asserts that a bracket is painted on top of its highlight.
+	 */
+	private static void assertHighlightedBracket(BufferedImage image, Rectangle r) {
+		int highlight = 0;
+		int text = 0;
+		for (int y = r.y + 1; y < r.y + r.height - 1; y++) {
+			for (int x = r.x + 1; x < r.x + r.width - 1; x++) {
+				int rgb = image.getRGB(x, y);
+				if (rgb == Color.YELLOW.getRGB()) {
+					highlight++;
+				}
+				else if (rgb == Color.BLUE.getRGB()) {
+					text++;
+				}
+			}
+		}
+		Assertions.assertTrue(highlight > 0, "The highlight isn't visible");
+		Assertions.assertTrue(text > 0, "The bracket isn't visible");
+	}
+
+
+	private static BufferedImage paint(RSyntaxTextArea textArea) {
+		BufferedImage image = new BufferedImage(textArea.getWidth(), textArea.getHeight(),
+			BufferedImage.TYPE_INT_ARGB);
+		Graphics2D g = image.createGraphics();
+		textArea.paint(g);
+		g.dispose();
+		return image;
 	}
 }

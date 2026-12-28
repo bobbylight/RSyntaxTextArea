@@ -176,15 +176,17 @@ public class DefaultTokenPainter implements TokenPainter {
 		}
 
 		nextX = x + SwingUtils.charsWidth(fm, text, flushIndex, flushLen);
-		Rectangle r = host.getMatchRectangle();
 
 		if (flushLen>0 && nextX>=clipStart) {
 			if (bg!=null) {
 				paintBackground(x,y, nextX-x,fm.getHeight(),
 								g, fm.getAscent(), host, bg);
-				if (token.length()==1 && r!=null && r.x==x) {
-					((RSyntaxTextAreaUI)host.getUI()).paintMatchedBracketImpl(
-							g, host, r);
+				if (token.length()==1) {
+					float top = y - fm.getAscent();
+					repaintBracketHighlight(host.getMatchRectangle(), g, host,
+							x, top, nextX-x, fm.getHeight());
+					repaintBracketHighlight(host.getDotRectangle(), g, host,
+							x, top, nextX-x, fm.getHeight());
 				}
 			}
 			g.setColor(fg);
@@ -206,6 +208,31 @@ public class DefaultTokenPainter implements TokenPainter {
 
 		return nextX;
 
+	}
+
+
+	/**
+	 * Paints a matched bracket's highlight again if it belongs to the token
+	 * whose background was just painted over it.
+	 *
+	 * @param highlight The bounds of the highlight, or <code>null</code> if
+	 *        there isn't one.
+	 * @param g The graphics context.
+	 * @param host The text area.
+	 * @param x The x-coordinate of the token.
+	 * @param y The y-coordinate of the top of the token.
+	 * @param width The width of the token.
+	 * @param height The height of the token.
+	 */
+	private static void repaintBracketHighlight(Rectangle highlight, Graphics2D g,
+			RSyntaxTextArea host, float x, float y, float width, float height) {
+		// Compare centers, since the highlight's bounds are rounded to
+		// integers, and grow and shrink while bracket matching is animated.
+		if (highlight!=null && new Rectangle2D.Float(x, y, width, height).contains(
+				highlight.getCenterX(), highlight.getCenterY())) {
+			((RSyntaxTextAreaUI)host.getUI()).paintMatchedBracketImpl(
+					g, host, highlight);
+		}
 	}
 
 
