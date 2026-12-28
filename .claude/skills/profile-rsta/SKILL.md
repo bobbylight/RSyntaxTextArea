@@ -73,8 +73,8 @@ Give the user:
      - **Long tokens:** `sql40k` (wrap off, #815) and `token100k` (wrap on).
      - **Wrapped caret up/down:** `*.wrap.updown`, related to #818.
      - **Wrapped repaints:** `*.wrap.leftright`, `scroll` and `type`.
-     - **Code folding:** `java.wrap.folding.*` (line positions with wrap on, #822) and
-       `*.collapsed.*` (skipping hidden lines).
+     - **Code folding:** `java.wrap.folding.*` (line positions with wrap on, #822),
+       and `*.collapsed.*` and `bigfold.*` (skipping hidden lines).
    - Flag any **regression**: an older version beating a newer one on a scenario.
 3. **Caveats** that apply. For example: one machine, the default font, ligature runs
    limited by the time budget, JIT warmup in the `settext` scenarios, and that
@@ -87,9 +87,10 @@ Don't publish or share the report unless the user asks.
 | Group | What's timed |
 |---|---|
 | Java, 100K lines, wrap off | `setText()` + first paint; delete a char on the 420-char longest line; split and rejoin the longest line; delete and re-insert it; type and delete on another line; 100 clicks; caret ↓↑ and →← |
-| Same, wrap on | `setText()` + first paint; 100 `modelToView()` calls; type and delete |
+| Same, wrap on | `setText()` + first paint; 100 `modelToView()` calls; type and delete; anti-aliasing off and on |
 | Same, wrap and code folding on | `setText()` + first paint; with the caret near the end, type and delete; 100 clicks |
 | Same, all top-level folds collapsed, wrap off and on | caret ↓↑ from the middle fold |
+| 3K-line collapsed fold (generated text), wrap off and on | caret ↑ past it, then ↓ |
 | 100K-char plain line, wrap on | caret ↓↑ and →←; scroll 40 px; type and delete |
 | 100K-char token (no spaces), wrap on | caret ↓↑ and →←; scroll 40 px; type and delete; 100 clicks |
 | 15K-char plain line, wrap on | caret ↓↑ |
@@ -97,9 +98,14 @@ Don't publish or share the report unless the user asks.
 | 100K-char plain line, wrap off | caret →←; End/Home; type and delete near the end |
 | 40K-char SQL string literal (one token) | 10 clicks near its end |
 
-The Java corpus is this repo's own `src/main/java`, concatenated and repeated to 100K lines.
-Lines are capped at 300 chars, and line 50,000 is a 420-char comment, so that's the
-longest line.
+The Java corpus is this repo's own `src/main/java` as of the 4.1.0 tag, concatenated and
+repeated to 100K lines. Lines are capped at 300 chars, and line 50,000 is a 420-char comment,
+so that's the longest line.
+
+The corpus is pinned (`CORPUS_REF` in `profile.sh`) so that numbers from different days are
+comparable. Results depend on the text: the collapsed-fold caret scenario went from 14 to 148 ms
+only because the sources it used had changed. Runs before the corpus was pinned used whatever
+sources were checked out, so don't compare their numbers with newer ones.
 
 To add a scenario, add a `measure(...)` call to `ProfileBench.java`. Use only API from
 RSTA 3.5 or earlier, and keep each one bounded by the per-scenario budget. Then update the

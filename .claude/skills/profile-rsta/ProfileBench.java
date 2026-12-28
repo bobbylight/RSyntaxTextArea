@@ -110,6 +110,10 @@ public final class ProfileBench {
 		measure("java.wrap.type", "Java 100K lines, wrap on: type and delete a char", 3,
 			() -> { doc(textArea).insertString(shortLine, "a", null); flush(); doc(textArea).remove(shortLine, 1); },
 			null);
+		// Refreshes the font metrics, which can change how lines wrap (#388)
+		measure("java.wrap.aatoggle", "Java 100K lines, wrap on: anti-aliasing off, then on", 1,
+			() -> { textArea.setAntiAliasingEnabled(false); flush(); textArea.setAntiAliasingEnabled(true); },
+			null);
 
 		// Same file, word wrap and code folding on, caret near the end (#822)
 		open("", SyntaxConstants.SYNTAX_STYLE_JAVA, true, null);
@@ -129,6 +133,8 @@ public final class ProfileBench {
 		// the hidden lines, checking isLineHidden() for each
 		foldedScenarios(java, false);
 		foldedScenarios(java, true);
+		largeFoldScenarios(false);
+		largeFoldScenarios(true);
 
 		// One 100K-char line of plain text, word wrap on (#814, #818, wrapped repaints)
 		open(plain100k, SyntaxConstants.SYNTAX_STYLE_NONE, true, null);
@@ -202,6 +208,29 @@ public final class ProfileBench {
 		caretTo(textArea.getLineStartOffset(textArea.getFoldManager().getFold(foldCount / 2).getStartLine()));
 		measure(id + ".updown", desc + ": caret down, then up", 3,
 			() -> { action(DefaultEditorKit.downAction); flush(); action(DefaultEditorKit.upAction); }, null);
+	}
+
+	/**
+	 * Moves the caret up and down past a large collapsed fold.  The text is
+	 * generated, so these don't depend on the Java corpus.
+	 */
+	private static void largeFoldScenarios(boolean wrap) throws Exception {
+		StringBuilder sb = new StringBuilder("class A {\n");
+		for (int i = 0; i < 3_000; i++) {
+			sb.append("    int value = compute(1, 2); // text\n");
+		}
+		int classB = sb.append("}\n").length();
+		sb.append("class B {\n    int x;\n}\n");
+		open(sb.toString(), SyntaxConstants.SYNTAX_STYLE_JAVA, wrap, null);
+		edt(() -> {
+			textArea.setCodeFoldingEnabled(true);
+			textArea.getFoldManager().reparse();
+			textArea.getFoldManager().getFold(0).setCollapsed(true);
+		});
+		caretTo(classB);
+		measure(wrap ? "bigfold.wrap.updown" : "bigfold.nowrap.updown",
+			"3K-line collapsed fold, wrap " + (wrap ? "on" : "off") + ": caret up past it, then down", 3,
+			() -> { action(DefaultEditorKit.upAction); flush(); action(DefaultEditorKit.downAction); }, null);
 	}
 
 	private static void wrappedLineScenarios(String id, String desc, int caret) throws Exception {
