@@ -73,7 +73,7 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
   private static final int [] ZZ_CMAP_TOP = zzUnpackcmap_top();
 
   private static final String ZZ_CMAP_TOP_PACKED_0 =
-    "\1\0\37\u0100\1\u0200\267\u0100\10\u0300\u1020\u0100";
+    "\1\0\327\u0100\10\u0200\u1020\u0100";
 
   private static int [] zzUnpackcmap_top() {
     int [] result = new int[4352];
@@ -105,10 +105,10 @@ public class BBCodeTokenMaker extends AbstractMarkupTokenMaker {
     "\1\3\15\0\1\4\35\0\1\5\1\0\1\6\4\0"+
     "\1\7\1\10\1\11\1\12\1\0\1\13\1\0\1\14"+
     "\2\0\1\15\1\16\1\17\1\20\1\0\1\21\1\22"+
-    "\1\23\1\24\1\25\1\26\2\0\1\27\1\30\u0385\0";
+    "\1\23\1\24\1\25\1\26\2\0\1\27\1\30\u0285\0";
 
   private static int [] zzUnpackcmap_blocks() {
-    int [] result = new int[1024];
+    int [] result = new int[768];
     int offset = 0;
     offset = zzUnpackcmap_blocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
     return result;
