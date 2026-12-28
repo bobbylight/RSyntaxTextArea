@@ -182,6 +182,21 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 
 
 	/**
+	 * Returns the language index of the character at an offset, for finding
+	 * the bounds of the word it's in.
+	 *
+	 * @param doc The document.
+	 * @param offs The offset.
+	 * @return The language index, or {@code 0} if there is no token at the
+	 *         offset, such as at the end of a line.
+	 */
+	private static int getLanguageIndex(RSyntaxDocument doc, int offs) {
+		Token t = RSyntaxUtilities.getTokenAtOffset(doc, offs);
+		return t == null ? 0 : t.getLanguageIndex();
+	}
+
+
+	/**
 	 * Returns localized text for an action.  There's definitely a better place
 	 * for this functionality.
 	 *
@@ -238,7 +253,7 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 			char nextCh = offs==end ? 0 : seg.array[seg.getIndex() + 1];
 
 			// The "word" is a group of letters and/or digits
-			int languageIndex = 0; // TODO
+			int languageIndex = getLanguageIndex(doc, offs - 1);
 			if (doc.isIdentifierChar(languageIndex, ch)) {
 				if (offs!=end && !doc.isIdentifierChar(languageIndex, nextCh)) {
 					return offs;
@@ -1006,7 +1021,7 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 			}
 
 			// The "word" is a group of letters and/or digits
-			int languageIndex = 0; // TODO
+			int languageIndex = getLanguageIndex(doc, start + seg.getIndex() - seg.getBeginIndex());
 			if (doc.isIdentifierChar(languageIndex, ch)) {
 				do {
 					ch = seg.previous();
@@ -1238,7 +1253,7 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 			char ch = seg.first();
 
 			// The "word" is a group of letters and/or digits
-			int languageIndex = 0; // TODO
+			int languageIndex = getLanguageIndex(doc, offs);
 			if (doc.isIdentifierChar(languageIndex, ch)) {
 				do {
 					ch = seg.next();
@@ -1996,7 +2011,7 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 			char ch = seg.first();
 
 			// Skip the group of letters and/or digits
-			int languageIndex = 0;
+			int languageIndex = getLanguageIndex(doc, offs);
 			if (doc.isIdentifierChar(languageIndex, ch)) {
 				do {
 					ch = seg.next();
@@ -2165,7 +2180,7 @@ public class RSyntaxTextAreaEditorKit extends RTextAreaEditorKit {
 			}
 
 			// Skip the group of letters and/or digits
-			int languageIndex = 0;
+			int languageIndex = getLanguageIndex(doc, start + seg.getIndex() - seg.getBeginIndex());
 			if (doc.isIdentifierChar(languageIndex, ch)) {
 				do {
 					ch = seg.previous();
