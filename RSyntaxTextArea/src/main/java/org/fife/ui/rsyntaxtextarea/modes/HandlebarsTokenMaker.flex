@@ -343,12 +343,22 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 	/**
 	 * Adds an end token that encodes the information necessary to return
-	 * to the pre-Handlebars state and language index.
+	 * to the pre-Handlebars state and language index, and to recognize the
+	 * end of the expression.
+	 * <p>
+	 * The end token's type is negative.  Negated, its bits are:
+	 * <ul>
+	 *   <li>0-7: the lexer state to return to ({@code hbInState})</li>
+	 *   <li>8-15: {@code endTokenState}, negated</li>
+	 *   <li>16-19: the language index to return to ({@code hbInLangIndex})</li>
+	 *   <li>20-23: how many curlies opened the expression
+	 *       ({@code hbCurlyCount}), or 0 in a comment</li>
+	 * </ul>
 	 *
 	 * @param endTokenState The Handlebars-related end-token state.
 	 */
 	private void addHandlebarsEndToken(int endTokenState) {
-		addEndToken(endTokenState - hbInState - (hbInLangIndex<<16));
+		addEndToken(endTokenState - hbInState - (hbInLangIndex<<16) - (hbCurlyCount<<20));
 	}
 
 
@@ -586,7 +596,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 				break;
 			default:
 				if (initialTokenType<-1024) {
-					int main = -(-initialTokenType & 0xffffff00);
+					int main = -(-initialTokenType & 0x0000ff00);
 					switch (main) {
 						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID:
 						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID:
@@ -600,19 +610,22 @@ import org.fife.ui.rsyntaxtextarea.*;
                             state = HB;
                             languageIndex = LANG_INDEX_HANDLEBARS;
                             hbInState = -initialTokenType&0xff;
-                            hbInLangIndex = (-initialTokenType&0x00ff0000)>>16;
+                            hbInLangIndex = (-initialTokenType&0x000f0000)>>16;
+                            hbCurlyCount = (-initialTokenType&0x00f00000)>>20;
                             break;
                         case INTERNAL_IN_HB_MLC_1:
                             state = HB_COMMENT_1;
                             languageIndex = LANG_INDEX_HANDLEBARS;
                             hbInState = -initialTokenType&0xff;
-                            hbInLangIndex = (-initialTokenType&0x00ff0000)>>16;
+                            hbInLangIndex = (-initialTokenType&0x000f0000)>>16;
+                            hbCurlyCount = (-initialTokenType&0x00f00000)>>20;
                             break;
                         case INTERNAL_IN_HB_MLC_2:
                             state = HB_COMMENT_2;
                             languageIndex = LANG_INDEX_HANDLEBARS;
                             hbInState = -initialTokenType&0xff;
-                            hbInLangIndex = (-initialTokenType&0x00ff0000)>>16;
+                            hbInLangIndex = (-initialTokenType&0x000f0000)>>16;
+                            hbCurlyCount = (-initialTokenType&0x00f00000)>>20;
                             break;
 						case INTERNAL_CSS_STRING:
 							state = CSS_STRING;
@@ -734,7 +747,8 @@ import org.fife.ui.rsyntaxtextarea.*;
 Whitespace					= ([ \t\f]+)
 Identifier					= ([^ \t\n<&{}]+)  // '{' and '}' added for Handlebars
 EntityReference					= ([&][^; \t]*[;]?)
-InTagIdentifier				= ([^ \t\n\"\'/=>]+)
+// Stops before "{{", which starts a Handlebars expression
+InTagIdentifier				= (([^ \t\n\"\'/=>{]|"{"[^ \t\n\"\'/=>{])+)
 EndScriptTag				= ("</" [sS][cC][rR][iI][pP][tT] ">")
 EndStyleTag					= ("</" [sS][tT][yY][lL][eE] ">")
 
@@ -876,8 +890,8 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	"</"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(INTAG); }
 
     /* Handlebars states */
-    {HB_CommentStart1}			{ start = zzMarkedPos-3; yybegin(HB_COMMENT_1, LANG_INDEX_HANDLEBARS); }
-    {HB_CommentStart2}			{ start = zzMarkedPos-5; yybegin(HB_COMMENT_2, LANG_INDEX_HANDLEBARS); }
+    {HB_CommentStart1}			{ start = zzMarkedPos-3; hbCurlyCount = 0; hbInState = zzLexicalState; yybegin(HB_COMMENT_1, LANG_INDEX_HANDLEBARS); }
+    {HB_CommentStart2}			{ start = zzMarkedPos-5; hbCurlyCount = 0; hbInState = zzLexicalState; yybegin(HB_COMMENT_2, LANG_INDEX_HANDLEBARS); }
     "{{{{"                      { addToken(TokenTypes.SEPARATOR); hbCurlyCount = 4; hbInState = zzLexicalState; yybegin(HB, LANG_INDEX_HANDLEBARS); }
     "{{{"                       { addToken(TokenTypes.SEPARATOR); hbCurlyCount = 3; hbInState = zzLexicalState; yybegin(HB, LANG_INDEX_HANDLEBARS); }
     "{{"                        { addToken(TokenTypes.SEPARATOR); hbCurlyCount = 2; hbInState = zzLexicalState; yybegin(HB, LANG_INDEX_HANDLEBARS); }
@@ -1052,13 +1066,25 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 	<<EOF>>					{ addToken(zzMarkedPos,zzMarkedPos, INTERNAL_INTAG); return firstToken; }
 }
 
-<INTAG> {
-    /* Handlebars states */
-    "{{{{" |
-    "{{{" |
-    "{{"                        { hbCurlyCount = zzMarkedPos - zzStartRead; addToken(TokenTypes.SEPARATOR); hbInState = zzLexicalState; yybegin(HB, LANG_INDEX_HANDLEBARS); }
-    "{"                         { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
+/* Handlebars expressions in tags. */
+<INTAG, INTAG_SCRIPT, INTAG_STYLE> {
+	{HB_CommentStart1}		{ start = zzMarkedPos-3; hbCurlyCount = 0; hbInState = zzLexicalState; yybegin(HB_COMMENT_1, LANG_INDEX_HANDLEBARS); }
+	{HB_CommentStart2}		{ start = zzMarkedPos-5; hbCurlyCount = 0; hbInState = zzLexicalState; yybegin(HB_COMMENT_2, LANG_INDEX_HANDLEBARS); }
+	"{{{{" |
+	"{{{" |
+	"{{"					{ hbCurlyCount = zzMarkedPos - zzStartRead; addToken(TokenTypes.SEPARATOR); hbInState = zzLexicalState; yybegin(HB, LANG_INDEX_HANDLEBARS); }
+	"{"						{ addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
+}
 
+/* Handlebars expressions in quoted attribute values. */
+<INATTR_DOUBLE, INATTR_SINGLE, INATTR_DOUBLE_SCRIPT, INATTR_SINGLE_SCRIPT, INATTR_DOUBLE_STYLE, INATTR_SINGLE_STYLE> {
+	"{{{{" |
+	"{{{" |
+	"{{"					{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); hbCurlyCount = zzMarkedPos - temp; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); hbInState = zzLexicalState; yybegin(HB, LANG_INDEX_HANDLEBARS); }
+	"{"						{}
+}
+
+<INTAG> {
 	"/"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); }
 	{InTagIdentifier}			{ addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
 	{Whitespace}				{ addToken(TokenTypes.WHITESPACE); }
@@ -1071,24 +1097,12 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 }
 
 <INATTR_DOUBLE> {
-    /* Handlebars states */
-    "{{{{" |
-    "{{{" |
-    "{{"                        { int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); hbCurlyCount = zzMarkedPos - temp; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); hbInState = zzLexicalState; yybegin(HB, LANG_INDEX_HANDLEBARS); }
-    "{"                         {}
-
 	[^\"{]+						{}
 	[\"]						{ yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE); return firstToken; }
 }
 
 <INATTR_SINGLE> {
-    /* Handlebars states */
-    "{{{{" |
-    "{{{" |
-    "{{"                        { int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); hbCurlyCount = zzMarkedPos - temp; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); hbInState = zzLexicalState; yybegin(HB, LANG_INDEX_HANDLEBARS); }
-    "{"                         {}
-
 	[^\'{]+						{}
 	[\']						{ yybegin(INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE); return firstToken; }
@@ -1107,13 +1121,13 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 }
 
 <INATTR_DOUBLE_SCRIPT> {
-	[^\"]+						{}
+	[^\"{]+						{}
 	[\"]						{ yybegin(INTAG_SCRIPT); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_SCRIPT); return firstToken; }
 }
 
 <INATTR_SINGLE_SCRIPT> {
-	[^\']+						{}
+	[^\'{]+						{}
 	[\']						{ yybegin(INTAG_SCRIPT); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_SCRIPT); return firstToken; }
 }
@@ -1131,13 +1145,13 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 }
 
 <INATTR_DOUBLE_STYLE> {
-	[^\"]+						{}
+	[^\"{]+						{}
 	[\"]						{ yybegin(INTAG_STYLE); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_DOUBLE_QUOTE_STYLE); return firstToken; }
 }
 
 <INATTR_SINGLE_STYLE> {
-	[^\']+						{}
+	[^\'{]+						{}
 	[\']						{ yybegin(INTAG_STYLE); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
 	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_ATTR_SINGLE_QUOTE_STYLE); return firstToken; }
 }
@@ -1610,14 +1624,14 @@ URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
 
 <HB_COMMENT_1> {
     [^\n}]                  {}
-    "}}"                    { addToken(start,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); yybegin(YYINITIAL, LANG_INDEX_DEFAULT); }
+    "}}"                    { addToken(start,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); yybegin(hbInState, hbInLangIndex); }
     [}]                     {}
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHandlebarsEndToken(INTERNAL_IN_HB_MLC_1); return firstToken; }
 }
 
 <HB_COMMENT_2> {
     [^\n-]                  {}
-    "--}}"                  { addToken(start,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); yybegin(YYINITIAL, LANG_INDEX_DEFAULT); }
+    "--}}"                  { addToken(start,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); yybegin(hbInState, hbInLangIndex); }
     [-]                     {}
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHandlebarsEndToken(INTERNAL_IN_HB_MLC_2); return firstToken; }
 }
