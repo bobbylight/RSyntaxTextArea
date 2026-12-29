@@ -959,6 +959,18 @@ class JavaScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testJS_Identifiers_private() {
+		assertJavaScriptPrivateIdentifiers(JS_PREV_TOKEN_TYPE);
+	}
+
+
+	@Test
+	void testJS_regex_flags() {
+		assertJavaScriptRegexFlags(JS_PREV_TOKEN_TYPE);
+	}
+
+
+	@Test
 	void testJS_Numbers_modernFormats() {
 		assertModernJavaScriptNumbers(JS_PREV_TOKEN_TYPE);
 	}

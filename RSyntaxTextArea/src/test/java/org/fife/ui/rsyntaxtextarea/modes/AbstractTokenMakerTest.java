@@ -550,6 +550,44 @@ abstract class AbstractTokenMakerTest {
 
 
 	/**
+	 * Verifies that the names of private class members in JavaScript are
+	 * highlighted as identifiers (see #874).  For token makers that highlight
+	 * JavaScript.
+	 *
+	 * @param jsTokenType The token type a line starts in when in JavaScript
+	 *        code.
+	 */
+	protected void assertJavaScriptPrivateIdentifiers(int jsTokenType) {
+
+		assertAllTokensOfType(TokenTypes.IDENTIFIER, jsTokenType,
+			"#count", "#_count", "#$count", "#c1",
+			// Not a keyword when private
+			"#class");
+
+		assertAllTokensOfType(TokenTypes.ERROR_IDENTIFIER, jsTokenType,
+			"#", "#1", "##count", "#count#");
+
+		assertEndOfLine(jsTokenType, "this.#count", TokenTypes.IDENTIFIER, "#count", jsTokenType);
+	}
+
+
+	/**
+	 * Verifies that each of JavaScript's regular expression flags is highlighted
+	 * as part of the regular expression (see #874).  For token makers that
+	 * highlight JavaScript.
+	 *
+	 * @param jsTokenType The token type a line starts in when in JavaScript
+	 *        code.
+	 */
+	protected void assertJavaScriptRegexFlags(int jsTokenType) {
+		assertAllTokensOfType(TokenTypes.REGEX, jsTokenType,
+			"/foo/d", "/foo/g", "/foo/i", "/foo/m", "/foo/s", "/foo/u", "/foo/v", "/foo/y",
+			"/foo/dgimsuy");
+		assertEndOfLine(jsTokenType, "/foo/x", TokenTypes.IDENTIFIER, "x", jsTokenType);
+	}
+
+
+	/**
 	 * Verifies that JavaScript's modern number formats are highlighted as
 	 * numbers, and invalid ones as errors (see #868).  For token makers that
 	 * highlight JavaScript.
