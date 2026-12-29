@@ -18,7 +18,8 @@ import org.fife.ui.rsyntaxtextarea.*;
 /**
  * Scanner for JavaScript files.  Most of its rules are in the
  * <code>js-*.inc</code> files, which it shares with the specs for TypeScript
- * and the languages JavaScript can be embedded in.<p>
+ * and the languages JavaScript can be embedded in.  The rules for E4X are in the
+ * <code>e4x-*.inc</code> files, which it only shares with TypeScript.<p>
  *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
@@ -1289,15 +1290,57 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 		}
 	}
 
-    /**
-     * Whether we're in an internal DTD.  Only valid if in an e4x DTD.
-     */
-    private boolean e4x_inInternalDtd;
+	/*
+	 * Java code for the shared E4X rules.  This is included inside of the
+	 * including spec's %{ %}.  The spec must define addEndToken() and the
+	 * INTERNAL_E4X* end token types, and its getTokenList() must set
+	 * e4x_inInternalDtd, e4x_prevState and the language index for the types that
+	 * need them.
+	 */
 
-    /**
-     * The previous e4x state.  Only valid if in an e4x state.
-     */
-    private int e4x_prevState;
+	/**
+	 * Whether we're in an internal DTD.  Only valid if in an e4x DTD.
+	 */
+	private boolean e4x_inInternalDtd;
+
+	/**
+	 * The previous e4x state.  Only valid if in an e4x state.
+	 */
+	private int e4x_prevState;
+
+	/**
+	 * Whether e4x is being highlighted.
+	 */
+	private static boolean e4xSupported = true;
+
+	/**
+	 * Language state set on E4X tokens.
+	 */
+	private static final int LANG_INDEX_E4X = 1;
+
+
+	/**
+	 * Returns whether e4x is being highlighted.
+	 *
+	 * @return Whether e4x is being highlighted.
+	 * @see #setE4xSupported(boolean)
+	 */
+	public static boolean isE4xSupported() {
+		return e4xSupported;
+	}
+
+
+	/**
+	 * Sets whether e4x should be highlighted.  A repaint should be forced on
+	 * all <code>RSyntaxTextArea</code>s editing JavaScript if this property
+	 * is changed to see the difference.
+	 *
+	 * @param supported Whether e4x should be highlighted.
+	 * @see #isE4xSupported()
+	 */
+	public static void setE4xSupported(boolean supported) {
+		e4xSupported = supported;
+	}
 
     /**
      * The version of JavaScript being highlighted.
@@ -1305,19 +1348,9 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
     private static String jsVersion;
 
     /**
-     * Whether e4x is being highlighted.
-     */
-    private static boolean e4xSupported;
-
-    /**
      * Language state set on JS tokens.  Must be 0.
      */
     private static final int LANG_INDEX_DEFAULT	= 0;
-
-    /**
-     * Language state set on E4X tokens.
-     */
-    private static final int LANG_INDEX_E4X = 1;
 
 
     /**
@@ -1331,7 +1364,6 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 
     static {
         jsVersion = "1.7"; // Many folks using JS tend to be bleeding edge
-        e4xSupported = true;
     }
 
 
@@ -1570,17 +1602,6 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
 
 
     /**
-     * Returns whether e4x is being highlighted.
-     *
-     * @return Whether e4x is being highlighted.
-     * @see #setE4xSupported(boolean)
-     */
-    public static boolean isE4xSupported() {
-        return e4xSupported;
-    }
-
-
-    /**
      * Returns whether features for a specific JS version should be honored
      * while highlighting.
      *
@@ -1590,19 +1611,6 @@ public class JavaScriptTokenMaker extends AbstractJFlexCTokenMaker {
      */
     public static boolean isJavaScriptCompatible(String version) {
         return jsVersion.compareTo(version) >= 0;
-    }
-
-
-    /**
-     * Sets whether e4x should be highlighted.  A repaint should be forced on
-     * all <code>RSyntaxTextArea</code>s editing JavaScript if this property
-     * is changed to see the difference.
-     *
-     * @param supported Whether e4x should be highlighted.
-     * @see #isE4xSupported()
-     */
-    public static void setE4xSupported(boolean supported) {
-        e4xSupported = supported;
     }
 
 

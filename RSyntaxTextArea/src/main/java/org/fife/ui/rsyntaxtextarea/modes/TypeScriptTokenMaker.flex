@@ -14,7 +14,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 /**
  * Scanner for TypeScript files.  Except for its keywords, it highlights the
  * same things as {@code JavaScriptTokenMaker}, and shares most of its rules
- * through the <code>js-*.inc</code> files.
+ * through the <code>js-*.inc</code> and <code>e4x-*.inc</code> files.
  *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
@@ -100,7 +100,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 	static final int INTERNAL_E4X_MARKUP_PROCESSING_INSTRUCTION = -16;
 
-	static final int INTERNAL_IN_E4X_COMMENT = -(1<<11);
+	static final int INTERNAL_E4X_COMMENT = -(1<<11);
 
 	static final int INTERNAL_E4X_DTD = -18;
 
@@ -138,30 +138,12 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 %include js-code.inc
 
-	/**
-	 * Whether we're in an internal DTD.  Only valid if in an e4x DTD.
-	 */
-	private boolean e4x_inInternalDtd;
-
-	/**
-	 * The previous e4x state.  Only valid if in an e4x state.
-	 */
-	private int e4x_prevState;
-
-	/**
-	 * Whether e4x is being highlighted.
-	 */
-	private static boolean e4xSupported;
+%include e4x-code.inc
 
 	/**
 	 * Language state set on JS tokens.  Must be 0.
 	 */
 	private static final int LANG_INDEX_DEFAULT	= 0;
-
-	/**
-	 * Language state set on E4X tokens.
-	 */
-	private static final int LANG_INDEX_E4X = 1;
 
 
 	/**
@@ -170,11 +152,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	public TypeScriptTokenMaker() {
 		super();
-	}
-
-
-	static {
-		e4xSupported = true;
 	}
 
 
@@ -364,7 +341,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 				validJSString = false;
 				break;
 			default:
-				if (initialTokenType<-1024) { // INTERNAL_IN_E4X_COMMENT - prevState, or INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_xxx - depth
+				if (initialTokenType<-1024) { // INTERNAL_E4X_COMMENT - prevState, or INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_xxx - depth
 					int main = -(-initialTokenType & 0xffffff00);
 					switch (main) {
 						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID:
@@ -374,7 +351,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 							setTemplateLiteralExprDepth(-initialTokenType&0xff);
 							break;
 						default: // Should never happen
-						case INTERNAL_IN_E4X_COMMENT:
+						case INTERNAL_E4X_COMMENT:
 							state = E4X_COMMENT;
 							e4x_prevState = -initialTokenType&0xff;
 							languageIndex = LANG_INDEX_E4X;
@@ -398,30 +375,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 			return new TokenImpl();
 		}
 
-	}
-
-
-	/**
-	 * Returns whether e4x is being highlighted.
-	 *
-	 * @return Whether e4x is being highlighted.
-	 * @see #setE4xSupported(boolean)
-	 */
-	public static boolean isE4xSupported() {
-		return e4xSupported;
-	}
-
-
-	/**
-	 * Sets whether e4x should be highlighted.  A repaint should be forced on
-	 * all <code>RSyntaxTextArea</code>s editing JavaScript if this property
-	 * is changed to see the difference.
-	 *
-	 * @param supported Whether e4x should be highlighted.
-	 * @see #isE4xSupported()
-	 */
-	public static void setE4xSupported(boolean supported) {
-		e4xSupported = supported;
 	}
 
 
@@ -474,18 +427,9 @@ EscapedSourceCharacter				= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
 NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'\`]|"#"|"\\")
 IdentifierStart					= ({Letter}|"_"|"$")
 IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
-JS_E4xAttribute				= ("@"{Letter}{LetterOrDigit}*)
 %include js-macros.inc
 
-e4x_NameStartChar		= ([\:A-Z_a-z])
-e4x_NameChar			= ({e4x_NameStartChar}|[\-\.0-9])
-e4x_TagName				= ({e4x_NameStartChar}{e4x_NameChar}*)
-e4x_Identifier			= ([^ \t\n<&;]+)
-e4x_EndXml				= ([;])
-e4x_EntityReference			= ([&][^; \t]*[;]?)
-e4x_InTagIdentifier		= ([^ \t\n\"\'=\/>]+)
-e4x_CDataBegin			= ("<![CDATA[")
-e4x_CDataEnd			= ("]]>")
+%include e4x-macros.inc
 
 %include url-macros.inc
 
@@ -509,27 +453,7 @@ e4x_CDataEnd			= ("]]>")
 %%
 
 <YYINITIAL> {
-	// e4x
-	"each" 						{if(e4xSupported){ addToken(TokenTypes.RESERVED_WORD);} else {addToken(TokenTypes.IDENTIFIER);} }
-	{JS_E4xAttribute}			{ addToken(isE4xSupported() ? TokenTypes.MARKUP_TAG_ATTRIBUTE : TokenTypes.ERROR_IDENTIFIER); }
-	[\+]?"="{Whitespace}*"<"		{
-										int start = zzStartRead;
-										int operatorLen = yycharat(0)=='+' ? 2 : 1;
-										int yylen = yylength(); // Cache before first addToken() invalidates it
-										//System.out.println("'" + yytext() + "': " + yylength() + ", " + (operatorLen+1));
-										addToken(zzStartRead,zzStartRead+operatorLen-1, TokenTypes.OPERATOR);
-										if (yylen>operatorLen+1) {
-											//System.out.println((start+operatorLen) + ", " + (zzMarkedPos-2));
-											addToken(start+operatorLen,zzMarkedPos-2, TokenTypes.WHITESPACE);
-										}
-										zzStartRead = zzCurrentPos = zzMarkedPos = zzMarkedPos - 1;
-										if (isE4xSupported()) {
-											// Scanning will continue with "<" as markup tag start
-											yybegin(E4X, LANG_INDEX_E4X);
-										}
-										// Found e4x (or syntax error) but option not enabled;
-										// Scanning will continue at "<" as operator
-									}
+%include e4x-main-rules.inc
 
 	// ECMA and TypeScript keywords
 	"async" |
@@ -611,85 +535,4 @@ e4x_CDataEnd			= ("]]>")
 
 %include js-rules.inc
 
-<E4X> {
-	"<!--"						{ start = zzStartRead; e4x_prevState = zzLexicalState; yybegin(E4X_COMMENT); }
-	{e4x_CDataBegin}			{ addToken(TokenTypes.MARKUP_CDATA_DELIMITER); start = zzMarkedPos; yybegin(E4X_CDATA); }
-	"<!"						{ start = zzMarkedPos-2; e4x_inInternalDtd = false; yybegin(E4X_DTD); }
-	"<?"						{ start = zzMarkedPos-2; yybegin(E4X_PI); }
-	"<"{e4x_TagName}			{
-									int count = yylength();
-									addToken(zzStartRead,zzStartRead, TokenTypes.MARKUP_TAG_DELIMITER);
-									addToken(zzMarkedPos-(count-1), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
-									yybegin(E4X_INTAG);
-								}
-	"</"{e4x_TagName}			{
-									int count = yylength();
-									addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
-									addToken(zzMarkedPos-(count-2), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
-									yybegin(E4X_INTAG);
-								}
-	"<"							{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(E4X_INTAG); }
-	"</"						{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(E4X_INTAG); }
-	{e4x_Identifier}			{ addToken(TokenTypes.IDENTIFIER); }
-	{e4x_EndXml}				{ yybegin(YYINITIAL, LANG_INDEX_DEFAULT); addToken(TokenTypes.IDENTIFIER); }
-	{e4x_EntityReference}				{ addToken(TokenTypes.MARKUP_ENTITY_REFERENCE); }
-	{Whitespace}				{ addToken(TokenTypes.WHITESPACE); }
-	<<EOF>>						{ addEndToken(INTERNAL_E4X); return firstToken; }
-}
-
-<E4X_COMMENT> {
-	[^hwf\n\-]+					{}
-	{URL}						{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos; }
-	[hwf]						{}
-	"-->"						{ int temp = zzMarkedPos; addToken(start,zzStartRead+2, TokenTypes.MARKUP_COMMENT); start = temp; yybegin(e4x_prevState); }
-	"-"							{}
-	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_E4X_COMMENT - e4x_prevState); return firstToken; }
-}
-
-<E4X_PI> {
-	[^\n\?]+					{}
-	"?>"						{ yybegin(E4X); addToken(start,zzStartRead+1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); }
-	"?"							{}
-	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); addEndToken(INTERNAL_E4X_MARKUP_PROCESSING_INSTRUCTION); return firstToken; }
-}
-
-<E4X_DTD> {
-	[^\n\[\]<>]+				{}
-	"<!--"						{ int temp = zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); start = temp; e4x_prevState = zzLexicalState; yybegin(E4X_COMMENT); }
-	"<"							{}
-	"["							{ e4x_inInternalDtd = true; }
-	"]"							{ e4x_inInternalDtd = false; }
-	">"							{ if (!e4x_inInternalDtd) { yybegin(E4X); addToken(start,zzStartRead, TokenTypes.MARKUP_DTD); } }
-	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_DTD); addEndToken(e4x_inInternalDtd ? INTERNAL_E4X_DTD_INTERNAL : INTERNAL_E4X_DTD); return firstToken; }
-}
-
-<E4X_INTAG> {
-	{e4x_InTagIdentifier}		{ addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
-	{Whitespace}				{ addToken(TokenTypes.WHITESPACE); }
-	"="							{ addToken(TokenTypes.OPERATOR); }
-	"/"							{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); /* Not valid but we'll still accept it */ }
-	"/>"						{ yybegin(E4X); addToken(TokenTypes.MARKUP_TAG_DELIMITER); }
-	">"							{ yybegin(E4X); addToken(TokenTypes.MARKUP_TAG_DELIMITER); }
-	[\"]						{ start = zzMarkedPos-1; yybegin(E4X_INATTR_DOUBLE); }
-	[\']						{ start = zzMarkedPos-1; yybegin(E4X_INATTR_SINGLE); }
-	<<EOF>>						{ addToken(start,zzStartRead-1, INTERNAL_E4X_INTAG); return firstToken; }
-}
-
-<E4X_INATTR_DOUBLE> {
-	[^\"]+						{}
-	[\"]						{ yybegin(E4X_INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
-	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_E4X_ATTR_DOUBLE); return firstToken; }
-}
-
-<E4X_INATTR_SINGLE> {
-	[^\']+						{}
-	[\']						{ yybegin(E4X_INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); }
-	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addEndToken(INTERNAL_E4X_ATTR_SINGLE); return firstToken; }
-}
-
-<E4X_CDATA> {
-	[^\]]+						{}
-	{e4x_CDataEnd}				{ int temp=zzStartRead; yybegin(E4X); addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); addToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_CDATA_DELIMITER); }
-	"]"							{}
-	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); addEndToken(INTERNAL_E4X_MARKUP_CDATA); return firstToken; }
-}
+%include e4x-rules.inc

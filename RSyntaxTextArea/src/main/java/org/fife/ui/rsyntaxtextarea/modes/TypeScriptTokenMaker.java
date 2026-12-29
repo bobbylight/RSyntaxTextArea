@@ -18,7 +18,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 /**
  * Scanner for TypeScript files.  Except for its keywords, it highlights the
  * same things as {@code JavaScriptTokenMaker}, and shares most of its rules
- * through the <code>js-*.inc</code> files.
+ * through the <code>js-*.inc</code> and <code>e4x-*.inc</code> files.
  *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
@@ -1216,7 +1216,7 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 
 	static final int INTERNAL_E4X_MARKUP_PROCESSING_INSTRUCTION = -16;
 
-	static final int INTERNAL_IN_E4X_COMMENT = -(1<<11);
+	static final int INTERNAL_E4X_COMMENT = -(1<<11);
 
 	static final int INTERNAL_E4X_DTD = -18;
 
@@ -1303,6 +1303,14 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 		}
 	}
 
+	/*
+	 * Java code for the shared E4X rules.  This is included inside of the
+	 * including spec's %{ %}.  The spec must define addEndToken() and the
+	 * INTERNAL_E4X* end token types, and its getTokenList() must set
+	 * e4x_inInternalDtd, e4x_prevState and the language index for the types that
+	 * need them.
+	 */
+
 	/**
 	 * Whether we're in an internal DTD.  Only valid if in an e4x DTD.
 	 */
@@ -1316,12 +1324,7 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 	/**
 	 * Whether e4x is being highlighted.
 	 */
-	private static boolean e4xSupported;
-
-	/**
-	 * Language state set on JS tokens.  Must be 0.
-	 */
-	private static final int LANG_INDEX_DEFAULT	= 0;
+	private static boolean e4xSupported = true;
 
 	/**
 	 * Language state set on E4X tokens.
@@ -1330,16 +1333,40 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 
 
 	/**
+	 * Returns whether e4x is being highlighted.
+	 *
+	 * @return Whether e4x is being highlighted.
+	 * @see #setE4xSupported(boolean)
+	 */
+	public static boolean isE4xSupported() {
+		return e4xSupported;
+	}
+
+
+	/**
+	 * Sets whether e4x should be highlighted.  A repaint should be forced on
+	 * all <code>RSyntaxTextArea</code>s editing JavaScript if this property
+	 * is changed to see the difference.
+	 *
+	 * @param supported Whether e4x should be highlighted.
+	 * @see #isE4xSupported()
+	 */
+	public static void setE4xSupported(boolean supported) {
+		e4xSupported = supported;
+	}
+
+	/**
+	 * Language state set on JS tokens.  Must be 0.
+	 */
+	private static final int LANG_INDEX_DEFAULT	= 0;
+
+
+	/**
 	 * Constructor.  This must be here because JFlex does not generate a
 	 * no-parameter constructor.
 	 */
 	public TypeScriptTokenMaker() {
 		super();
-	}
-
-
-	static {
-		e4xSupported = true;
 	}
 
 
@@ -1529,7 +1556,7 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 				validJSString = false;
 				break;
 			default:
-				if (initialTokenType<-1024) { // INTERNAL_IN_E4X_COMMENT - prevState, or INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_xxx - depth
+				if (initialTokenType<-1024) { // INTERNAL_E4X_COMMENT - prevState, or INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_xxx - depth
 					int main = -(-initialTokenType & 0xffffff00);
 					switch (main) {
 						case INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID:
@@ -1539,7 +1566,7 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 							setTemplateLiteralExprDepth(-initialTokenType&0xff);
 							break;
 						default: // Should never happen
-						case INTERNAL_IN_E4X_COMMENT:
+						case INTERNAL_E4X_COMMENT:
 							state = E4X_COMMENT;
 							e4x_prevState = -initialTokenType&0xff;
 							languageIndex = LANG_INDEX_E4X;
@@ -1563,30 +1590,6 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 			return new TokenImpl();
 		}
 
-	}
-
-
-	/**
-	 * Returns whether e4x is being highlighted.
-	 *
-	 * @return Whether e4x is being highlighted.
-	 * @see #setE4xSupported(boolean)
-	 */
-	public static boolean isE4xSupported() {
-		return e4xSupported;
-	}
-
-
-	/**
-	 * Sets whether e4x should be highlighted.  A repaint should be forced on
-	 * all <code>RSyntaxTextArea</code>s editing JavaScript if this property
-	 * is changed to see the difference.
-	 *
-	 * @param supported Whether e4x should be highlighted.
-	 * @see #isE4xSupported()
-	 */
-	public static void setE4xSupported(boolean supported) {
-		e4xSupported = supported;
 	}
 
 
@@ -1873,7 +1876,7 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
               addEndToken(INTERNAL_E4X); return firstToken;
             }
             case E4X_COMMENT: {
-              addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_E4X_COMMENT - e4x_prevState); return firstToken;
+              addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_E4X_COMMENT - e4x_prevState); return firstToken;
             }
             case E4X_PI: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION); addEndToken(INTERNAL_E4X_MARKUP_PROCESSING_INSTRUCTION); return firstToken;
