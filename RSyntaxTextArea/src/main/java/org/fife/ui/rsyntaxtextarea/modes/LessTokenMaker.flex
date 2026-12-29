@@ -94,6 +94,11 @@ import org.fife.ui.rsyntaxtextarea.*;
 %include css-code.inc
 
 	/**
+	 * Tells colors from ID selectors, such as <code>#add</code>.
+	 */
+	private final LessColorDetector colorDetector = new LessColorDetector();
+
+	/**
 	 * Constructor.  This must be here because JFlex does not generate a
 	 * no-parameter constructor.
 	 */
@@ -227,6 +232,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 		text = stripTrailingNewlines(text);
 		resetTokenList();
+		colorDetector.startLine();
 		this.offsetShift = -text.offset + startOffset;
 		initialTokenType = startCssLine(initialTokenType);
 
@@ -349,7 +355,10 @@ Less_LineCommentBegin		= "//"
 	{CSS_AtRule}			{ addToken(TokenTypes.REGEX); }
 	{CSS_AtKeyword} |
 	{Less_Interpolation}	{ addToken(TokenTypes.VARIABLE); }
-	{CSS_Hex}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
+	{CSS_Hex}				{
+							  boolean color = colorDetector.isColor(firstToken, zzBuffer, zzStartRead, zzMarkedPos, zzEndRead);
+							  addToken(color ? TokenTypes.LITERAL_NUMBER_DECIMAL_INT : TokenTypes.ANNOTATION);
+							}
 	{CSS_Id}				{ addToken(TokenTypes.ANNOTATION); }
 	{Less_LineCommentBegin}	{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(LESS_EOL_COMMENT); }
 %include css-selector-rules.inc

@@ -4,7 +4,11 @@
  */
 package org.fife.ui.rsyntaxtextarea.modes;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 import javax.swing.text.Segment;
 
 import org.fife.ui.rsyntaxtextarea.Token;
@@ -13,6 +17,8 @@ import org.fife.ui.rsyntaxtextarea.TokenMaker;
 import org.fife.ui.rsyntaxtextarea.TokenTypes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 
 /**
@@ -477,4 +483,81 @@ class LessTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	}
 
 
+	/**
+	 * Verifies how text that could be either a color or an ID is highlighted.
+	 *
+	 * @param code The line of code.
+	 * @param expectedTypes The expected type of each token starting with '#'.
+	 */
+	private void assertHexTokenTypes(String code, int... expectedTypes) {
+		List<Integer> actual = new ArrayList<>();
+		Token t = createTokenMaker().getTokenList(createSegment(code), TokenTypes.NULL, 0);
+		while (t != null && t.isPaintable()) {
+			if (t.charAt(0) == '#') {
+				actual.add(t.getType());
+			}
+			t = t.getNextToken();
+		}
+		List<Integer> expected = Arrays.stream(expectedTypes).boxed().collect(Collectors.toList());
+		Assertions.assertEquals(expected, actual, code);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"#add { color: red; }",
+		"#add",
+		"#add,",
+		"ul > #add:hover {",
+		".a { #add { color: red; } }",
+		"@media (min-width: 5px) { #add {",
+		"@{name}:hover #add {",
+		"@rules: { #add { } }",
+		"/* ( */ #add {",
+		"'(' #add {",
+		// Functions that take selectors
+		"a:not(#add) {",
+		"a:not(:is(#add)) {",
+		"a:not(.b) #add {",
+		"&:extend(#add all);",
+		"a:unknown(#add) {",
+		// Mixin calls
+		"#add();",
+		"#add > .mixin();",
+		"#add.mixin();"
+	})
+	void testLess_hexLikeId(String code) {
+		assertHexTokenTypes(code, TokenTypes.ANNOTATION);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"@color: #add;",
+		"@color:#add",
+		"@color : darken(#add, 10%);",
+		".mixin(#add);",
+		".mixin(@color: #add) {",
+		".mixin(@color) when (@color = #add) {",
+		// IDs can't start with digits
+		"#000",
+		"#0af {",
+		// Values that started on a previous line
+		"  #add;",
+		"  10%, #add);"
+	})
+	void testLess_hexColor_outsideOfBlock(String code) {
+		assertHexTokenTypes(code, TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
+	}
+
+
+	@Test
+	void testLess_hexColorsAndIds_sameLine() {
+		int color = TokenTypes.LITERAL_NUMBER_DECIMAL_INT;
+		int id = TokenTypes.ANNOTATION;
+		assertHexTokenTypes("#add, #face, #header {", id, id, id);
+		assertHexTokenTypes("@colors: #add, #def; #add { }", color, color, id);
+		assertHexTokenTypes(".mixin(#add); #add { color: #add; } #add {", color, id, color, id);
+		assertHexTokenTypes("  #add, #def;", color, color);
+	}
 }
