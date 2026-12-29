@@ -1,0 +1,30 @@
+/*
+ * Rules for JavaScript embedded in another language, in HTML's <script> tags.
+ * Included by the HTML, JSP, PHP and Handlebars specs.
+ *
+ * As well as what js-rules.inc needs, the including spec must define the macro
+ * EndScriptTag and LANG_INDEX_DEFAULT.
+ */
+<JAVASCRIPT, JS_MLC, JS_DOCCOMMENT, JS_EOL_COMMENT> {
+	{EndScriptTag}		{
+						  // This also ends any comment we're in
+						  int temp = zzStartRead;
+						  switch (zzLexicalState) {
+							  case JS_MLC:
+								  addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE);
+								  break;
+							  case JS_DOCCOMMENT:
+								  addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION);
+								  break;
+							  case JS_EOL_COMMENT:
+								  addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL);
+								  break;
+						  }
+						  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
+						  addToken(temp,temp+1, TokenTypes.MARKUP_TAG_DELIMITER);
+						  addToken(zzMarkedPos-7,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
+						  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
+						}
+}
+
+%include js-rules.inc
