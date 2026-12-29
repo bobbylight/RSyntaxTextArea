@@ -516,44 +516,19 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 	@Test
 	void testPhp_FloatingPointLiterals() {
-
-		String code =
-			// Basic doubles
-			"3.0 4.2 3.0 4.2 .111 " +
-			// Basic floats ending in f, F, d, or D
-			"3f 3F 3d 3D 3.f 3.F 3.d 3.D 3.0f 3.0F 3.0d 3.0D .111f .111F .111d .111D " +
-			// lower-case exponent, no sign
-			"3e7f 3e7F 3e7d 3e7D 3.e7f 3.e7F 3.e7d 3.e7D 3.0e7f 3.0e7F 3.0e7d 3.0e7D .111e7f .111e7F .111e7d .111e7D " +
-			// Upper-case exponent, no sign
-			"3E7f 3E7F 3E7d 3E7D 3.E7f 3.E7F 3.E7d 3.E7D 3.0E7f 3.0E7F 3.0E7d 3.0E7D .111E7f .111E7F .111E7d .111E7D " +
-			// Lower-case exponent, positive
-			"3e+7f 3e+7F 3e+7d 3e+7D 3.e+7f 3.e+7F 3.e+7d 3.e+7D 3.0e+7f 3.0e+7F 3.0e+7d 3.0e+7D .111e+7f .111e+7F .111e+7d .111e+7D " +
-			// Upper-case exponent, positive
-			"3E+7f 3E+7F 3E+7d 3E+7D 3.E+7f 3.E+7F 3.E+7d 3.E+7D 3.0E+7f 3.0E+7F 3.0E+7d 3.0E+7D .111E+7f .111E+7F .111E+7d .111E+7D " +
-			// Lower-case exponent, negative
-			"3e-7f 3e-7F 3e-7d 3e-7D 3.e-7f 3.e-7F 3.e-7d 3.e-7D 3.0e-7f 3.0e-7F 3.0e-7d 3.0e-7D .111e-7f .111e-7F .111e-7d .111e-7D " +
-			// Upper-case exponent, negative
-			"3E-7f 3E-7F 3E-7d 3E-7D 3.E-7f 3.E-7F 3.E-7d 3.E-7D 3.0E-7f 3.0E-7F 3.0E-7d 3.0E-7D .111E-7f .111E-7F .111E-7d .111E-7D";
-
-		Segment segment = createSegment(code);
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, PHPTokenMaker.INTERNAL_IN_PHP, 0);
-
-		String[] keywords = code.split(" +");
-		for (int i = 0; i < keywords.length; i++) {
-			Assertions.assertEquals(keywords[i], token.getLexeme());
-			Assertions.assertEquals(TokenTypes.LITERAL_NUMBER_FLOAT, token.getType());
-			if (i < keywords.length - 1) {
-				token = token.getNextToken();
-				Assertions.assertTrue(token.isWhitespace(), "Not a whitespace token: " + token);
-				Assertions.assertTrue(token.is(TokenTypes.WHITESPACE, " "));
-			}
-			token = token.getNextToken();
-		}
-
-		assertNextLineType(PHPTokenMaker.INTERNAL_IN_PHP, code, PHPTokenMaker.INTERNAL_IN_PHP);
-
+		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_FLOAT,
+			PHPTokenMaker.INTERNAL_IN_PHP,
+			"3.0", "4.2", "3.", ".111",
+			"3e7", "3.e7", "3.0e7", ".111e7",
+			"3E7", "3.E7", "3.0E7", ".111E7",
+			"3e+7", "3.e+7", "3.0e+7", ".111e+7",
+			"3E-7", "3.E-7", "3.0E-7", ".111E-7",
+			// Unlike integers, these can start with a 0
+			"08.5", "08e1",
+			"1_000.5", "1_000.", "1.000_5", ".000_5", "1.5e1_0", "1_0e-1_0"
+		);
 	}
+
 
 
 	@Test
@@ -1483,13 +1458,13 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 	void testPhp_HexLiterals() {
 		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_HEXADECIMAL,
 			PHPTokenMaker.INTERNAL_IN_PHP,
-			"0x1f", "0x1fl", "0x1fL",
-			"0X1f", "0X1fl", "0X1fL",
-			"0x1F", "0x1Fl", "0x1FL",
-			"0X1F", "0X1Fl", "0X1FL",
-			"071" // Octal numbers are rendered with hex styling
+			"0x1f", "0X1f", "0x1F", "0X1F",
+			"0xFF_FF",
+			// Octal numbers are rendered with hex styling
+			"071", "0_71", "07_1", "0o71", "0O71", "0o7_1"
 		);
 	}
+
 
 
 	@Test
@@ -1497,10 +1472,25 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
 			PHPTokenMaker.INTERNAL_IN_PHP,
 			"0", "42", /*"-7",*/
-			"0l", "42l",
-			"0L", "42L"
+			"1_000", "1_000_000",
+			"0b101", "0B101", "0b1010_0001"
 		);
 	}
+
+
+	@Test
+	void testPhp_Numbers_errors() {
+		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT,
+			PHPTokenMaker.INTERNAL_IN_PHP,
+			// Suffixes from other languages
+			"42l", "42L", "0x1fL", "3f", "3F", "3d", "3D", "3.0f", "3e7f", "10n",
+			// Invalid digits, or none
+			"0b102", "0b", "0o18", "0o", "0x", "08",
+			// Underscores can only be between digits
+			"1__0", "1_", "0b1__0", "0b_1", "0o_7", "0x_F", "0xF_", "1.5_", "1.5__5", "1._5", "1e1__0"
+		);
+	}
+
 
 
 	@Test

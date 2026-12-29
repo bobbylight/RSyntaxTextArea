@@ -707,17 +707,19 @@ PHP_Variable				= ("$"{LetterOrUnderscore}{LetterOrUnderscoreOrDigit}*)
 PHP_LineCommentBegin		= ("//"|[#])
 PHP_BooleanLiteral			= ({JS_BooleanLiteral}|"TRUE"|"FALSE")
 PHP_Null					= ("null"|"NULL")
-PHP_IntegerHelper1			= (({NonzeroDigit}{Digit}*)|"0")
-PHP_IntegerHelper2			= ("0"(([xX]{HexDigit}+)|({OctalDigit}*)))
-PHP_IntegerLiteral			= ({PHP_IntegerHelper1}[lL]?)
-PHP_HexLiteral				= ({PHP_IntegerHelper2}[lL]?)
-PHP_FloatHelper1			= ([fFdD]?)
-PHP_FloatHelper2			= ([eE][+-]?{Digit}+{PHP_FloatHelper1})
-PHP_FloatLiteral1			= ({Digit}+"."({PHP_FloatHelper1}|{PHP_FloatHelper2}|{Digit}+({PHP_FloatHelper1}|{PHP_FloatHelper2})))
-PHP_FloatLiteral2			= ("."{Digit}+({PHP_FloatHelper1}|{PHP_FloatHelper2}))
-PHP_FloatLiteral3			= ({Digit}+{PHP_FloatHelper2})
-PHP_FloatLiteral			= ({PHP_FloatLiteral1}|{PHP_FloatLiteral2}|{PHP_FloatLiteral3}|({Digit}+[fFdD]))
-PHP_ErrorNumberFormat		= (({PHP_IntegerLiteral}|{PHP_HexLiteral}|{PHP_FloatLiteral}){NonSeparator}+)
+// Digits can have single underscores between them
+PHP_Digits					= ({Digit}("_"?{Digit})*)
+PHP_IntegerLiteral			= ({NonzeroDigit}("_"?{Digit})*|"0")
+PHP_BinaryLiteral			= ("0"[bB][01]("_"?[01])*)
+PHP_HexNumber				= ("0"[xX]{HexDigit}("_"?{HexDigit})*)
+PHP_OctalNumber				= ("0"[oO]{OctalDigit}("_"?{OctalDigit})*|"0"("_"?{OctalDigit})+)
+PHP_HexLiteral				= ({PHP_HexNumber}|{PHP_OctalNumber})
+PHP_FloatExponent			= ([eE][+-]?{PHP_Digits})
+PHP_FloatLiteral1			= ({PHP_Digits}"."{PHP_Digits}?{PHP_FloatExponent}?)
+PHP_FloatLiteral2			= ("."{PHP_Digits}{PHP_FloatExponent}?)
+PHP_FloatLiteral3			= ({PHP_Digits}{PHP_FloatExponent})
+PHP_FloatLiteral			= ({PHP_FloatLiteral1}|{PHP_FloatLiteral2}|{PHP_FloatLiteral3})
+PHP_ErrorNumberFormat		= (({PHP_IntegerLiteral}|{PHP_BinaryLiteral}|{PHP_HexLiteral}|{PHP_FloatLiteral}){NonSeparator}+)
 
 // CSS stuff.
 %include css-macros.inc
@@ -2092,6 +2094,7 @@ PHP_ErrorNumberFormat		= (({PHP_IntegerLiteral}|{PHP_HexLiteral}|{PHP_FloatLiter
 
 	/* Numbers */
 	{PHP_IntegerLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
+	{PHP_BinaryLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
 	{PHP_HexLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL); }
 	{PHP_FloatLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_FLOAT); }
 	{PHP_ErrorNumberFormat}			{ addToken(TokenTypes.ERROR_NUMBER_FORMAT); }
