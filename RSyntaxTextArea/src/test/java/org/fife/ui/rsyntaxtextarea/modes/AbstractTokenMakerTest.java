@@ -550,6 +550,41 @@ abstract class AbstractTokenMakerTest {
 
 
 	/**
+	 * Verifies that JavaScript's modern number formats are highlighted as
+	 * numbers, and invalid ones as errors (see #868).  For token makers that
+	 * highlight JavaScript.
+	 *
+	 * @param jsTokenType The token type a line starts in when in JavaScript
+	 *        code.
+	 */
+	protected void assertModernJavaScriptNumbers(int jsTokenType) {
+
+		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_DECIMAL_INT, jsTokenType,
+			"0b101", "0B101", "0b1010_0001", "0b101n",
+			"0n", "10n", "1_000n",
+			"1_000", "1_000_000", "1_2_3");
+
+		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_HEXADECIMAL, jsTokenType,
+			"0o17", "0O17", "0o1_7", "0o17n", "017",
+			"0xFFn", "0xFF_FF", "0xFF_FFn");
+
+		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_FLOAT, jsTokenType,
+			"1_000.5", "1_000.", "1.000_5", ".000_5", "1.5e1_0", "1_0e-1_0", "1_000.000_5e+1_0");
+
+		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT, jsTokenType,
+			// Invalid digits, or none
+			"0b102", "0b", "0o18", "0o", "0x",
+			// Underscores can only be between digits
+			"1__0", "1_", "0b1__0", "0b_1", "0b1_", "0o1__7", "0x_F", "0xF_", "0xF__F",
+			"1._5", "1.5_", "1.5__5", "1e1__0",
+			// They aren't allowed after a leading 0
+			"0_1", "01_7",
+			// Only integers can be BigInts, and not legacy octal ones
+			"1.5n", "1e3n", "017n", "10nn");
+	}
+
+
+	/**
 	 * Verifies that a JavaScript template literal's <code>${...}</code>
 	 * expression continues onto the following lines, including nested
 	 * expressions and expressions in invalid template literals (see #763).

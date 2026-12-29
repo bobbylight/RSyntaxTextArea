@@ -1,16 +1,32 @@
 /*
  * Macros for JavaScript, shared by the JavaScript and TypeScript specs and the
  * specs for languages that it can be embedded in: HTML, JSP, PHP and Handlebars.
- * The rules that use them are in js-main-rules.inc and js-rules.inc.  The macros
- * for numbers are in js-number-macros.inc.
+ * The rules that use them are in js-main-rules.inc and js-rules.inc.
  *
- * The including spec must define IdentifierStart, IdentifierPart and
- * NonSeparator.
+ * The including spec must define Digit, NonzeroDigit, OctalDigit, HexDigit,
+ * IdentifierStart, IdentifierPart and NonSeparator.
  */
 JS_MLCBegin				= "/*"
 JS_DocCommentBegin			= "/**"
 JS_MLCEnd					= "*/"
 JS_LineCommentBegin			= "//"
+// Digits can have single underscores between them
+JS_Digits					= ({Digit}("_"?{Digit})*)
+JS_IntegerPart				= ({NonzeroDigit}("_"?{Digit})*|"0")
+JS_IntegerLiteral			= ({JS_IntegerPart}[lLn]?)
+JS_BinaryLiteral			= ("0"[bB][01]("_"?[01])*[n]?)
+JS_HexNumber				= ("0"[xX]{HexDigit}("_"?{HexDigit})*[lLn]?)
+JS_OctalNumber				= ("0"[oO]{OctalDigit}("_"?{OctalDigit})*[n]?)
+JS_LegacyOctalNumber		= ("0"{OctalDigit}*[lL]?)
+JS_HexLiteral				= ({JS_HexNumber}|{JS_OctalNumber}|{JS_LegacyOctalNumber})
+JS_FloatIntegerPart			= ({JS_IntegerPart}|{Digit}+)
+JS_FloatSuffix				= ([fFdD]?)
+JS_FloatExponent			= ([eE][+-]?{JS_Digits})
+JS_FloatLiteral1			= ({JS_FloatIntegerPart}"."{JS_Digits}?{JS_FloatExponent}?{JS_FloatSuffix})
+JS_FloatLiteral2			= ("."{JS_Digits}{JS_FloatExponent}?{JS_FloatSuffix})
+JS_FloatLiteral3			= ({JS_FloatIntegerPart}{JS_FloatExponent}{JS_FloatSuffix})
+JS_FloatLiteral				= ({JS_FloatLiteral1}|{JS_FloatLiteral2}|{JS_FloatLiteral3}|({JS_FloatIntegerPart}[fFdD]))
+JS_ErrorNumberFormat		= (({JS_IntegerLiteral}|{JS_BinaryLiteral}|{JS_HexLiteral}|{JS_FloatLiteral}){NonSeparator}+)
 JS_Separator				= ([\(\)\{\}\[\]\]])
 JS_Separator2				= ([\;,.])
 JS_NonAssignmentOperator		= ("+"|"-"|"<="|"^"|"++"|"<"|"*"|">="|"%"|"--"|">"|"/"|"!="|"?"|"<<"|"!"|"&"|"|"|"=="|":"|">>"|"~"|"||"|"&&"|">>>")

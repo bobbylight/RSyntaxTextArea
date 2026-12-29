@@ -6,9 +6,7 @@
  *
  * The including spec must define the states below and JAVASCRIPT, the
  * INTERNAL_IN_JS* end token types, and the macros Letter, HexDigit, Whitespace
- * and URL.  It must also include js-code.inc, js-macros.inc, and
- * js-number-macros.inc or its own versions of the macros JS_IntegerLiteral,
- * JS_HexLiteral, JS_FloatLiteral and JS_ErrorNumberFormat.
+ * and URL.  It must also include js-code.inc and js-macros.inc.
  */
 <JS_STRING> {
 	[^\n\\\"<]+			{}
