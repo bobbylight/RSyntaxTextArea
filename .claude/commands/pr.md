@@ -32,7 +32,10 @@ Create a branch (if needed), commit staged/unstaged changes, push, and open/upda
      - When amending, rewrite the message to describe the commit as it is now, not what
        changed since the last version or why
      - Don't read the conventional commit site/URL if you already know the style
-     - Use "!" after the type to indicate a breaking change
+     - When fixing a bug in, or adding a feature to, a single language, use the language
+       as the scope: `fix(<lang>):` or `feat(<lang>):`, e.g. `fix(jsp):`. Leave it out if
+       the change affects several languages
+     - Use "!" after the type, and the scope if there is one, to indicate a breaking change
      - Use "build(deps)" for dependency bumps
    - Include `Co-Authored-By: Claude <noreply@anthropic.com>` in the commit message
 

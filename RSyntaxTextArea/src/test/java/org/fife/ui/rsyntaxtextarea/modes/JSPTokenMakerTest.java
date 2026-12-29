@@ -13,6 +13,8 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 
 /**
@@ -1978,6 +1980,55 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 			describeLanguageIndexes(TokenTypes.NULL, "<p a=\"<%= x %>\">"));
 		Assertions.assertEquals("1:<%= 3:x 1:%> 1:y",
 			describeLanguageIndexes(JS_PREV_TOKEN_TYPE, "<%= x %>y"));
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = { "p", "script", "style" })
+	void testJSP_expression_inTag(String tag) {
+		Assertions.assertEquals("0:< 0:" + tag + " 0:<%= 3:x 0:%> 0:a 0:>",
+			describeLanguageIndexes(TokenTypes.NULL, "<" + tag + " <%= x %> a>"));
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = { "p", "script", "style" })
+	void testJSP_expression_inTagAttribute(String tag) {
+		for (String quote : new String[] { "\"", "'" }) {
+
+			String line = "<" + tag + " a=" + quote + "1 < <%= x %> 2" + quote + ">";
+			Token token = createTokenMaker().getTokenList(createSegment(line), TokenTypes.NULL, 0);
+			for (int i = 0; i < 5; i++) { // Skip to the attribute's value
+				token = token.getNextToken();
+			}
+
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, quote + "1 < "), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_DELIMITER, "<%="), token.toString());
+			token = token.getNextToken().getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.IDENTIFIER, "x"), token.toString());
+			Assertions.assertEquals(JSPTokenMaker.LANG_INDEX_JAVA, token.getLanguageIndex());
+			token = token.getNextToken().getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_DELIMITER, "%>"), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, " 2" + quote), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_DELIMITER, ">"), token.toString());
+		}
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = { "p", "script", "style" })
+	void testJSP_expression_inTagAttribute_continuedOnNextLine(String tag) {
+		for (String quote : new String[] { "\"", "'" }) {
+			int state = createTokenMaker().getLastTokenTypeOnLine(
+				createSegment("<" + tag + " a=" + quote + "<%= x"), TokenTypes.NULL);
+			Token token = createTokenMaker().getTokenList(createSegment("%>y" + quote), state, 0);
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_DELIMITER, "%>"), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, "y" + quote), token.toString());
+		}
 	}
 
 
