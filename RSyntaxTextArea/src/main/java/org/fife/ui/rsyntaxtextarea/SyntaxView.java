@@ -843,7 +843,7 @@ public class SyntaxView extends View implements TabExpander,
 				endOffset>=selStart;
 
 			// Paint token backgrounds first, so they don't cover highlights
-			if (inSelection || host.getPaintTokenBackgrounds(line, y)) {
+			if (host.getPaintTokenBackgrounds(line, y)) {
 				paintTokenBackgrounds(painter, token, endOffset, g2d, x, y,
 					host, this, clipStart, clipEnd);
 			}
