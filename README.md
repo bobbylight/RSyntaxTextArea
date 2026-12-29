@@ -59,6 +59,8 @@ the specs `%include`:
 
 - `css-*.inc` for CSS, used by the CSS and Less specs and (through
   `embedded-css-rules.inc`) the HTML, JSP, PHP and Handlebars specs.
+- `js-*.inc` for JavaScript, used (through `embedded-js-rules.inc`) by the HTML,
+  JSP, PHP and Handlebars specs.
 - `url-macros.inc` for URLs, used by most specs.
 
 If you change one, regenerate every `TokenMaker` that uses it. When two rules
