@@ -1,7 +1,8 @@
 /*
- * Macros for JavaScript, shared by the specs for languages that it can be
- * embedded in: HTML, JSP, PHP and Handlebars.  The rules that use them are in
- * js-rules.inc.  The macros for numbers are in js-number-macros.inc.
+ * Macros for JavaScript, shared by the JavaScript and TypeScript specs and the
+ * specs for languages that it can be embedded in: HTML, JSP, PHP and Handlebars.
+ * The rules that use them are in js-main-rules.inc and js-rules.inc.  The macros
+ * for numbers are in js-number-macros.inc.
  *
  * The including spec must define IdentifierStart, IdentifierPart and
  * NonSeparator.
