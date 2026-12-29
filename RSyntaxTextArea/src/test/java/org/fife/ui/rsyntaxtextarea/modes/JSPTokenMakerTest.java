@@ -98,6 +98,8 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 	 */
 	private static final int JS_PREV_TOKEN_TYPE = JSPTokenMaker.INTERNAL_IN_JS;
 
+	private static final int JS_DOC_COMMENT_PREV_TOKEN_TYPE = JSPTokenMaker.INTERNAL_IN_JS_COMMENT_DOCUMENTATION;
+
 	private static final int JS_MLC_PREV_TOKEN_TYPE = JSPTokenMaker.INTERNAL_IN_JS_MLC;
 
 	private static final int JS_INVALID_STRING_PREV_TOKEN_TYPE = JSPTokenMaker.INTERNAL_IN_JS_STRING_INVALID;
@@ -146,6 +148,12 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 	@Override
 	protected int getJsPrevTokenType() {
 		return JS_PREV_TOKEN_TYPE;
+	}
+
+
+	@Override
+	protected int getJsDocCommentPrevTokenType() {
+		return JS_DOC_COMMENT_PREV_TOKEN_TYPE;
 	}
 
 

@@ -74,6 +74,15 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 
 	/**
 	 * Returns the token type a line starts in when it's in a JavaScript
+	 * documentation comment.
+	 *
+	 * @return The token type.
+	 */
+	protected abstract int getJsDocCommentPrevTokenType();
+
+
+	/**
+	 * Returns the token type a line starts in when it's in a JavaScript
 	 * multi-line comment.
 	 *
 	 * @return The token type.
@@ -870,6 +879,124 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 
 
 	@Test
+	void testJS_DocComments() {
+		assertAllTokensOfType(TokenTypes.COMMENT_DOCUMENTATION,
+			getJsPrevTokenType(),
+			"/** Hello world */"
+		);
+	}
+
+
+	@Test
+	void testJS_DocComments_BlockTags() {
+
+		String[] blockTags = {
+			"abstract", "access", "alias", "augments", "author", "borrows",
+			"callback", "classdesc", "constant", "constructor", "constructs",
+			"copyright", "default", "deprecated", "desc", "enum", "event",
+			"example", "exports", "external", "file", "fires", "global",
+			"ignore", "inner", "instance", "kind", "lends", "license",
+			"link", "member", "memberof", "method", "mixes", "mixin", "module",
+			"name", "namespace", "param", "private", "property", "protected",
+			"public", "readonly", "requires", "return", "returns", "see", "since",
+			"static", "summary", "this", "throws", "todo",
+			"type", "typedef", "variation", "version"
+		};
+
+		for (String blockTag : blockTags) {
+			blockTag = "@" + blockTag;
+			Segment segment = createSegment(blockTag);
+			TokenMaker tm = createTokenMaker();
+			Token token = tm.getTokenList(segment, getJsDocCommentPrevTokenType(), 0);
+			Assertions.assertEquals(TokenTypes.COMMENT_KEYWORD, token.getType(), "Invalid block tag: " + blockTag);
+		}
+	}
+
+
+	@Test
+	void testJS_DocComments_InlineTags() {
+		assertAllTokensOfType(TokenTypes.COMMENT_KEYWORD,
+			getJsDocCommentPrevTokenType(),
+			"{@link Foo}",
+			"{@linkplain Foo}",
+			"{@linkcode Foo}",
+			"{@tutorial Foo}"
+		);
+	}
+
+
+	@Test
+	void testJS_DocComments_Markup() {
+		String text = "<code>";
+		Segment segment = createSegment(text);
+		TokenMaker tm = createTokenMaker();
+		Token token = tm.getTokenList(segment, getJsDocCommentPrevTokenType(), 0);
+		// Can sometimes produce empty tokens, if e.g. @foo is first token
+		// on a line. We could technically make that better, but it is not
+		// the common case
+		token = token.getNextToken();
+		Assertions.assertTrue(token.is(TokenTypes.COMMENT_MARKUP, "<code>"));
+	}
+
+
+	@Test
+	void testJS_DocComments_URL() {
+		String[] docCommentLiterals = {
+			"/** Hello world https://www.sas.com */",
+			"/** Hello world www.sas.com */",
+			"/** Hello world ftp://sas.com */",
+			"/** Hello world file://test.txt */",
+		};
+
+		for (String code : docCommentLiterals) {
+
+			String url = code.substring("/** Hello world ".length()).split(" ")[0];
+			Segment segment = createSegment(code);
+			TokenMaker tm = createTokenMaker();
+
+			Token token = tm.getTokenList(segment, getJsPrevTokenType(), 0);
+			Assertions.assertEquals(TokenTypes.COMMENT_DOCUMENTATION, token.getType());
+
+			token = token.getNextToken();
+			Assertions.assertTrue(token.isHyperlink());
+			Assertions.assertEquals(TokenTypes.COMMENT_DOCUMENTATION, token.getType());
+			Assertions.assertEquals(url, token.getLexeme());
+
+			token = token.getNextToken();
+			Assertions.assertEquals(TokenTypes.COMMENT_DOCUMENTATION, token.getType());
+			Assertions.assertEquals(" */", token.getLexeme());
+
+		}
+	}
+
+
+	@Test
+	void testJS_DocComments_codeAfterCommentOnSameLine() {
+		assertTokens(getJsPrevTokenType(), "/** foo */ var", getJsPrevTokenType(),
+			TokenTypes.COMMENT_DOCUMENTATION, "/** foo */",
+			TokenTypes.RESERVED_WORD, "var");
+	}
+
+
+	@Test
+	void testJS_DocComments_continuedOnNextLine() {
+		assertAllLinesEndInState(TokenTypes.COMMENT_DOCUMENTATION,
+			getJsPrevTokenType(), getJsDocCommentPrevTokenType(), "/** foo", "/**");
+		assertAllLinesEndInState(TokenTypes.COMMENT_DOCUMENTATION,
+			getJsDocCommentPrevTokenType(), getJsDocCommentPrevTokenType(), " * foo", "foo < bar");
+		assertAllLinesEndInState(TokenTypes.COMMENT_DOCUMENTATION,
+			getJsDocCommentPrevTokenType(), getJsPrevTokenType(), " */", "foo */");
+	}
+
+
+	@Test
+	void testJS_DocComments_emptyCommentIsNotDocComment() {
+		assertAllLinesEndInState(TokenTypes.COMMENT_MULTILINE,
+			getJsPrevTokenType(), getJsPrevTokenType(), "/**/");
+	}
+
+
+	@Test
 	void testJS_EolComments() {
 
 		String[] eolCommentLiterals = {
@@ -1152,7 +1279,7 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 	@Test
 	void testJS_Operators() {
 
-		String assignmentOperators = "+ - <= ^ ++ < * >= % -- > / != ? >> ! & == : >> ~ && >>>";
+		String assignmentOperators = "+ - <= ^ ++ < * >= % -- > / != ? >> << ! & | == : >> ~ && || >>>";
 		String nonAssignmentOperators = "= -= *= /= |= &= ^= += %= <<= >>= >>>=";
 		String code = assignmentOperators + " " + nonAssignmentOperators;
 
@@ -1533,6 +1660,33 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 			TokenTypes.MARKUP_TAG_DELIMITER, "</",
 			TokenTypes.MARKUP_TAG_NAME, "script",
 			TokenTypes.MARKUP_TAG_DELIMITER, ">");
+	}
+
+
+	@Test
+	void testMarkup_js_endScriptTagInDocComment() {
+		// A tag that isn't closed doesn't hide the end tag
+		for (String comment : new String[] { "/** foo ", "/** @param ", "/** <b " }) {
+			assertEndOfLine(getJsPrevTokenType(), comment + "</script>",
+				TokenTypes.MARKUP_TAG_DELIMITER, ">", TokenTypes.NULL);
+		}
+	}
+
+
+	/**
+	 * The end tag after a comment is HTML, and the comment before it is JavaScript.
+	 */
+	@Test
+	void testMarkup_js_endScriptTagInComment_languageIndexes() {
+		for (String comment : new String[] { "/* foo ", "/** foo " }) {
+			Token t = createTokenMaker().getTokenList(
+				createSegment(comment + "</script><b>"), getJsPrevTokenType(), 0);
+			Assertions.assertEquals(comment, t.getLexeme());
+			Assertions.assertEquals(1, t.getLanguageIndex(), "Not JavaScript: " + t);
+			for (t = t.getNextToken(); t != null && t.isPaintable(); t = t.getNextToken()) {
+				Assertions.assertEquals(0, t.getLanguageIndex(), "Not HTML: " + t);
+			}
+		}
 	}
 
 

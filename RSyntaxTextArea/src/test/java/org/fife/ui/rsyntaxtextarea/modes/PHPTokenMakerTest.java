@@ -154,6 +154,12 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 
 	@Override
+	protected int getJsDocCommentPrevTokenType() {
+		return JS_DOC_COMMENT_PREV_TOKEN_TYPE;
+	}
+
+
+	@Override
 	protected int getJsMlcPrevTokenType() {
 		return JS_MLC_PREV_TOKEN_TYPE;
 	}
@@ -353,98 +359,6 @@ class PHPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 		Token token = new TokenImpl(
 			seg, 0, 1, 0, TokenTypes.IDENTIFIER, PHPTokenMaker.LANG_INDEX_JS);
 		Assertions.assertFalse(createTokenMaker().getShouldIndentNextLineAfter(token));
-	}
-
-
-	@Test
-	void testJS_DocComments() {
-		assertAllTokensOfType(TokenTypes.COMMENT_DOCUMENTATION,
-			JS_PREV_TOKEN_TYPE,
-			"/** Hello world */"
-		);
-	}
-
-
-	@Test
-	void testJS_DocComments_BlockTags() {
-
-		String[] blockTags = {
-			"abstract", "access", "alias", "augments", "author", "borrows",
-			"callback", "classdesc", "constant", "constructor", "constructs",
-			"copyright", "default", "deprecated", "desc", "enum", "event",
-			"example", "exports", "external", "file", "fires", "global",
-			"ignore", "inner", "instance", "kind", "lends", "license",
-			"link", "member", "memberof", "method", "mixes", "mixin", "module",
-			"name", "namespace", "param", "private", "property", "protected",
-			"public", "readonly", "requires", "return", "returns", "see", "since",
-			"static", "summary", "this", "throws", "todo",
-			"type", "typedef", "variation", "version"
-		};
-
-		for (String blockTag : blockTags) {
-			blockTag = "@" + blockTag;
-			Segment segment = createSegment(blockTag);
-			TokenMaker tm = createTokenMaker();
-			Token token = tm.getTokenList(segment, JS_DOC_COMMENT_PREV_TOKEN_TYPE, 0);
-			Assertions.assertEquals(TokenTypes.COMMENT_KEYWORD, token.getType(), "Invalid block tag: " + blockTag);
-		}
-	}
-
-
-	@Test
-	void testJS_DocComments_InlineTags() {
-		assertAllTokensOfType(TokenTypes.COMMENT_KEYWORD,
-			JS_DOC_COMMENT_PREV_TOKEN_TYPE,
-			"{@link Foo}",
-			"{@linkplain Foo}",
-			"{@linkcode Foo}",
-			"{@tutorial Foo}"
-		);
-	}
-
-
-	@Test
-	void testJS_DocComments_Markup() {
-		String text = "<code>";
-		Segment segment = createSegment(text);
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, JS_DOC_COMMENT_PREV_TOKEN_TYPE, 0);
-		// Can sometimes produce empty tokens, if e.g. @foo is first token
-		// on a line. We could technically make that better, but it is not
-		// the common case
-		token = token.getNextToken();
-		Assertions.assertTrue(token.is(TokenTypes.COMMENT_MARKUP, "<code>"));
-	}
-
-
-	@Test
-	void testJS_DocComments_URL() {
-		String[] docCommentLiterals = {
-			"/** Hello world https://www.sas.com */",
-			"/** Hello world www.sas.com */",
-			"/** Hello world ftp://sas.com */",
-			"/** Hello world file://test.txt */",
-		};
-
-		for (String code : docCommentLiterals) {
-
-			String url = code.substring("/** Hello world ".length()).split(" ")[0];
-			Segment segment = createSegment(code);
-			TokenMaker tm = createTokenMaker();
-
-			Token token = tm.getTokenList(segment, JS_PREV_TOKEN_TYPE, 0);
-			Assertions.assertEquals(TokenTypes.COMMENT_DOCUMENTATION, token.getType());
-
-			token = token.getNextToken();
-			Assertions.assertTrue(token.isHyperlink());
-			Assertions.assertEquals(TokenTypes.COMMENT_DOCUMENTATION, token.getType());
-			Assertions.assertEquals(url, token.getLexeme());
-
-			token = token.getNextToken();
-			Assertions.assertEquals(TokenTypes.COMMENT_DOCUMENTATION, token.getType());
-			Assertions.assertEquals(" */", token.getLexeme());
-
-		}
 	}
 
 
