@@ -201,51 +201,40 @@ class DartTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	void testErrorNumberFormat() {
 		assertAllTokensOfType(TokenTypes.ERROR_NUMBER_FORMAT,
 			"54for",
-			"0b10xxx"
+			// Dart has no binary or octal numbers
+			"0b10xxx", "0b10", "0o17",
+			// Suffixes from other languages
+			"42l", "42L", "0x1fL", "3f", "3F", "3d", "3D", "3.0f", "3e7f",
+			// Underscores can only be between digits
+			"1_", "1.5_", "0x_F", "0xF_", "0x"
+		);
+	}
+
+
+
+	@Test
+	void testFloatingPointLiterals() {
+		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_FLOAT,
+			"3.0", "4.2", ".111", "03.5",
+			"3e7", "3.0e7", ".111e7",
+			"3E7", "3.0E7", ".111E7",
+			"3e+7", "3.0e+7", ".111e+7",
+			"3E-7", "3.0E-7", ".111E-7",
+			"1_000.5", "0.000_000_000_01", ".000_5", "1.5e1_0", "1__0e-1__0"
 		);
 	}
 
 
 	@Test
-	void testFloatingPointLiterals() {
-
-		String code =
-			// Basic doubles
-			"3.0 4.2 3.0 4.2 .111 " +
-			// Basic floats ending in f, F, d, or D
-			"3.f 3.F 3.0f 3.0F .111f .111F " +
-			// lower-case exponent, no sign
-			"3.e7f 3.e7F 3.0e7f 3.0e7F .111e7f .111e7F " +
-			// Upper-case exponent, no sign
-			"3.E7f 3.E7F 3.0E7f 3.0E7F .111E7f .111E7F " +
-			// Lower-case exponent, positive
-			"3.e+7f 3.e+7F 3.0e+7f 3.0e+7F .111e+7f .111e+7F " +
-			// Upper-case exponent, positive
-			"3.E+7f 3.E+7F 3.0E+7f 3.0E+7F .111E+7f .111E+7F " +
-			// Lower-case exponent, negative
-			"3.e-7f 3.e-7F 3.0e-7f 3.0e-7F .111e-7f .111e-7F " +
-			// Upper-case exponent, negative
-			"3.E-7f 3.E-7F 3.0E-7f 3.0E-7F .111E-7f .111E-7F";
-
-		Segment segment = createSegment(code);
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, TokenTypes.NULL, 0);
-
-		String[] keywords = code.split(" +");
-		for (int i = 0; i < keywords.length; i++) {
-			Assertions.assertEquals(keywords[i], token.getLexeme());
-			Assertions.assertEquals(TokenTypes.LITERAL_NUMBER_FLOAT, token.getType(), "Invalid floating point: " + token);
-			if (i < keywords.length - 1) {
-				token = token.getNextToken();
-				Assertions.assertTrue(token.isWhitespace(), "Not a whitespace token: " + token);
-				Assertions.assertTrue(token.is(TokenTypes.WHITESPACE, " "));
-			}
-			token = token.getNextToken();
-		}
-
-		Assertions.assertEquals(TokenTypes.NULL, token.getType());
-
+	void testFloatingPointLiterals_notWithoutDigitsAfterDot() {
+		Token token = createTokenMaker().getTokenList(createSegment("1.abs()"), TokenTypes.NULL, 0);
+		Assertions.assertTrue(token.is(TokenTypes.LITERAL_NUMBER_DECIMAL_INT, "1"));
+		token = token.getNextToken();
+		Assertions.assertTrue(token.is(TokenTypes.IDENTIFIER, "."));
+		token = token.getNextToken();
+		Assertions.assertTrue(token.is(TokenTypes.IDENTIFIER, "abs"));
 	}
+
 
 
 	@Test
@@ -283,30 +272,12 @@ class DartTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 	@Test
 	void testHexLiterals() {
-
-		String code = "0x1 0xfe 0x333333333333 0X1 0Xfe 0X33333333333 0xFE 0XFE " +
-				"0x1l 0xfel 0x333333333333l 0X1l 0Xfel 0X33333333333l 0xFEl 0XFEl " +
-				"0x1L 0xfeL 0x333333333333L 0X1L 0XfeL 0X33333333333L 0xFEL 0XFEL";
-
-		Segment segment = createSegment(code);
-		TokenMaker tm = createTokenMaker();
-		Token token = tm.getTokenList(segment, TokenTypes.NULL, 0);
-
-		String[] keywords = code.split(" +");
-		for (int i = 0; i < keywords.length; i++) {
-			Assertions.assertEquals(keywords[i], token.getLexeme());
-			Assertions.assertEquals(TokenTypes.LITERAL_NUMBER_HEXADECIMAL, token.getType(), "Invalid hex literal: " + token);
-			if (i < keywords.length - 1) {
-				token = token.getNextToken();
-				Assertions.assertTrue(token.isWhitespace(), "Not a whitespace token: " + token);
-				Assertions.assertTrue(token.is(TokenTypes.WHITESPACE, " "));
-			}
-			token = token.getNextToken();
-		}
-
-		Assertions.assertEquals(TokenTypes.NULL, token.getType());
-
+		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_HEXADECIMAL,
+			"0x1", "0xfe", "0x333333333333", "0X1", "0Xfe", "0xFE", "0XFE",
+			"0x4000_0000_0000_0000", "0xFF__FF"
+		);
 	}
+
 
 
 	@Test
@@ -322,6 +293,15 @@ class DartTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	void testIdentifiers_error() {
 		assertAllTokensOfType(TokenTypes.ERROR_IDENTIFIER,
 			"foo\\bar"
+		);
+	}
+
+
+	@Test
+	void testIntegerLiterals() {
+		assertAllTokensOfType(TokenTypes.LITERAL_NUMBER_DECIMAL_INT,
+			"0", "42", "017",
+			"1_000", "555_123_4567", "100__000_000"
 		);
 	}
 
@@ -619,7 +599,7 @@ class DartTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	@Test
 	void testOperators() {
 
-		String assignmentOperators = "+ - <= ^ ++ < * >= % -- > / != ? >> ! & == : >> ~ && >>>";
+		String assignmentOperators = "+ - <= ^ ++ < * >= % -- > / != ? >> << ! & | == : >> ~ && || >>>";
 		String nonAssignmentOperators = "= -= *= /= |= &= ^= += %= <<= >>= >>>=";
 		String code = assignmentOperators + " " + nonAssignmentOperators;
 
