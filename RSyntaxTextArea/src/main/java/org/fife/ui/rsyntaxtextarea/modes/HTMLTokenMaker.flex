@@ -240,7 +240,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * @param tokenType The token's type.
 	 */
 	private void addEndToken(int tokenType) {
-		addToken(zzMarkedPos,zzMarkedPos, tokenType);
+		addToken(zzMarkedPos,zzMarkedPos, cssNesting.getEndTokenType(tokenType));
 	}
 
 
@@ -418,7 +418,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 		text = stripTrailingNewlines(text);
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
-		startCssLine();
+		initialTokenType = startCssLine(initialTokenType);
 		int languageIndex = 0;
 
 		// Start off in the proper state.

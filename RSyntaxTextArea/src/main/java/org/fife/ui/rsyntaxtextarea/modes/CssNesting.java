@@ -18,6 +18,10 @@ package org.fife.ui.rsyntaxtextarea.modes;
  *
  * What tells them apart is whether a <code>{</code> or a <code>;</code> comes
  * first, so this looks ahead for one.
+ * <p>
+ * This also keeps track of how many blocks the current one is nested in.  Token
+ * makers only get to keep an <code>int</code> between lines, the token type
+ * that the previous line ended with, so the depth is stored in its high bits.
  *
  * @author Robert Futrell
  * @version 1.0
@@ -36,6 +40,23 @@ final class CssNesting {
 	private static final String SELECTOR_CHARS_AFTER_NAME = ".#&>+~[*,";
 
 	/**
+	 * The position of the depth in a line's last token type.  Token makers use
+	 * the bits below this for their own state.
+	 */
+	private static final int DEPTH_SHIFT = 24;
+
+	/**
+	 * The deepest nesting that can be remembered between lines.
+	 */
+	private static final int MAX_DEPTH = 0x7f;
+
+	/**
+	 * In a block, how many blocks it's nested in.  In a selector, how many
+	 * blocks the selector is in.
+	 */
+	private int depth;
+
+	/**
 	 * Where the statement last examined ends, or <code>-1</code> if there
 	 * isn't one on this line.
 	 */
@@ -48,7 +69,34 @@ final class CssNesting {
 
 
 	CssNesting() {
-		startLine();
+		startLine(0);
+	}
+
+
+	/**
+	 * Handles the end of a block, or of a selector that has no block.
+	 *
+	 * @return Whether what follows is in a block.
+	 */
+	boolean endNested() {
+		if (depth > 0) {
+			depth--;
+			return true;
+		}
+		return false;
+	}
+
+
+	/**
+	 * Returns the token type to end a line with, so the next line knows the
+	 * current depth.
+	 *
+	 * @param tokenType The token type the line would otherwise end with.
+	 * @return The token type to end the line with.
+	 * @see #startLine(int)
+	 */
+	int getEndTokenType(int tokenType) {
+		return tokenType - (Math.min(depth, MAX_DEPTH) << DEPTH_SHIFT);
 	}
 
 
@@ -132,8 +180,9 @@ final class CssNesting {
 					return false;
 				case '{':
 					if (next == '{') { // A Handlebars expression
+						boolean triple = i + 2 < end && text[i + 2] == '{';
 						i = skipPast(text, i + 2, end, '}', '}');
-						while (i < end && text[i] == '}') { // "{{{" is closed by "}}}"
+						if (triple && i < end && text[i] == '}') {
 							i++;
 						}
 					}
@@ -278,9 +327,35 @@ final class CssNesting {
 
 
 	/**
-	 * This must be called before highlighting each line.
+	 * Handles the start of a nested block, or of the selector before one.
 	 */
-	void startLine() {
+	void startNested() {
+		depth++;
+	}
+
+
+	/**
+	 * This must be called before highlighting each line.
+	 *
+	 * @param initialTokenType The token type the previous line ended with.
+	 * @return That token type, without the depth.
+	 * @see #getEndTokenType(int)
+	 */
+	int startLine(int initialTokenType) {
 		statementEnd = -1;
+		if (initialTokenType >= 0) {
+			depth = 0;
+			return initialTokenType;
+		}
+		depth = -initialTokenType >>> DEPTH_SHIFT;
+		return -(-initialTokenType & ((1 << DEPTH_SHIFT) - 1));
+	}
+
+
+	/**
+	 * Handles the end of the CSS, such as <code>&lt;/style&gt;</code>.
+	 */
+	void stop() {
+		depth = 0;
 	}
 }

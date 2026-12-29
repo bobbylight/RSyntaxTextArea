@@ -7,6 +7,7 @@
  */
 <CSS, CSS_PROPERTY, CSS_VALUE> {
 	{EndStyleTag}		{
+						  cssNesting.stop();
 						  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
 						  addToken(zzStartRead,zzStartRead+1, TokenTypes.MARKUP_TAG_DELIMITER);
 						  addToken(zzMarkedPos-6,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);

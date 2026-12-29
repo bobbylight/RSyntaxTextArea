@@ -1,7 +1,7 @@
 	/*
 	 * Java code for the shared CSS rules.  This is included inside of the
-	 * including spec's %{ %}, whose getTokenList() must call
-	 * startCssLine().
+	 * including spec's %{ %}.  Its getTokenList() must call startCssLine(), and
+	 * its addEndToken() must call cssNesting.getEndTokenType().
 	 */
 
 	/**
@@ -11,7 +11,8 @@
 	private int cssPrevState;
 
 	/**
-	 * Tells nested rules from properties.
+	 * Tells nested rules from properties, and keeps track of how deeply blocks
+	 * are nested.
 	 */
 	private final CssNesting cssNesting = new CssNesting();
 
@@ -38,6 +39,24 @@
 
 
 	/**
+	 * Handles the end of a block, returning to the one it's nested in, if any.
+	 */
+	private void endCssBlock() {
+		yybegin(cssNesting.endNested() ? CSS_PROPERTY : CSS);
+	}
+
+
+	/**
+	 * Handles the start of a block that isn't after a selector, such as a
+	 * custom property's value.
+	 */
+	private void startNestedCssBlock() {
+		cssNesting.startNested();
+		yybegin(CSS_PROPERTY);
+	}
+
+
+	/**
 	 * If the current match, in a block, is the start of a nested rule, switches
 	 * to the state for selectors and scans it again there.
 	 *
@@ -47,6 +66,7 @@
 	private boolean startNestedCssRule(boolean pseudoClass) {
 		if (cssNesting.isNestedRule(zzBuffer, zzStartRead, zzEndRead, pseudoClass)) {
 			yypushback(yylength());
+			cssNesting.startNested();
 			yybegin(CSS);
 			return true;
 		}
@@ -56,8 +76,11 @@
 
 	/**
 	 * Prepares to scan a new line.
+	 *
+	 * @param initialTokenType The token type the previous line ended with.
+	 * @return That token type, without the nesting depth.
 	 */
-	private void startCssLine() {
+	private int startCssLine(int initialTokenType) {
 		cssPrevState = CSS; // Shouldn't be necessary
-		cssNesting.startLine();
+		return cssNesting.startLine(initialTokenType);
 	}

@@ -9,7 +9,9 @@ CSS_SelectorPiece			= (("*"|"."|{LetterOrUnderscoreOrDash})({LetterOrUnderscoreO
 CSS_PseudoClass				= (":"("root"|"nth-child"|"nth-last-child"|"nth-of-type"|"nth-last-of-type"|"first-child"|"last-child"|"first-of-type"|"last-of-type"|"only-child"|"only-of-type"|"empty"|"link"|"visited"|"active"|"hover"|"focus"|"target"|"lang"|"enabled"|"disabled"|"checked"|":first-line"|":first-letter"|":before"|":after"|"not"))
 CSS_AtKeyword				= ("@"{LetterOrUnderscoreOrDash}({LetterOrUnderscoreOrDash}|"."|{Digit})*)
 CSS_Id						= ("#"{CSS_SelectorPiece})
-CSS_Separator				= ([;\(\)\[\]])
+CSS_Separator				= ([\(\)\[\]])
+// A template expression, such as {{ color }}, which isn't a nested block
+CSS_Template				= ("{{"[^{}\n]*"}}"|"{{{"[^{}\n]*"}}}")
 CSS_MlcStart				= "/*"
 CSS_MlcEnd					= "*/"
 CSS_Property				= ([\*]?{LetterOrUnderscoreOrDash}({LetterOrUnderscoreOrDash}|{Digit})*)

@@ -117,7 +117,8 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * @param tokenType The token's type.
 	 */
 	private void addEndToken(int tokenType) {
-		if (tokenType == INTERNAL_CSS) {
+		tokenType = cssNesting.getEndTokenType(tokenType);
+		if (tokenType == TokenTypes.NULL) {
 			addNullToken();
 		}
 		else {
@@ -182,12 +183,14 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	@Override
 	public int getClosestStandardTokenTypeForInternalType(int type) {
-		switch (type) {
-			case INTERNAL_CSS_STRING:
-			case INTERNAL_CSS_CHAR:
-				return TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
-			case INTERNAL_CSS_MLC:
-				return TokenTypes.COMMENT_MULTILINE;
+		if (type < -1024) { // INTERNAL_CSS_xxx - cssPrevState, plus the nesting depth
+			switch (-(-type & 0xff00)) {
+				case INTERNAL_CSS_STRING:
+				case INTERNAL_CSS_CHAR:
+					return TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
+				case INTERNAL_CSS_MLC:
+					return TokenTypes.COMMENT_MULTILINE;
+			}
 		}
 		return type;
 	}
@@ -236,7 +239,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 		text = stripTrailingNewlines(text);
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
-		startCssLine();
+		initialTokenType = startCssLine(initialTokenType);
 
 		// Start off in the proper state.
 		int state;
