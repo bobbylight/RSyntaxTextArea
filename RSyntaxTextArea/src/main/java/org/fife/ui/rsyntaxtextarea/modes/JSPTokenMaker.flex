@@ -803,13 +803,7 @@ ProposedBlockTag			= ("category"|"example"|"tutorial"|"index"|"exclude"|"todo"|"
 BlockTag					= ({CurrentBlockTag}|{ProposedBlockTag})
 InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"value")
 
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ({LetterOrUnderscore}|{Digit}|[\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$]|{Letter}|{Digit})
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 // JavaScript stuff.
 JS_MLCBegin				= ({MLCBegin})

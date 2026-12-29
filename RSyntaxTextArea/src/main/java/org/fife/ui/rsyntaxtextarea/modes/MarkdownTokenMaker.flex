@@ -395,16 +395,9 @@ HeadingStart                = [#]
 Letter						= [A-Za-z]
 NonzeroDigit				= [1-9]
 Digit						= ("0"|{NonzeroDigit})
-LetterOrUnderscore			= ({Letter}|[_])
 
 
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ({LetterOrUnderscore}|{Digit}|[\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$]|{Letter}|{Digit})
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 EmailAddress            = ([^@]+@[^@]+\.[^@]+)
 

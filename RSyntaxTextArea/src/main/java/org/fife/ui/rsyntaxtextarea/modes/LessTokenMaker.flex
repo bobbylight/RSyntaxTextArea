@@ -333,13 +333,7 @@ CSS_AtRule					= ("@"(charset|import|namespace|media|document|page|font-face|key
 Less_Interpolation			= ("@{"[^}\n]*"}")
 Less_LineCommentBegin		= "//"
 
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ({LetterOrUnderscore}|{Digit}|[\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$]|{Letter}|{Digit})
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 
 %state CSS_PROPERTY

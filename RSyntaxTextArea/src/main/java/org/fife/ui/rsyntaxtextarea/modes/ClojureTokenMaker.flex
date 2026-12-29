@@ -259,15 +259,8 @@ AssignmentOperator			= ("=")
 Operator					= ({NonAssignmentOperator}|{AssignmentOperator})
 
 Letter					= [A-Za-z]
-LetterOrUnderscore		= ({Letter}|[_])
 Digit					= [0-9]
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ({LetterOrUnderscore}|{Digit}|[\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$]|{Letter}|{Digit})
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 
 %state STRING

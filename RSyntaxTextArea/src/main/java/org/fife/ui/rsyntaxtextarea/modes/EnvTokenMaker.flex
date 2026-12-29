@@ -213,13 +213,7 @@ BooleanLiteral				= ([tT][rR][uU][eE]|[fF][aA][lL][sS][eE])
 UnquotedValueChar			= ([^ \t\n\"\'#])
 UnquotedValue				= ({UnquotedValueChar}+)
 
-URLGenDelim					= ([:\/\?#\[\]@])
-URLSubDelim					= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved				= ({Letter}|{Digit}|[_\-\.\~])
-URLCharacter				= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters				= ({URLCharacter}*)
-URLEndCharacter				= ([\/\$]|{Letter}|{Digit})
-URL							= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 %state VALUE
 %state DOUBLE_QUOTE

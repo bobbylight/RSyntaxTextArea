@@ -54,12 +54,16 @@ same check locally:
 
     ./gradlew :RSyntaxTextArea:verifyTokenMakers
 
-Rules that several specs share are in `.inc` files next to them, which the specs
-`%include`: `css-*.inc` for CSS, used by the CSS and Less specs and (through
-`embedded-css-rules.inc`) the HTML, JSP, PHP and Handlebars specs. If you change
-one, regenerate every `TokenMaker` that uses it. When two rules match the same
-text, the first one wins, so a spec can override a shared rule by putting its own
-before the `%include`.
+Macros and rules that several specs share are in `.inc` files next to them, which
+the specs `%include`:
+
+- `css-*.inc` for CSS, used by the CSS and Less specs and (through
+  `embedded-css-rules.inc`) the HTML, JSP, PHP and Handlebars specs.
+- `url-macros.inc` for URLs, used by most specs.
+
+If you change one, regenerate every `TokenMaker` that uses it. When two rules
+match the same text, the first one wins, so a spec can override a shared rule by
+putting its own before the `%include`.
 
 # Demos
 

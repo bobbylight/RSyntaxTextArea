@@ -225,7 +225,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 Whitespace				= ([ \t\f]+)
 Letter					= ([A-Za-z])
-LetterOrUnderscore		= ({Letter}|"_")
 Digit					= ([0-9])
 HexDigit				= ({Digit}|[A-Fa-f])
 IdentifierStart			= ([^\" \t\f\[\]\{\}\:,0-9\-/])
@@ -250,13 +249,7 @@ Separator2				= ([\:,])
 
 LineCommentBegin		= "//"
 
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ({LetterOrUnderscore}|{Digit}|[\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$]|{Letter}|{Digit})
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 %state EOL_COMMENT
 

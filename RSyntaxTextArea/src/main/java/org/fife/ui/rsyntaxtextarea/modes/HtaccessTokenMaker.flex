@@ -255,13 +255,7 @@ NameStartChar		= ([\:A-Z_a-z])
 NameChar			= ({NameStartChar}|[\-\.0-9])
 TagName				= ({NameStartChar}{NameChar}*)
 
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ([A-Za-z_0-9\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$A-Za-z0-9])
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 %state EOL_COMMENT
 %state INTAG
