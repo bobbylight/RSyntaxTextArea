@@ -340,7 +340,6 @@ Letter							= [A-Za-z]
 NonzeroDigit						= [1-9]
 Digit							= ("0"|{NonzeroDigit})
 HexDigit							= ({Digit}|[A-Fa-f])
-OctalDigit						= ([0-7])
 LetterOrDigit					= ({Letter}|{Digit})
 EscapedSourceCharacter				= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
 NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\']|"#"|"\\")
@@ -349,20 +348,19 @@ IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
 JS_MLCBegin				= "/*"
 JS_MLCEnd					= "*/"
 JS_LineCommentBegin			= "//"
-JS_IntegerHelper1			= (({NonzeroDigit}{Digit}*)|"0")
-JS_IntegerHelper2			= ("0"(([xX]{HexDigit}+)|({OctalDigit}*)))
-JS_IntegerLiteral			= ({JS_IntegerHelper1}[lL]?)
-JS_HexLiteral				= ({JS_IntegerHelper2}[lL]?)
-JS_FloatHelper1			= ([fFdD]?)
-JS_FloatHelper2			= ([eE][+-]?{Digit}+{JS_FloatHelper1})
-JS_FloatLiteral1			= ({Digit}+"."({JS_FloatHelper1}|{JS_FloatHelper2}|{Digit}+({JS_FloatHelper1}|{JS_FloatHelper2})))
-JS_FloatLiteral2			= ("."{Digit}+({JS_FloatHelper1}|{JS_FloatHelper2}))
-JS_FloatLiteral3			= ({Digit}+{JS_FloatHelper2})
-JS_FloatLiteral			= ({JS_FloatLiteral1}|{JS_FloatLiteral2}|{JS_FloatLiteral3}|({Digit}+[fFdD]))
-JS_ErrorNumberFormat		= (({JS_IntegerLiteral}|{JS_HexLiteral}|{JS_FloatLiteral}){NonSeparator}+)
+// Digits can have any number of underscores between them.  There are no octal
+// numbers, so a leading 0 has no special meaning.
+DART_Digits					= ({Digit}("_"*{Digit})*)
+DART_IntegerLiteral			= ({DART_Digits})
+DART_HexLiteral				= ("0"[xX]{HexDigit}("_"*{HexDigit})*)
+DART_FloatExponent			= ([eE][+-]?{DART_Digits})
+DART_FloatLiteral1			= ({DART_Digits}?"."{DART_Digits}{DART_FloatExponent}?)
+DART_FloatLiteral2			= ({DART_Digits}{DART_FloatExponent})
+DART_FloatLiteral			= ({DART_FloatLiteral1}|{DART_FloatLiteral2})
+DART_ErrorNumberFormat		= (({DART_IntegerLiteral}|{DART_HexLiteral}|{DART_FloatLiteral}){NonSeparator}+)
 JS_Separator				= ([\(\)\{\}\[\]\]])
 JS_Separator2				= ([\;,.])
-JS_NonAssignmentOperator		= ("+"|"-"|"<="|"^"|"++"|"<"|"*"|">="|"%"|"--"|">"|"/"|"!="|"?"|">>"|"!"|"&"|"=="|":"|">>"|"~"|"||"|"&&"|">>>")
+JS_NonAssignmentOperator		= ("+"|"-"|"<="|"^"|"++"|"<"|"*"|">="|"%"|"--"|">"|"/"|"!="|"?"|"<<"|"!"|"&"|"|"|"=="|":"|">>"|"~"|"||"|"&&"|">>>")
 JS_AssignmentOperator		= ("="|"-="|"*="|"/="|"|="|"&="|"^="|"+="|"%="|"<<="|">>="|">>>=")
 JS_Operator				= ({JS_NonAssignmentOperator}|{JS_AssignmentOperator})
 JS_Identifier				= ({IdentifierStart}{IdentifierPart}*)
@@ -532,10 +530,10 @@ DART_Annotation				= ("@"{Letter}{LetterOrDigit}*)
 	{JS_Operator}					{ addToken(TokenTypes.OPERATOR); }
 
 	/* Numbers */
-	{JS_IntegerLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
-	{JS_HexLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL); }
-	{JS_FloatLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_FLOAT); }
-	{JS_ErrorNumberFormat}			{ addToken(TokenTypes.ERROR_NUMBER_FORMAT); }
+	{DART_IntegerLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
+	{DART_HexLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL); }
+	{DART_FloatLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_FLOAT); }
+	{DART_ErrorNumberFormat}			{ addToken(TokenTypes.ERROR_NUMBER_FORMAT); }
 
 	{JS_ErrorIdentifier}			{ addToken(TokenTypes.ERROR_IDENTIFIER); }
 
