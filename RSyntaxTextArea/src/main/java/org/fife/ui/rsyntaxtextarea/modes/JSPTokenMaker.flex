@@ -780,11 +780,6 @@ InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"val
 
 // JavaScript stuff.
 %include js-macros.inc
-// JavaScript's numbers are highlighted like Java's
-JS_IntegerLiteral			= ({IntegerLiteral})
-JS_HexLiteral				= ({HexLiteral})
-JS_FloatLiteral			= ({FloatLiteral})
-JS_ErrorNumberFormat		= ({ErrorNumberFormat})
 
 
 // CSS stuff.

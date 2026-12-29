@@ -1277,6 +1277,12 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 
 
 	@Test
+	void testJS_Numbers_modernFormats() {
+		assertModernJavaScriptNumbers(getJsPrevTokenType());
+	}
+
+
+	@Test
 	void testJS_Operators() {
 
 		String assignmentOperators = "+ - <= ^ ++ < * >= % -- > / != ? >> << ! & | == : >> ~ && || >>>";

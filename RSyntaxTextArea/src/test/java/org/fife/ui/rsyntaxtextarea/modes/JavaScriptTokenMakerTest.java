@@ -959,6 +959,12 @@ class JavaScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 
 
 	@Test
+	void testJS_Numbers_modernFormats() {
+		assertModernJavaScriptNumbers(JS_PREV_TOKEN_TYPE);
+	}
+
+
+	@Test
 	void testJS_Operators() {
 
 		String assignmentOperators = "+ - <= ^ ++ < * >= % -- > / != ? >> << ! & | == : >> ~ && || >>>";

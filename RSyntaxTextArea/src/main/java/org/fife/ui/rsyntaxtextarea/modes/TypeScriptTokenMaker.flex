@@ -476,7 +476,6 @@ IdentifierStart					= ({Letter}|"_"|"$")
 IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
 JS_E4xAttribute				= ("@"{Letter}{LetterOrDigit}*)
 %include js-macros.inc
-%include js-number-macros.inc
 
 e4x_NameStartChar		= ([\:A-Z_a-z])
 e4x_NameChar			= ({e4x_NameStartChar}|[\-\.0-9])

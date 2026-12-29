@@ -699,7 +699,6 @@ NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\
 IdentifierStart					= ({Letter}|"_"|"$")
 IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
 %include js-macros.inc
-%include js-number-macros.inc
 
 // PHP stuff (most PHP stuff is shared with JS for simplicity)
 PHP_Start					= ("<?""php"?)
@@ -708,6 +707,17 @@ PHP_Variable				= ("$"{LetterOrUnderscore}{LetterOrUnderscoreOrDigit}*)
 PHP_LineCommentBegin		= ("//"|[#])
 PHP_BooleanLiteral			= ({JS_BooleanLiteral}|"TRUE"|"FALSE")
 PHP_Null					= ("null"|"NULL")
+PHP_IntegerHelper1			= (({NonzeroDigit}{Digit}*)|"0")
+PHP_IntegerHelper2			= ("0"(([xX]{HexDigit}+)|({OctalDigit}*)))
+PHP_IntegerLiteral			= ({PHP_IntegerHelper1}[lL]?)
+PHP_HexLiteral				= ({PHP_IntegerHelper2}[lL]?)
+PHP_FloatHelper1			= ([fFdD]?)
+PHP_FloatHelper2			= ([eE][+-]?{Digit}+{PHP_FloatHelper1})
+PHP_FloatLiteral1			= ({Digit}+"."({PHP_FloatHelper1}|{PHP_FloatHelper2}|{Digit}+({PHP_FloatHelper1}|{PHP_FloatHelper2})))
+PHP_FloatLiteral2			= ("."{Digit}+({PHP_FloatHelper1}|{PHP_FloatHelper2}))
+PHP_FloatLiteral3			= ({Digit}+{PHP_FloatHelper2})
+PHP_FloatLiteral			= ({PHP_FloatLiteral1}|{PHP_FloatLiteral2}|{PHP_FloatLiteral3}|({Digit}+[fFdD]))
+PHP_ErrorNumberFormat		= (({PHP_IntegerLiteral}|{PHP_HexLiteral}|{PHP_FloatLiteral}){NonSeparator}+)
 
 // CSS stuff.
 %include css-macros.inc
@@ -2081,10 +2091,10 @@ PHP_Null					= ("null"|"NULL")
 	{JS_Operator}					{ addToken(TokenTypes.OPERATOR); }
 
 	/* Numbers */
-	{JS_IntegerLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
-	{JS_HexLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL); }
-	{JS_FloatLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_FLOAT); }
-	{JS_ErrorNumberFormat}			{ addToken(TokenTypes.ERROR_NUMBER_FORMAT); }
+	{PHP_IntegerLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
+	{PHP_HexLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL); }
+	{PHP_FloatLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_FLOAT); }
+	{PHP_ErrorNumberFormat}			{ addToken(TokenTypes.ERROR_NUMBER_FORMAT); }
 
 	{JS_ErrorIdentifier}			{ addToken(TokenTypes.ERROR_IDENTIFIER); }
 
