@@ -18,6 +18,7 @@
 	"isFinite"					{ addToken(TokenTypes.FUNCTION); }
 
 	{JS_Identifier}				{ addToken(TokenTypes.IDENTIFIER); }
+	{JS_PrivateIdentifier}		{ addToken(TokenTypes.IDENTIFIER); }
 	{Whitespace}+					{ addToken(TokenTypes.WHITESPACE); }
 
 	/* String/Character literals. */

@@ -1277,6 +1277,18 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 
 
 	@Test
+	void testJS_Identifiers_private() {
+		assertJavaScriptPrivateIdentifiers(getJsPrevTokenType());
+	}
+
+
+	@Test
+	void testJS_regex_flags() {
+		assertJavaScriptRegexFlags(getJsPrevTokenType());
+	}
+
+
+	@Test
 	void testJS_Numbers_modernFormats() {
 		assertModernJavaScriptNumbers(getJsPrevTokenType());
 	}

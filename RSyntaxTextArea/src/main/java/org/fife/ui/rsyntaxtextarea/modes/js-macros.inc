@@ -33,8 +33,9 @@ JS_NonAssignmentOperator		= ("+"|"-"|"<="|"^"|"++"|"<"|"*"|">="|"%"|"--"|">"|"/"
 JS_AssignmentOperator		= ("="|"-="|"*="|"/="|"|="|"&="|"^="|"+="|"%="|"<<="|">>="|">>>=")
 JS_Operator				= ({JS_NonAssignmentOperator}|{JS_AssignmentOperator})
 JS_Identifier				= ({IdentifierStart}{IdentifierPart}*)
+JS_PrivateIdentifier		= ("#"{JS_Identifier})
 JS_ErrorIdentifier			= ({NonSeparator}+)
-JS_Regex					= ("/"([^\*\\/]|\\.)([^/\\]|\\.)*"/"[gim]*)
+JS_Regex					= ("/"([^\*\\/]|\\.)([^/\\]|\\.)*"/"[dgimsuvy]*)
 JS_BooleanLiteral			= ("true"|"false")
 
 JS_BlockTag					= ("abstract"|"access"|"alias"|"augments"|"author"|"borrows"|
