@@ -563,7 +563,7 @@ class TypeScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	@Test
 	void testTS_e4x_priorLine_inComment() {
 		assertAllTokensOfType(TokenTypes.MARKUP_COMMENT,
-			TypeScriptTokenMaker.INTERNAL_IN_E4X_COMMENT - TypeScriptTokenMaker.E4X,
+			TypeScriptTokenMaker.INTERNAL_E4X_COMMENT - TypeScriptTokenMaker.E4X,
 			"foo",
 			"foo -->"
 		);
