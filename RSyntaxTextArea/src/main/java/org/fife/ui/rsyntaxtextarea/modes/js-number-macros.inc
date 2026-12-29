@@ -1,6 +1,6 @@
 /*
- * Macros for JavaScript's numbers, used by js-rules.inc.  These are separate from
- * js-macros.inc because JSP uses its macros for Java's numbers instead, which
+ * Macros for JavaScript's numbers, used by js-main-rules.inc.  These are separate
+ * from js-macros.inc because JSP uses its macros for Java's numbers instead, which
  * allow underscores.
  *
  * The including spec must define Digit, NonzeroDigit, OctalDigit, HexDigit and

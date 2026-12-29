@@ -27,4 +27,13 @@
 						}
 }
 
+<JAVASCRIPT> {
+	//JavaScript 1.6
+	"each" 						{if(JavaScriptTokenMaker.isJavaScriptCompatible("1.6")){ addToken(TokenTypes.RESERVED_WORD);} else {addToken(TokenTypes.IDENTIFIER);} }
+
+%include js-keywords.inc
+
+%include js-main-rules.inc
+}
+
 %include js-rules.inc

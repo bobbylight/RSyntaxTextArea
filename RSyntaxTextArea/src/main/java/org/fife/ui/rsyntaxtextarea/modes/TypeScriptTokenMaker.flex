@@ -12,9 +12,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 /**
- * Scanner for TypeScript files.  Currently, it is a clone of
- * {@code JavaScriptTokenMaker}, but it should diverge over time to match
- * the added features of TypeScript.
+ * Scanner for TypeScript files.  Except for its keywords, it highlights the
+ * same things as {@code JavaScriptTokenMaker}, and shares most of its rules
+ * through the <code>js-*.inc</code> files.
  *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
@@ -51,6 +51,18 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 
 %{
+
+	/**
+	 * The lexical state for JavaScript outside of any string or comment.  The
+	 * shared JavaScript rules use this name for it.
+	 */
+	private static final int JAVASCRIPT = YYINITIAL;
+
+	/**
+	 * Internal type denoting a line ending in JavaScript, outside of any string
+	 * or comment.
+	 */
+	private static final int INTERNAL_IN_JS				= TokenTypes.NULL;
 
 	/**
 	 * Token type specifying we're in a JavaScript multiline comment.
@@ -124,10 +136,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	static final int INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID = -(3<<11);
 
-	/**
-	 * When in the JS_STRING state, whether the current string is valid.
-	 */
-	private boolean validJSString;
+%include js-code.inc
 
 	/**
 	 * Whether we're in an internal DTD.  Only valid if in an e4x DTD.
@@ -154,7 +163,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	private static final int LANG_INDEX_E4X = 1;
 
-	private Stack<Boolean> varDepths;
 
 	/**
 	 * Constructor.  This must be here because JFlex does not generate a
@@ -177,37 +185,11 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * @param tokenType The token's type.
 	 */
 	private void addEndToken(int tokenType) {
-		addToken(zzMarkedPos,zzMarkedPos, tokenType);
-	}
-
-
-	/**
-	 * Ends the current line in a template literal's <code>${...}</code> expression,
-	 * embedding the number of nested <code>${</code> in the end token type so the
-	 * next line continues the expression.
-	 */
-	private void addTemplateLiteralExprEndToken() {
-		int depth = Math.min(varDepths.size(), 0xff);
-		addEndToken((validJSString ? INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_VALID :
-			INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID) - depth);
-	}
-
-
-	/**
-	 * Restores the number of nested <code>${</code> when a line starts in a
-	 * template literal's <code>${...}</code> expression.
-	 *
-	 * @param depth The depth embedded in the previous line's end token type.
-	 */
-	private void setTemplateLiteralExprDepth(int depth) {
-		if (varDepths==null) {
-			varDepths = new Stack<>();
+		if (tokenType == TokenTypes.NULL) {
+			addNullToken();
 		}
 		else {
-			varDepths.clear();
-		}
-		for (int i=0; i<Math.max(depth, 1); i++) {
-			varDepths.push(Boolean.TRUE);
+			addToken(zzMarkedPos,zzMarkedPos, tokenType);
 		}
 	}
 
@@ -492,43 +474,9 @@ EscapedSourceCharacter				= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
 NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'\`]|"#"|"\\")
 IdentifierStart					= ({Letter}|"_"|"$")
 IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
-JS_MLCBegin				= "/*"
-JS_DocCommentBegin			= "/**"
-JS_MLCEnd					= "*/"
-JS_LineCommentBegin			= "//"
-JS_IntegerHelper1			= (({NonzeroDigit}{Digit}*)|"0")
-JS_IntegerHelper2			= ("0"(([xX]{HexDigit}+)|({OctalDigit}*)))
-JS_IntegerLiteral			= ({JS_IntegerHelper1}[lL]?)
-JS_HexLiteral				= ({JS_IntegerHelper2}[lL]?)
-JS_FloatHelper1			= ([fFdD]?)
-JS_FloatHelper2			= ([eE][+-]?{Digit}+{JS_FloatHelper1})
-JS_FloatLiteral1			= ({Digit}+"."({JS_FloatHelper1}|{JS_FloatHelper2}|{Digit}+({JS_FloatHelper1}|{JS_FloatHelper2})))
-JS_FloatLiteral2			= ("."{Digit}+({JS_FloatHelper1}|{JS_FloatHelper2}))
-JS_FloatLiteral3			= ({Digit}+{JS_FloatHelper2})
-JS_FloatLiteral			= ({JS_FloatLiteral1}|{JS_FloatLiteral2}|{JS_FloatLiteral3}|({Digit}+[fFdD]))
-JS_ErrorNumberFormat		= (({JS_IntegerLiteral}|{JS_HexLiteral}|{JS_FloatLiteral}){NonSeparator}+)
-JS_Separator				= ([\(\)\{\}\[\]\]])
-JS_Separator2				= ([\;,.])
-JS_NonAssignmentOperator		= ("+"|"-"|"<="|"^"|"++"|"<"|"*"|">="|"%"|"--"|">"|"/"|"!="|"?"|"<<"|"!"|"&"|"|"|"=="|":"|">>"|"~"|"||"|"&&"|">>>")
-JS_AssignmentOperator		= ("="|"-="|"*="|"/="|"|="|"&="|"^="|"+="|"%="|"<<="|">>="|">>>=")
-JS_Operator				= ({JS_NonAssignmentOperator}|{JS_AssignmentOperator})
-JS_Identifier				= ({IdentifierStart}{IdentifierPart}*)
-JS_ErrorIdentifier			= ({NonSeparator}+)
-JS_Regex					= ("/"([^\*\\/]|\\.)([^/\\]|\\.)*"/"[gim]*)
 JS_E4xAttribute				= ("@"{Letter}{LetterOrDigit}*)
-
-JS_BlockTag					= ("abstract"|"access"|"alias"|"augments"|"author"|"borrows"|
-								"callback"|"classdesc"|"constant"|"constructor"|"constructs"|
-								"copyright"|"default"|"deprecated"|"desc"|"enum"|"event"|
-								"example"|"exports"|"external"|"file"|"fires"|"global"|
-								"ignore"|"inner"|"instance"|"kind"|"lends"|"license"|
-								"link"|"member"|"memberof"|"method"|"mixes"|"mixin"|"module"|
-								"name"|"namespace"|"param"|"private"|"property"|"protected"|
-								"public"|"readonly"|"requires"|"return"|"returns"|"see"|"since"|
-								"static"|"summary"|"this"|"throws"|"todo"|
-								"type"|"typedef"|"variation"|"version")
-JS_InlineTag				= ("link"|"linkplain"|"linkcode"|"tutorial")
-JS_TemplateLiteralExprStart	= ("${")
+%include js-macros.inc
+%include js-number-macros.inc
 
 e4x_NameStartChar		= ([\:A-Z_a-z])
 e4x_NameChar			= ({e4x_NameStartChar}|[\-\.0-9])
@@ -562,6 +510,27 @@ e4x_CDataEnd			= ("]]>")
 %%
 
 <YYINITIAL> {
+	// e4x
+	"each" 						{if(e4xSupported){ addToken(TokenTypes.RESERVED_WORD);} else {addToken(TokenTypes.IDENTIFIER);} }
+	{JS_E4xAttribute}			{ addToken(isE4xSupported() ? TokenTypes.MARKUP_TAG_ATTRIBUTE : TokenTypes.ERROR_IDENTIFIER); }
+	[\+]?"="{Whitespace}*"<"		{
+										int start = zzStartRead;
+										int operatorLen = yycharat(0)=='+' ? 2 : 1;
+										int yylen = yylength(); // Cache before first addToken() invalidates it
+										//System.out.println("'" + yytext() + "': " + yylength() + ", " + (operatorLen+1));
+										addToken(zzStartRead,zzStartRead+operatorLen-1, TokenTypes.OPERATOR);
+										if (yylen>operatorLen+1) {
+											//System.out.println((start+operatorLen) + ", " + (zzMarkedPos-2));
+											addToken(start+operatorLen,zzMarkedPos-2, TokenTypes.WHITESPACE);
+										}
+										zzStartRead = zzCurrentPos = zzMarkedPos = zzMarkedPos - 1;
+										if (isE4xSupported()) {
+											// Scanning will continue with "<" as markup tag start
+											yybegin(E4X, LANG_INDEX_E4X);
+										}
+										// Found e4x (or syntax error) but option not enabled;
+										// Scanning will continue at "<" as operator
+									}
 
 	// ECMA and TypeScript keywords
 	"async" |
@@ -599,22 +568,17 @@ e4x_CDataEnd			= ("]]>")
 	"void" |
 	"while" |
 	"with" |
-	"yield"                    { addToken(TokenTypes.RESERVED_WORD); }
+	"yield"						{ addToken(TokenTypes.RESERVED_WORD); }
 	"return"					{ addToken(TokenTypes.RESERVED_WORD_2); }
-	
-	//e4X
-	"each" 						{if(e4xSupported){ addToken(TokenTypes.RESERVED_WORD);} else {addToken(TokenTypes.IDENTIFIER);} }
-	//JavaScript 1.7
+
 	"let" 						{ addToken(TokenTypes.RESERVED_WORD); }
-	// e4x miscellaneous
-	{JS_E4xAttribute}			{ addToken(isE4xSupported() ? TokenTypes.MARKUP_TAG_ATTRIBUTE : TokenTypes.ERROR_IDENTIFIER); }
-	
+
 	// TypeScript data types
 	"any" |
 	"boolean" |
 	"number" |
 	"string" |
-	
+
 	// Reserved ECMA keywords that represent types (older specs, 1-3)
 	"byte" |
 	"char" |
@@ -623,7 +587,7 @@ e4x_CDataEnd			= ("]]>")
 	"int" |
 	"long" |
 	"short"						{ addToken(TokenTypes.DATA_TYPE); }
-	
+
 	// Reserved words, mostly from older standards
 	"abstract" |
 	"enum" |
@@ -643,245 +607,10 @@ e4x_CDataEnd			= ("]]>")
 	"volatile" |
 	"null"						{ addToken(TokenTypes.RESERVED_WORD); }
 
-	// Literals.
-	"false" |
-	"true"						{ addToken(TokenTypes.LITERAL_BOOLEAN); }
-	"NaN" |
-	"Infinity"					{ addToken(TokenTypes.RESERVED_WORD); }
-
-	// Functions.
-	"eval" |
-	"parseInt" |
-	"parseFloat" |
-	"escape" |
-	"unescape" |
-	"isNaN" |
-	"isFinite"						{ addToken(TokenTypes.FUNCTION); }
-
-	{JS_Identifier}					{ addToken(TokenTypes.IDENTIFIER); }
-	{Whitespace}					{ addToken(TokenTypes.WHITESPACE); }
-
-	/* String/Character literals. */
-	[\']							{ start = zzMarkedPos-1; validJSString = true; yybegin(JS_CHAR); }
-	[\"]							{ start = zzMarkedPos-1; validJSString = true; yybegin(JS_STRING); }
-	[\`]							{ start = zzMarkedPos-1; validJSString = true; yybegin(JS_TEMPLATE_LITERAL); }
-
-	/* Comment literals. */
-	"/**/"							{ addToken(TokenTypes.COMMENT_MULTILINE); }
-	{JS_MLCBegin}					{ start = zzMarkedPos-2; yybegin(JS_MLC); }
-	{JS_DocCommentBegin}			{ start = zzMarkedPos-3; yybegin(JS_DOCCOMMENT); }
-	{JS_LineCommentBegin}			{ start = zzMarkedPos-2; yybegin(JS_EOL_COMMENT); }
-
-	/* Attempt to identify regular expressions (not foolproof) - do after comments! */
-	{JS_Regex}						{
-										boolean highlightedAsRegex = false;
-										if (firstToken==null) {
-											addToken(TokenTypes.REGEX);
-											highlightedAsRegex = true;
-										}
-										else {
-											// If this is *likely* to be a regex, based on
-											// the previous token, highlight it as such.
-											Token t = firstToken.getLastNonCommentNonWhitespaceToken();
-											if (RSyntaxUtilities.regexCanFollowInJavaScript(t)) {
-												addToken(TokenTypes.REGEX);
-												highlightedAsRegex = true;
-											}
-										}
-										// If it doesn't *appear* to be a regex, highlight it as
-										// individual tokens.
-										if (!highlightedAsRegex) {
-											int temp = zzStartRead + 1;
-											addToken(zzStartRead, zzStartRead, TokenTypes.OPERATOR);
-											zzStartRead = zzCurrentPos = zzMarkedPos = temp;
-										}
-									}
-
-	/* Separators. */
-	{JS_Separator}					{ addToken(TokenTypes.SEPARATOR); }
-	{JS_Separator2}					{ addToken(TokenTypes.IDENTIFIER); }
-
-	/* Operators. */
-	[\+]?"="{Whitespace}*"<"		{
-										int start = zzStartRead;
-										int operatorLen = yycharat(0)=='+' ? 2 : 1;
-										int yylen = yylength(); // Cache before first addToken() invalidates it
-										//System.out.println("'" + yytext() + "': " + yylength() + ", " + (operatorLen+1));
-										addToken(zzStartRead,zzStartRead+operatorLen-1, TokenTypes.OPERATOR);
-										if (yylen>operatorLen+1) {
-											//System.out.println((start+operatorLen) + ", " + (zzMarkedPos-2));
-											addToken(start+operatorLen,zzMarkedPos-2, TokenTypes.WHITESPACE);
-										}
-										zzStartRead = zzCurrentPos = zzMarkedPos = zzMarkedPos - 1;
-										if (isE4xSupported()) {
-											// Scanning will continue with "<" as markup tag start
-											yybegin(E4X, LANG_INDEX_E4X);
-										}
-										// Found e4x (or syntax error) but option not enabled;
-										// Scanning will continue at "<" as operator
-									}
-	{JS_Operator}					{ addToken(TokenTypes.OPERATOR); }
-
-	/* Numbers */
-	{JS_IntegerLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT); }
-	{JS_HexLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_HEXADECIMAL); }
-	{JS_FloatLiteral}				{ addToken(TokenTypes.LITERAL_NUMBER_FLOAT); }
-	{JS_ErrorNumberFormat}			{ addToken(TokenTypes.ERROR_NUMBER_FORMAT); }
-
-	{JS_ErrorIdentifier}			{ addToken(TokenTypes.ERROR_IDENTIFIER); }
-
-	/* Ended with a line not in a string or comment. */
-	<<EOF>>						{ addNullToken(); return firstToken; }
-
-	/* Catch any other (unhandled) characters and flag them as bad. */
-	.							{ addToken(TokenTypes.ERROR_IDENTIFIER); }
-
+%include js-main-rules.inc
 }
 
-<JS_STRING> {
-	[^\n\\\"]+				{}
-	\\x{HexDigit}{2}		{}
-	\\x						{ /* Invalid latin-1 character \xXX */ validJSString = false; }
-	\\u{HexDigit}{4}		{}
-	\\u						{ /* Invalid Unicode character \\uXXXX */ validJSString = false; }
-	\\.						{ /* Skip all escaped chars. */ }
-	\\						{ /* Line ending in '\' => continue to next line. */
-								if (validJSString) {
-									addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE);
-									addEndToken(INTERNAL_IN_JS_STRING_VALID);
-								}
-								else {
-									addToken(start,zzStartRead, TokenTypes.ERROR_STRING_DOUBLE);
-									addEndToken(INTERNAL_IN_JS_STRING_INVALID);
-								}
-								return firstToken;
-							}
-	\"						{ int type = validJSString ? TokenTypes.LITERAL_STRING_DOUBLE_QUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(YYINITIAL); }
-	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.ERROR_STRING_DOUBLE); addNullToken(); return firstToken; }
-}
-
-<JS_CHAR> {
-	[^\n\\\']+				{}
-	\\x{HexDigit}{2}		{}
-	\\x						{ /* Invalid latin-1 character \xXX */ validJSString = false; }
-	\\u{HexDigit}{4}		{}
-	\\u						{ /* Invalid Unicode character \\uXXXX */ validJSString = false; }
-	\\.						{ /* Skip all escaped chars. */ }
-	\\						{ /* Line ending in '\' => continue to next line. */
-								if (validJSString) {
-									addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR);
-									addEndToken(INTERNAL_IN_JS_CHAR_VALID);
-								}
-								else {
-									addToken(start,zzStartRead, TokenTypes.ERROR_CHAR);
-									addEndToken(INTERNAL_IN_JS_CHAR_INVALID);
-								}
-								return firstToken;
-							}
-	\'						{ int type = validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR; addToken(start,zzStartRead, type); yybegin(YYINITIAL); }
-	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.ERROR_CHAR); addNullToken(); return firstToken; }
-}
-
-<JS_TEMPLATE_LITERAL> {
-	[^\n\\\$\`]+				{}
-	\\x{HexDigit}{2}		{}
-	\\x						{ /* Invalid latin-1 character \xXX */ validJSString = false; }
-	\\u{HexDigit}{4}		{}
-	\\u						{ /* Invalid Unicode character \\uXXXX */ validJSString = false; }
-	\\.						{ /* Skip all escaped chars. */ }
-
-	{JS_TemplateLiteralExprStart}	{
-								addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
-								start = zzMarkedPos-2;
-								if (varDepths==null) {
-									varDepths = new Stack<>();
-								}
-								else {
-									varDepths.clear();
-								}
-								varDepths.push(Boolean.TRUE);
-								yybegin(JS_TEMPLATE_LITERAL_EXPR);
-							}
-	"$"						{ /* Skip valid '$' that is not part of template literal expression start */ }
-	
-	\`						{ int type = validJSString ? TokenTypes.LITERAL_BACKQUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(YYINITIAL); }
-
-	/* Line ending in '\' => continue to next line, though not necessary in template strings. */
-	\\						{
-								if (validJSString) {
-									addToken(start,zzStartRead, TokenTypes.LITERAL_BACKQUOTE);
-									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_VALID);
-								}
-								else {
-									addToken(start,zzStartRead, TokenTypes.ERROR_STRING_DOUBLE);
-									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
-								}
-								return firstToken;
-							}
-	<<EOF>>					{
-								if (validJSString) {
-									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
-									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_VALID);
-								}
-								else {
-									addToken(start,zzStartRead - 1, TokenTypes.ERROR_STRING_DOUBLE);
-									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
-								}
-								return firstToken;
-							}
-}
-
-<JS_TEMPLATE_LITERAL_EXPR> {
-	[^\}\$\n]+			{}
-	"}"					{
-							if (!varDepths.empty()) {
-								varDepths.pop();
-								if (varDepths.empty()) {
-									addToken(start,zzStartRead, TokenTypes.VARIABLE);
-									start = zzMarkedPos;
-									yybegin(JS_TEMPLATE_LITERAL);
-								}
-							}
-						}
-	{JS_TemplateLiteralExprStart} { varDepths.push(Boolean.TRUE); }
-	"$"					{}
-	<<EOF>>				{
-							addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addTemplateLiteralExprEndToken(); return firstToken;
-						}
-}
-
-<JS_MLC> {
-	// JavaScript MLC's.  This state is essentially Java's MLC state.
-	[^hwf\n\*]+			{}
-	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos; }
-	[hwf]					{}
-	{JS_MLCEnd}				{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
-	\*						{}
-	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken; }
-}
-
-<JS_DOCCOMMENT> {
-	[^hwf\@\{\n\<\*]+			{}
-	{URL}						{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_DOCUMENTATION); start = zzMarkedPos; }
-	[hwf]						{}
-
-	"@"{JS_BlockTag}			{ int temp=zzStartRead; if (start <= zzStartRead - 1) { addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); } addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos; }
-	"@"							{}
-	"{@"{JS_InlineTag}[^\}]*"}"	{ int temp=zzStartRead; if (start <= zzStartRead - 1) { addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); } addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos; }
-	"{"							{}
-	"<"[/]?({Letter}[^\<\>]*)?">"	{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MARKUP); start = zzMarkedPos; }
-	\<							{}
-	{JS_MLCEnd}					{ yybegin(YYINITIAL); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION); }
-	\*							{}
-	<<EOF>>						{ yybegin(YYINITIAL); addToken(start,zzEndRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JS_COMMENT_DOCUMENTATION); return firstToken; }
-}
-
-<JS_EOL_COMMENT> {
-	[^hwf\n]+				{}
-	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_EOL); start = zzMarkedPos; }
-	[hwf]					{}
-	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addNullToken(); return firstToken; }
-}
+%include js-rules.inc
 
 <E4X> {
 	"<!--"						{ start = zzStartRead; e4x_prevState = zzLexicalState; yybegin(E4X_COMMENT); }
