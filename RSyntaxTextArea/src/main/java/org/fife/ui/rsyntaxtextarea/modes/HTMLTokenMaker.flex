@@ -163,6 +163,11 @@ import org.fife.ui.rsyntaxtextarea.*;
 	static final int INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID = -24;
 
 	/**
+	 * Token type specifying we're in a JavaScript documentation comment.
+	 */
+	static final int INTERNAL_IN_JS_COMMENT_DOCUMENTATION = -25;
+
+	/**
 	 * Token type specifying we're in a JavaScript template literal's <code>${...}</code>
 	 * expression, in a template literal that is valid so far.  The number of
 	 * nested <code>${</code> is embedded in the actual end token type.
@@ -462,6 +467,10 @@ import org.fife.ui.rsyntaxtextarea.*;
 				state = JS_MLC;
 				languageIndex = LANG_INDEX_JS;
 				break;
+			case INTERNAL_IN_JS_COMMENT_DOCUMENTATION:
+				state = JS_DOCCOMMENT;
+				languageIndex = LANG_INDEX_JS;
+				break;
 			case INTERNAL_IN_JS_STRING_INVALID:
 				state = JS_STRING;
 				validJSString = false;
@@ -644,6 +653,7 @@ NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\
 IdentifierStart					= ({Letter}|"_"|"$")
 IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
 JS_MLCBegin				= "/*"
+JS_DocCommentBegin			= "/**"
 JS_MLCEnd					= "*/"
 JS_LineCommentBegin			= "//"
 JS_IntegerHelper1			= (({NonzeroDigit}{Digit}*)|"0")
@@ -659,13 +669,24 @@ JS_FloatLiteral			= ({JS_FloatLiteral1}|{JS_FloatLiteral2}|{JS_FloatLiteral3}|({
 JS_ErrorNumberFormat		= (({JS_IntegerLiteral}|{JS_HexLiteral}|{JS_FloatLiteral}){NonSeparator}+)
 JS_Separator				= ([\(\)\{\}\[\]\]])
 JS_Separator2				= ([\;,.])
-JS_NonAssignmentOperator		= ("+"|"-"|"<="|"^"|"++"|"<"|"*"|">="|"%"|"--"|">"|"/"|"!="|"?"|">>"|"!"|"&"|"=="|":"|">>"|"~"|"||"|"&&"|">>>")
+JS_NonAssignmentOperator		= ("+"|"-"|"<="|"^"|"++"|"<"|"*"|">="|"%"|"--"|">"|"/"|"!="|"?"|"<<"|"!"|"&"|"|"|"=="|":"|">>"|"~"|"||"|"&&"|">>>")
 JS_AssignmentOperator		= ("="|"-="|"*="|"/="|"|="|"&="|"^="|"+="|"%="|"<<="|">>="|">>>=")
 JS_Operator				= ({JS_NonAssignmentOperator}|{JS_AssignmentOperator})
 JS_Identifier				= ({IdentifierStart}{IdentifierPart}*)
 JS_ErrorIdentifier			= ({NonSeparator}+)
 JS_Regex					= ("/"([^\*\\/]|\\.)([^/\\]|\\.)*"/"[gim]*)
 
+JS_BlockTag					= ("abstract"|"access"|"alias"|"augments"|"author"|"borrows"|
+								"callback"|"classdesc"|"constant"|"constructor"|"constructs"|
+								"copyright"|"default"|"deprecated"|"desc"|"enum"|"event"|
+								"example"|"exports"|"external"|"file"|"fires"|"global"|
+								"ignore"|"inner"|"instance"|"kind"|"lends"|"license"|
+								"link"|"member"|"memberof"|"method"|"mixes"|"mixin"|"module"|
+								"name"|"namespace"|"param"|"private"|"property"|"protected"|
+								"public"|"readonly"|"requires"|"return"|"returns"|"see"|"since"|
+								"static"|"summary"|"this"|"throws"|"todo"|
+								"type"|"typedef"|"variation"|"version")
+JS_InlineTag				= ("link"|"linkplain"|"linkcode"|"tutorial")
 JS_TemplateLiteralExprStart	= ("${")
 
 // CSS stuff.
@@ -692,6 +713,7 @@ JS_TemplateLiteralExprStart	= ("${")
 %state JS_STRING
 %state JS_CHAR
 %state JS_MLC
+%state JS_DOCCOMMENT
 %state JS_EOL_COMMENT
 %state CSS
 %state CSS_PROPERTY
@@ -1078,6 +1100,7 @@ JS_TemplateLiteralExprStart	= ("${")
 	/* Comment literals. */
 	"/**/"						{ addToken(TokenTypes.COMMENT_MULTILINE); }
 	{JS_MLCBegin}					{ start = zzMarkedPos-2; yybegin(JS_MLC); }
+	{JS_DocCommentBegin}			{ start = zzMarkedPos-3; yybegin(JS_DOCCOMMENT); }
 	{JS_LineCommentBegin}			{ start = zzMarkedPos-2; yybegin(JS_EOL_COMMENT); }
 
 	/* Attempt to identify regular expressions (not foolproof) - do after comments! */
@@ -1246,9 +1269,9 @@ JS_TemplateLiteralExprStart	= ("${")
 	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos; }
 	[hwf]					{}
 	{EndScriptTag}			{
-							  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
 							  int temp = zzStartRead;
 							  addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE);
+							  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
 							  addToken(temp,temp+1, TokenTypes.MARKUP_TAG_DELIMITER);
 							  addToken(zzMarkedPos-7,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
 							  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
@@ -1257,6 +1280,31 @@ JS_TemplateLiteralExprStart	= ("${")
 	{JS_MLCEnd}				{ yybegin(JAVASCRIPT); addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); }
 	\*						{}
 	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addEndToken(INTERNAL_IN_JS_MLC); return firstToken; }
+}
+
+
+<JS_DOCCOMMENT> {
+	[^hwf\@\{\n\<\*]+			{}
+	{URL}						{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_DOCUMENTATION); start = zzMarkedPos; }
+	[hwf]						{}
+
+	{EndScriptTag}			{
+							  int temp = zzStartRead;
+							  addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION);
+							  yybegin(YYINITIAL, LANG_INDEX_DEFAULT);
+							  addToken(temp,temp+1, TokenTypes.MARKUP_TAG_DELIMITER);
+							  addToken(zzMarkedPos-7,zzMarkedPos-2, TokenTypes.MARKUP_TAG_NAME);
+							  addToken(zzMarkedPos-1,zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER);
+							}
+	"@"{JS_BlockTag}			{ int temp=zzStartRead; if (start <= zzStartRead - 1) { addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); } addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos; }
+	"@"							{}
+	"{@"{JS_InlineTag}[^\}]*"}"	{ int temp=zzStartRead; if (start <= zzStartRead - 1) { addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); } addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_KEYWORD); start = zzMarkedPos; }
+	"{"							{}
+	"<"[/]?({Letter}[^\<\>]*)?">"	{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MARKUP); start = zzMarkedPos; }
+	\<							{}
+	{JS_MLCEnd}					{ yybegin(JAVASCRIPT); addToken(start,zzStartRead+1, TokenTypes.COMMENT_DOCUMENTATION); }
+	\*							{}
+	<<EOF>>						{ addToken(start,zzStartRead-1, TokenTypes.COMMENT_DOCUMENTATION); addEndToken(INTERNAL_IN_JS_COMMENT_DOCUMENTATION); return firstToken; }
 }
 
 <JS_EOL_COMMENT> {

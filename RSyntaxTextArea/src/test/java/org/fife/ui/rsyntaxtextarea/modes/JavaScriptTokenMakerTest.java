@@ -961,7 +961,7 @@ class JavaScriptTokenMakerTest extends AbstractCDerivedTokenMakerTest {
 	@Test
 	void testJS_Operators() {
 
-		String assignmentOperators = "+ - <= ^ ++ < * >= % -- > / != ? >> ! & == : >> ~ && >>>";
+		String assignmentOperators = "+ - <= ^ ++ < * >= % -- > / != ? >> << ! & | == : >> ~ && || >>>";
 		String nonAssignmentOperators = "= -= *= /= |= &= ^= += %= <<= >>= >>>=";
 		String code = assignmentOperators + " " + nonAssignmentOperators;
 
