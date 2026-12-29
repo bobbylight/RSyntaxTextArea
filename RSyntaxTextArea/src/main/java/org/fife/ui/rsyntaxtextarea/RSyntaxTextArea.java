@@ -1559,7 +1559,9 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 
 	/**
 	 * Returns whether to paint the backgrounds of tokens on the specified
-	 * line (assuming they are not obstructed by e.g. selection).
+	 * line (assuming they are not obstructed by e.g. selection).  They aren't
+	 * painted on the current line if it's highlighted, since they would cover
+	 * the highlight.  It's only highlighted when there is no selection.
 	 *
 	 * @param line The line number.
 	 * @param y The y-offset of the line.  This is used when line wrap is
@@ -1572,7 +1574,8 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 		int iy = (int)y;
 		int curCaretY = getCurrentCaretY();
 		return iy<curCaretY || iy>=curCaretY+getLineHeight() ||
-				!getHighlightCurrentLine();
+				!getHighlightCurrentLine() ||
+				getSelectionStart()!=getSelectionEnd();
 	}
 
 

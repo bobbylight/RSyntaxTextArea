@@ -621,6 +621,91 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 
 
 	/**
+	 * Returns how many pixels of the caret's line have the secondary language
+	 * background color.
+	 */
+	private static int countCaretLineBackgroundPixels(RSyntaxTextArea textArea)
+			throws BadLocationException {
+		Rectangle caretBounds = SwingUtils.getBounds(textArea, textArea.getCaretPosition());
+		return countPixels(paintToImage(textArea).getSubimage(0, caretBounds.y,
+			textArea.getWidth(), textArea.getLineHeight()), SECONDARY_BG);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_secondaryLanguageBackgroundOnCaretLine_selectionEndsAtLineStart(boolean wrap)
+			throws BadLocationException {
+
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, "var foo = 1;\nvar bar = 2;");
+		textArea.setHighlightCurrentLine(false);
+		int secondLine = textArea.getText().indexOf("var bar");
+		textArea.setCaretPosition(secondLine);
+		int expected = countCaretLineBackgroundPixels(textArea);
+		Assertions.assertTrue(expected > 0);
+
+		// As if Shift+Down was pressed at the start of the first line of JS
+		textArea.setHighlightCurrentLine(true);
+		textArea.setCaretPosition(textArea.getText().indexOf("var foo"));
+		textArea.moveCaretPosition(secondLine);
+		Assertions.assertEquals(expected, countCaretLineBackgroundPixels(textArea));
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_secondaryLanguageBackgroundOnCaretLine_halfSelected(boolean wrap)
+			throws BadLocationException {
+
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, "var foo = 1;");
+		textArea.setSelectionColor(HIGHLIGHT);
+		textArea.getCaret().setVisible(false);
+		textArea.getCaret().setSelectionVisible(true);
+		int lineStart = textArea.getText().indexOf("var foo");
+		int selEnd = lineStart + "var foo".length();
+
+		textArea.setHighlightCurrentLine(false);
+		textArea.setCaretPosition(lineStart);
+		BufferedImage noSelection = paintToImage(textArea);
+
+		textArea.setHighlightCurrentLine(true);
+		textArea.moveCaretPosition(selEnd);
+		BufferedImage halfSelected = paintToImage(textArea);
+
+		Rectangle start = SwingUtils.getBounds(textArea, lineStart);
+		Rectangle end = SwingUtils.getBounds(textArea, selEnd);
+		int height = textArea.getLineHeight();
+
+		BufferedImage selectedHalf = halfSelected.getSubimage(start.x, start.y, end.x - start.x, height);
+		Assertions.assertTrue(countPixels(selectedHalf, HIGHLIGHT) > 0);
+		Assertions.assertEquals(0, countPixels(selectedHalf, SECONDARY_BG));
+
+		// Skip the first pixel, since the selection may end partway through it
+		int unselectedX = end.x + 1;
+		Assertions.assertTrue(countPixels(halfSelected.getSubimage(unselectedX, start.y,
+			textArea.getWidth() - unselectedX, height), SECONDARY_BG) > 0);
+		for (int y = start.y; y < start.y + height; y++) {
+			for (int x = unselectedX; x < textArea.getWidth(); x++) {
+				Assertions.assertEquals(noSelection.getRGB(x, y), halfSelected.getRGB(x, y),
+					"Different color at " + x + "," + y);
+			}
+		}
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_secondaryLanguageBackgroundOnCaretLine_noSelection(boolean wrap)
+			throws BadLocationException {
+		// The current line highlight is painted instead
+		RSyntaxTextArea textArea = createSecondaryLanguageTextArea(wrap, "var foo = 1;");
+		textArea.setHighlightCurrentLine(true);
+		textArea.setCaretPosition(textArea.getText().indexOf("var foo"));
+		Assertions.assertEquals(0, countCaretLineBackgroundPixels(textArea));
+	}
+
+
+	/**
 	 * Highlights the bracket matching the "(" in {@code js}.
 	 */
 	private static RSyntaxTextArea createMatchedBracketTextArea(boolean wrap, String js) {
