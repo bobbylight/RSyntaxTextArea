@@ -226,13 +226,7 @@ Operator				= ("+"|"-"|"~"|".BITNOT"|".LOBYTE"|".HIBYTE"|"^"|".BANKBYTE"|"*"|"/"
                            ".BITAND"|".BITXOR"|"<<"|".SHL"|">>"|".SHR"|"|"|".BITOR"|"="|"<>"|"<"|">"|"<="|">="|
                            "&&"|".AND"|".XOR"|"||"|".OR"|"!"|".NOT")
 
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ({LetterOrUnderscore}|{Digit}|[\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$]|{Letter}|{Digit})
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 
 %state EOL_COMMENT

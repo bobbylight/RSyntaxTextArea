@@ -187,13 +187,7 @@ Identifier		= ({LetterOrDigit}+)
 Separator		= ([^[:letter:][:digit:] \t\n])
 WhiteSpace		= ([ \t]+)
 
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ({LetterOrDigit}|[_\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$]|{LetterOrDigit})
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 %%
 

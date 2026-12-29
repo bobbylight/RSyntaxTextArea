@@ -271,13 +271,7 @@ Whitespace			= ([ \t\f])
 UnclosedString		= ([\"][^\"]*)
 UnclosedChar		= ([\'][^\']*)
 
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ([A-Za-z_0-9\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$A-Za-z0-9])
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 %state COMMENT
 %state INTAG_START

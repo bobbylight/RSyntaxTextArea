@@ -295,13 +295,7 @@ PPWord								= ("define"|"undef"|"if"|"elif"|"else"|"endif"|"line"|"error"|"war
 PPDirective							= ({Whitespace}?"#"{Whitespace}?{PPWord}{InputCharacter}*)
 
 /* URL matching, for comments (not in C# spec) */
-URLGenDelim				= ([:\/\?#\[\]@])
-URLSubDelim				= ([\!\$&'\(\)\*\+,;=])
-URLUnreserved			= ([A-Za-z_]|{DecimalDigitCharacter}|[\-\.\~])
-URLCharacter			= ({URLGenDelim}|{URLSubDelim}|{URLUnreserved}|[%])
-URLCharacters			= ({URLCharacter}*)
-URLEndCharacter			= ([\/\$]|[A-Za-z0-9])
-URL						= (((https?|f(tp|ile))"://"|"www.")({URLCharacters}{URLEndCharacter})?)
+%include url-macros.inc
 
 
 %state DELIMITEDCOMMENT
