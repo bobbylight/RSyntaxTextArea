@@ -68,6 +68,33 @@ class CurlyFoldParserTest {
 
 
 	@Test
+	void testGetFolds_css_nestedBlocks() {
+
+		String code = "@media print {\n" +
+			"  a {\n" +
+			"    color: red;\n" +
+			"  }\n" +
+			"  b {\n" +
+			"    color: red;\n" +
+			"  }\n" +
+			"}\n" +
+			"c {\n" +
+			"}\n";
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea(code);
+		textArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_CSS);
+
+		List<Fold> folds = new CurlyFoldParser().getFolds(textArea);
+
+		Assertions.assertEquals(2, folds.size());
+		Assertions.assertEquals(0, folds.get(0).getStartLine());
+		Assertions.assertEquals(7, folds.get(0).getEndLine());
+		Assertions.assertEquals(2, folds.get(0).getChildCount());
+		Assertions.assertEquals(8, folds.get(1).getStartLine());
+	}
+
+
+	@Test
 	void testGetFolds_notJava_happyPath() {
 
 		String code = "void foo() {\n" +

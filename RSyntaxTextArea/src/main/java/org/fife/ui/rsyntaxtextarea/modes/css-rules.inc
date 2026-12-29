@@ -32,8 +32,9 @@
 	{CSS_AtKeyword}		{ if (!startNestedCssRule(false)) { addToken(TokenTypes.REGEX); } }
 	{CSS_Digits} |
 	{CSS_SelectorPiece}	{ if (!startNestedCssRule(false)) { addToken(TokenTypes.IDENTIFIER); } }
-	"{"					{ addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */ }
-	"}"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS); }
+	{CSS_Template}		{ if (!startNestedCssRule(false)) { addToken(TokenTypes.IDENTIFIER); } }
+	"{"					{ addToken(TokenTypes.SEPARATOR); startNestedCssBlock(); }
+	"}"					{ addToken(TokenTypes.SEPARATOR); endCssBlock(); }
 	":"					{ if (!startNestedCssRule(false)) { addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE); } }
 	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
 	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
@@ -42,6 +43,8 @@
 }
 
 <CSS_VALUE> {
+	"{"					{ addToken(TokenTypes.SEPARATOR); startNestedCssBlock(); }
+	{CSS_Template} |
 	{CSS_AtKeyword} |
 	{CSS_ValueChar}+	{ addToken(TokenTypes.IDENTIFIER); }
 	"!important"		{ addToken(TokenTypes.PREPROCESSOR); }
@@ -56,7 +59,7 @@
 	")"					{ /* End of a function */ addToken(TokenTypes.SEPARATOR); }
 	[;]					{ addToken(TokenTypes.OPERATOR); yybegin(CSS_PROPERTY); }
 	[,\.]				{ addToken(TokenTypes.IDENTIFIER); }
-	"}"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS); }
+	"}"					{ addToken(TokenTypes.SEPARATOR); endCssBlock(); }
 	{Whitespace}		{ addToken(TokenTypes.WHITESPACE); }
 	{CSS_MlcStart}		{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT); }
 	.					{ /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER); }

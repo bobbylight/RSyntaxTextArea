@@ -131,7 +131,7 @@ class CssNestingTest {
 		Assertions.assertFalse(nesting.isNestedRule(text, 3, text.length, false));
 		Assertions.assertTrue(nesting.isNestedRule(text, 5, text.length, false));
 
-		nesting.startLine();
+		nesting.startLine(0);
 		text = "a {".toCharArray();
 		Assertions.assertTrue(nesting.isNestedRule(text, 0, text.length, false));
 	}
@@ -220,5 +220,156 @@ class CssNestingTest {
 			token(TokenTypes.RESERVED_WORD, ":hover"),
 			token(TokenTypes.SEPARATOR, "{")
 		), getLastLineTokens(tm, ".a {", "foo:hover; a:hover {"));
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(ints = { 0, -1, -17, -(1 << 11), -(3 << 11) - 2, -(7 << 11) - 5 - (2 << 16) })
+	void testDepth_keptBetweenLines(int tokenType) {
+
+		CssNesting nesting = new CssNesting();
+		nesting.startNested();
+		nesting.startNested();
+		int endType = nesting.getEndTokenType(tokenType);
+		Assertions.assertNotEquals(tokenType, endType);
+
+		nesting = new CssNesting();
+		Assertions.assertEquals(tokenType, nesting.startLine(endType));
+		Assertions.assertTrue(nesting.endNested());
+		Assertions.assertTrue(nesting.endNested());
+		Assertions.assertFalse(nesting.endNested());
+		Assertions.assertEquals(tokenType, nesting.getEndTokenType(tokenType));
+	}
+
+
+	@Test
+	void testDepth_maximum() {
+		CssNesting nesting = new CssNesting();
+		for (int i = 0; i < 1000; i++) {
+			nesting.startNested();
+		}
+		int endType = nesting.getEndTokenType(-1);
+		Assertions.assertTrue(endType < 0);
+		Assertions.assertEquals(-1, nesting.startLine(endType));
+		Assertions.assertEquals(endType, nesting.getEndTokenType(-1));
+	}
+
+
+	@Test
+	void testDepth_reset() {
+		CssNesting nesting = new CssNesting();
+		nesting.startNested();
+		nesting.stop();
+		Assertions.assertFalse(nesting.endNested());
+
+		nesting.startNested();
+		Assertions.assertEquals(TokenTypes.MARKUP_COMMENT, nesting.startLine(TokenTypes.MARKUP_COMMENT));
+		Assertions.assertFalse(nesting.endNested());
+	}
+
+
+	/**
+	 * Verifies that a line's <code>x</code> is highlighted as a property, or if
+	 * not, as a selector.
+	 */
+	private static void assertX(TokenMaker tm, boolean property, String... lines) {
+		String expected = token(property ? TokenTypes.RESERVED_WORD : TokenTypes.DATA_TYPE, "x");
+		List<String> tokens = getLastLineTokens(tm, lines);
+		Assertions.assertTrue(tokens.contains(expected), "Expected " + expected + " in: " + tokens);
+	}
+
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("tokenMakers")
+	void testDepth_afterNestedBlock(String name, TokenMaker tm) {
+		assertX(tm, true, ".a {", "&:hover { color: red; }", "x: y;");
+		assertX(tm, true, ".a {", "&:hover {", "color: red", "}", "", "x: y;");
+		assertX(tm, true, ".a { &:hover { color: red } x: y; }");
+		assertX(tm, true, ".a { b { c { d: e } f: g } x: y }");
+		assertX(tm, true, ".a {", "b {", "c {", "d: e", "}", "}", "x: y");
+		assertX(tm, false, ".a { b { c { d: e } } } x { y: z }");
+		assertX(tm, false, ".a {", "b {", "c {", "d: e", "}", "}", "}", "x { y: z }");
+	}
+
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("tokenMakers")
+	void testDepth_stringsAndComments(String name, TokenMaker tm) {
+		assertX(tm, true, ".a {", "b { /* } }", "} */ }", "x: y");
+		assertX(tm, true, ".a {", "b { c: \"}\\", "}\" }", "x: y");
+		assertX(tm, true, ".a {", "b { c: '}\\", "}' }", "x: y");
+		assertX(tm, true, ".a {", "b[c='}\\", "}'] { }", "x: y");
+	}
+
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("tokenMakers")
+	void testDepth_selectorWithoutBlock(String name, TokenMaker tm) {
+		assertX(tm, true, ".a {", "@import", "'b';", "x: y");
+		assertX(tm, false, ".a {", "> b", "}", "x { y: z }");
+		assertX(tm, true, ".a {", "b {", "> c", "}", "x: y");
+	}
+
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("tokenMakers")
+	void testDepth_blockAsValue(String name, TokenMaker tm) {
+		assertX(tm, true, ".a {", "--b: { x: y }");
+		assertX(tm, true, ".a {", "--b: { c: d }", "x: y");
+		assertX(tm, false, ".a {", "--b: { c: d }", "}", "x { y: z }");
+	}
+
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("tokenMakers")
+	void testDepth_templateExpressions(String name, TokenMaker tm) {
+		assertX(tm, true, ".a {", "b: {{c}}; {{{d}}}", "x: y");
+		assertX(tm, true, ".a { b: {{c}}; x: y }");
+		assertX(tm, false, ".a{b:{{c}}}", "x { y: z }");
+		assertX(tm, false, ".{{b}} { c: d }", "x { y: z }");
+	}
+
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("tokenMakers")
+	void testDepth_unmatchedCurly(String name, TokenMaker tm) {
+		assertX(tm, false, ".a { b: c } }", "}", "x { y: z }");
+	}
+
+
+	@Test
+	void testDepth_phpInNestedBlock() {
+		TokenMaker tm = new PHPTokenMaker();
+		assertX(tm, true, ".a {", "b { c: <?php /* }", "} */ echo '}'; ?>; }", "x: y");
+	}
+
+
+	@ParameterizedTest(name = "{0}")
+	@MethodSource("tokenMakers")
+	void testDepth_endsWithStyleTag(String name, TokenMaker tm) {
+		if (!(tm instanceof CSSTokenMaker || tm instanceof LessTokenMaker)) {
+			assertX(tm, false, ".a { b { c {", "</style>", "<style>", ".a { b: c }", "x { y: z }");
+			Assertions.assertEquals(TokenTypes.NULL, tm.getLastTokenTypeOnLine(
+				segment("<style> .a { b { c { </style>"), TokenTypes.NULL));
+		}
+	}
+
+
+	/**
+	 * Pressing Enter in a comment or string looks up the type of the line's last
+	 * token to see how to continue it.
+	 */
+	@Test
+	void testGetClosestStandardTokenTypeForInternalType_nested() {
+		for (TokenMaker tm : new TokenMaker[] { new CSSTokenMaker(), new LessTokenMaker() }) {
+			for (String line : new String[] { "/*", ".a { /*", ".a { b { c: /*" }) {
+				int type = tm.getLastTokenTypeOnLine(segment(line), TokenTypes.NULL);
+				Assertions.assertEquals(TokenTypes.COMMENT_MULTILINE,
+					tm.getClosestStandardTokenTypeForInternalType(type));
+			}
+			int type = tm.getLastTokenTypeOnLine(segment(".a { b { c: 'x\\"), TokenTypes.NULL);
+			Assertions.assertEquals(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE,
+				tm.getClosestStandardTokenTypeForInternalType(type));
+		}
 	}
 }

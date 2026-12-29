@@ -144,17 +144,18 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 
   private static final String ZZ_ACTION_PACKED_0 =
     "\6\0\1\1\1\2\1\3\1\1\1\4\1\5\1\6"+
-    "\1\7\1\5\1\10\1\5\1\1\1\11\1\12\1\1"+
-    "\1\13\2\14\1\15\3\14\1\16\1\14\1\15\1\17"+
-    "\1\20\3\21\1\22\1\23\2\10\1\24\1\25\1\21"+
-    "\1\10\1\26\1\27\1\30\1\31\1\26\1\32\1\33"+
-    "\5\26\1\34\1\11\1\35\1\11\22\0\1\36\1\15"+
-    "\6\0\1\37\1\0\2\24\5\0\1\10\1\40\1\41"+
-    "\4\0\5\5\1\11\23\0\1\14\37\0\1\42\32\0"+
-    "\1\43\31\0\1\44\74\0\1\45\3\0";
+    "\1\7\1\5\1\10\1\5\1\1\1\11\1\12\1\13"+
+    "\1\1\1\14\1\15\2\16\1\17\3\16\1\20\1\16"+
+    "\1\17\1\21\1\22\3\23\1\24\1\25\2\10\1\26"+
+    "\1\27\1\23\1\10\1\21\1\30\1\31\1\32\1\33"+
+    "\1\30\1\34\1\35\5\30\1\36\1\11\1\37\1\11"+
+    "\22\0\1\40\1\0\1\17\6\0\1\41\2\0\2\26"+
+    "\5\0\1\10\1\42\1\43\4\0\5\5\1\11\26\0"+
+    "\1\16\42\0\1\44\34\0\1\45\31\0\1\46\74\0"+
+    "\1\47\3\0";
 
   private static int [] zzUnpackAction() {
-    int [] result = new int[277];
+    int [] result = new int[290];
     int offset = 0;
     offset = zzUnpackAction(ZZ_ACTION_PACKED_0, offset, result);
     return result;
@@ -181,42 +182,44 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
   private static final String ZZ_ROWMAP_PACKED_0 =
     "\0\0\0\70\0\160\0\250\0\340\0\u0118\0\u0150\0\u0188"+
     "\0\u0150\0\u01c0\0\u0150\0\u0150\0\u0150\0\u0150\0\u01f8\0\u0150"+
-    "\0\u0230\0\u0268\0\u02a0\0\u02d8\0\u0310\0\u0150\0\u0150\0\u0348"+
-    "\0\u0380\0\u03b8\0\u0268\0\u03f0\0\u0150\0\u0428\0\u0460\0\u0150"+
-    "\0\u0150\0\u0150\0\u0498\0\u04d0\0\u0150\0\u0150\0\u0508\0\u0540"+
-    "\0\u0578\0\u0150\0\u05b0\0\u05e8\0\u0620\0\u0150\0\u0150\0\u0658"+
-    "\0\u0690\0\u0150\0\u0658\0\u06c8\0\u0700\0\u0738\0\u0770\0\u07a8"+
-    "\0\u07e0\0\u0818\0\u0150\0\u0150\0\u0850\0\u0888\0\u08c0\0\u08f8"+
-    "\0\u0930\0\u0968\0\u09a0\0\u09d8\0\u0a10\0\u0a48\0\u0a80\0\u0ab8"+
-    "\0\u0af0\0\u0b28\0\u0b60\0\u0b98\0\u0bd0\0\u0c08\0\u0c40\0\u0c78"+
-    "\0\u0cb0\0\u0ce8\0\u0d20\0\u0d58\0\u0d90\0\u0dc8\0\u0e00\0\u0e38"+
-    "\0\u04d0\0\u0150\0\u0e70\0\u0ea8\0\u0ee0\0\u0f18\0\u0f50\0\u0f88"+
-    "\0\u0150\0\u0150\0\u0fc0\0\u0ff8\0\u1030\0\u1068\0\u10a0\0\u10d8"+
-    "\0\u1110\0\u1148\0\u1180\0\u01f8\0\u11b8\0\u11f0\0\u1228\0\u1260"+
-    "\0\u1298\0\u12d0\0\u1308\0\u1340\0\u1378\0\u13b0\0\u13e8\0\u1420"+
-    "\0\u1458\0\u1490\0\u14c8\0\u1500\0\u1538\0\u1570\0\u15a8\0\u15e0"+
-    "\0\u1618\0\u1650\0\u1688\0\u16c0\0\u16f8\0\u1730\0\u1768\0\u17a0"+
-    "\0\u17d8\0\u1810\0\u1848\0\u1880\0\u18b8\0\u18f0\0\u1928\0\u1960"+
-    "\0\u1998\0\u19d0\0\u1a08\0\u1a40\0\u1a78\0\u1ab0\0\u1ae8\0\u1b20"+
-    "\0\u1b58\0\u1b90\0\u1bc8\0\u1c00\0\u1c38\0\u1c70\0\u1ca8\0\u0150"+
+    "\0\u0230\0\u0268\0\u02a0\0\u02d8\0\u0150\0\u0310\0\u0348\0\u0150"+
+    "\0\u0150\0\u0380\0\u03b8\0\u03f0\0\u0268\0\u0428\0\u0150\0\u0460"+
+    "\0\u0498\0\u04d0\0\u0150\0\u0150\0\u0508\0\u0540\0\u0150\0\u0150"+
+    "\0\u0578\0\u05b0\0\u05e8\0\u0150\0\u0620\0\u0658\0\u0348\0\u0690"+
+    "\0\u0150\0\u0150\0\u06c8\0\u0700\0\u0150\0\u06c8\0\u0738\0\u0770"+
+    "\0\u07a8\0\u07e0\0\u0818\0\u0850\0\u0888\0\u0150\0\u0150\0\u08c0"+
+    "\0\u08f8\0\u0930\0\u0968\0\u09a0\0\u09d8\0\u0a10\0\u0a48\0\u0a80"+
+    "\0\u0ab8\0\u0af0\0\u0b28\0\u0b60\0\u0b98\0\u0bd0\0\u0c08\0\u0c40"+
+    "\0\u0c78\0\u0cb0\0\u0ce8\0\u0d20\0\u0d58\0\u0d90\0\u0dc8\0\u0e00"+
+    "\0\u0e38\0\u0e70\0\u0ea8\0\u0ee0\0\u0f18\0\u0540\0\u0150\0\u0f50"+
+    "\0\u0f88\0\u0fc0\0\u0ff8\0\u1030\0\u1068\0\u0150\0\u0150\0\u10a0"+
+    "\0\u10d8\0\u1110\0\u1148\0\u1180\0\u11b8\0\u11f0\0\u1228\0\u1260"+
+    "\0\u01f8\0\u1298\0\u12d0\0\u1308\0\u1340\0\u1378\0\u13b0\0\u13e8"+
+    "\0\u1420\0\u1458\0\u1490\0\u14c8\0\u1500\0\u1538\0\u1570\0\u15a8"+
+    "\0\u15e0\0\u1618\0\u1650\0\u1688\0\u16c0\0\u16f8\0\u1730\0\u1768"+
+    "\0\u17a0\0\u17d8\0\u1810\0\u1848\0\u1880\0\u18b8\0\u18f0\0\u1928"+
+    "\0\u1960\0\u1998\0\u19d0\0\u1a08\0\u1a40\0\u1a78\0\u1ab0\0\u1ae8"+
+    "\0\u1b20\0\u1b58\0\u1b90\0\u1bc8\0\u1c00\0\u1c38\0\u1c70\0\u1ca8"+
     "\0\u1ce0\0\u1d18\0\u1d50\0\u1d88\0\u1dc0\0\u1df8\0\u1e30\0\u1e68"+
-    "\0\u1ea0\0\u1ed8\0\u1f10\0\u1f48\0\u1f80\0\u1fb8\0\u1ff0\0\u2028"+
-    "\0\u2060\0\u2098\0\u20d0\0\u2108\0\u2140\0\u2178\0\u21b0\0\u21e8"+
-    "\0\u2220\0\u2258\0\u2290\0\u22c8\0\u2300\0\u2338\0\u2370\0\u23a8"+
-    "\0\u23e0\0\u2418\0\u2450\0\u2488\0\u24c0\0\u24f8\0\u2530\0\u2568"+
-    "\0\u25a0\0\u25d8\0\u2610\0\u2648\0\u2680\0\u26b8\0\u26f0\0\u2728"+
-    "\0\u2760\0\u2798\0\u27d0\0\u2808\0\u2840\0\u2878\0\u28b0\0\u28e8"+
-    "\0\u2920\0\u2958\0\u2990\0\u2290\0\u29c8\0\u2a00\0\u2a38\0\u2a70"+
+    "\0\u1ea0\0\u1ed8\0\u0150\0\u1f10\0\u1f48\0\u1f80\0\u1fb8\0\u1ff0"+
+    "\0\u2028\0\u2060\0\u2098\0\u20d0\0\u2108\0\u2140\0\u2178\0\u21b0"+
+    "\0\u21e8\0\u2220\0\u2258\0\u2290\0\u22c8\0\u2300\0\u2338\0\u2370"+
+    "\0\u23a8\0\u23e0\0\u2418\0\u2450\0\u2488\0\u24c0\0\u24f8\0\u2530"+
+    "\0\u2568\0\u25a0\0\u25d8\0\u2610\0\u2648\0\u2680\0\u26b8\0\u26f0"+
+    "\0\u2728\0\u2760\0\u2798\0\u27d0\0\u2808\0\u2840\0\u2878\0\u28b0"+
+    "\0\u28e8\0\u2920\0\u2958\0\u2990\0\u29c8\0\u2a00\0\u2a38\0\u2a70"+
     "\0\u2aa8\0\u2ae0\0\u2b18\0\u2b50\0\u2b88\0\u2bc0\0\u2bf8\0\u2c30"+
-    "\0\u2c68\0\u2ca0\0\u2cd8\0\u2d10\0\u2d48\0\u2d80\0\u2db8\0\u2df0"+
-    "\0\u2e28\0\u2e60\0\u2e98\0\u2ed0\0\u2f08\0\u2f40\0\u2f78\0\u2fb0"+
-    "\0\u2fe8\0\u3020\0\u3058\0\u3090\0\u30c8\0\u3100\0\u3138\0\u3170"+
-    "\0\u31a8\0\u31e0\0\u3218\0\u3250\0\u3288\0\u32c0\0\u32f8\0\u3330"+
-    "\0\u3368\0\u33a0\0\u33d8\0\u3410\0\u3448\0\u3480\0\u34b8\0\u34f0"+
-    "\0\u3528\0\u0150\0\u3560\0\u3598\0\u35d0";
+    "\0\u2530\0\u2c68\0\u2ca0\0\u2cd8\0\u2d10\0\u2d48\0\u2d80\0\u2db8"+
+    "\0\u2df0\0\u2e28\0\u2e60\0\u2e98\0\u2ed0\0\u2f08\0\u2f40\0\u2f78"+
+    "\0\u2fb0\0\u2fe8\0\u3020\0\u3058\0\u3090\0\u30c8\0\u3100\0\u3138"+
+    "\0\u3170\0\u31a8\0\u31e0\0\u3218\0\u3250\0\u3288\0\u32c0\0\u32f8"+
+    "\0\u3330\0\u3368\0\u33a0\0\u33d8\0\u3410\0\u3448\0\u3480\0\u34b8"+
+    "\0\u34f0\0\u3528\0\u3560\0\u3598\0\u35d0\0\u3608\0\u3640\0\u3678"+
+    "\0\u36b0\0\u36e8\0\u3720\0\u3758\0\u3790\0\u37c8\0\u0150\0\u3800"+
+    "\0\u3838\0\u3870";
 
   private static int [] zzUnpackRowMap() {
-    int [] result = new int[277];
+    int [] result = new int[290];
     int offset = 0;
     offset = zzUnpackRowMap(ZZ_ROWMAP_PACKED_0, offset, result);
     return result;
@@ -241,131 +244,137 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
   private static final String ZZ_TRANS_PACKED_0 =
     "\1\7\1\10\1\0\1\7\1\11\1\12\1\13\1\7"+
     "\1\14\1\15\2\16\1\17\1\13\1\20\1\21\1\17"+
-    "\1\22\1\23\1\24\1\16\1\7\1\13\1\7\1\25"+
-    "\2\17\1\16\1\7\30\17\1\26\1\7\1\0\1\27"+
-    "\1\10\1\0\11\27\1\30\2\27\1\31\1\32\1\33"+
-    "\1\34\1\35\4\27\1\36\2\37\2\27\30\37\1\40"+
-    "\1\41\1\0\1\42\1\10\1\0\1\43\1\11\1\44"+
-    "\3\42\1\15\1\45\1\46\2\42\1\20\1\47\1\20"+
-    "\1\50\1\51\1\42\1\52\3\42\1\53\2\54\1\42"+
-    "\31\54\1\42\1\41\1\0\2\55\1\0\1\55\1\56"+
-    "\20\55\1\57\6\55\1\60\33\55\2\61\1\0\6\61"+
-    "\1\62\13\61\1\57\6\61\1\63\33\61\2\64\1\0"+
-    "\11\64\1\65\10\64\1\57\15\64\1\66\1\64\1\67"+
-    "\14\64\1\70\5\64\71\0\1\10\102\0\1\71\2\0"+
-    "\2\71\10\0\2\71\2\0\30\71\22\0\2\17\1\0"+
+    "\1\22\1\23\1\24\1\25\1\7\1\13\1\7\1\26"+
+    "\2\17\1\16\1\7\30\17\1\27\1\30\1\0\1\31"+
+    "\1\10\1\0\11\31\1\32\2\31\1\33\1\34\1\35"+
+    "\1\36\1\37\4\31\1\40\2\41\2\31\30\41\1\42"+
+    "\1\43\1\0\1\44\1\10\1\0\1\45\1\11\1\46"+
+    "\3\44\1\15\1\47\1\50\2\44\1\20\1\51\1\20"+
+    "\1\52\1\53\1\44\1\54\3\44\1\55\2\56\1\44"+
+    "\31\56\1\57\1\43\1\0\2\60\1\0\1\60\1\61"+
+    "\20\60\1\62\6\60\1\63\33\60\2\64\1\0\6\64"+
+    "\1\65\13\64\1\62\6\64\1\66\33\64\2\67\1\0"+
+    "\11\67\1\70\10\67\1\62\15\67\1\71\1\67\1\72"+
+    "\14\67\1\73\5\67\71\0\1\10\102\0\1\74\2\0"+
+    "\2\74\10\0\2\74\2\0\30\74\22\0\2\17\1\0"+
     "\1\17\6\0\2\17\2\0\30\17\22\0\2\17\1\0"+
-    "\1\72\6\0\2\17\2\0\30\17\17\0\1\73\62\0"+
-    "\1\74\10\0\1\23\1\0\1\23\15\0\1\75\1\0"+
-    "\1\76\3\0\1\77\2\0\1\100\2\0\1\101\1\0"+
-    "\1\74\34\0\1\102\12\0\1\103\1\0\1\104\1\105"+
-    "\1\106\1\107\1\0\1\110\2\0\1\111\1\0\1\112"+
-    "\1\113\1\0\1\114\1\0\1\115\1\0\1\116\25\0"+
-    "\1\117\11\0\2\117\2\0\30\117\22\0\1\37\1\32"+
-    "\1\0\1\32\6\0\2\37\2\0\30\37\22\0\1\37"+
-    "\1\32\1\0\1\120\1\121\5\0\2\37\2\0\30\37"+
-    "\22\0\2\32\1\0\1\32\6\0\2\32\2\0\30\32"+
-    "\12\0\1\27\10\0\1\34\1\0\1\34\15\0\1\122"+
-    "\1\0\1\123\3\0\1\124\2\0\1\125\2\0\1\126"+
-    "\1\0\1\27\30\0\1\127\11\0\2\127\2\0\30\127"+
-    "\22\0\1\37\1\32\1\0\1\37\1\121\5\0\2\37"+
-    "\2\0\30\37\51\0\1\130\43\0\1\131\6\0\1\131"+
-    "\4\0\6\131\36\0\1\45\4\0\1\54\1\0\1\54"+
-    "\1\51\6\0\2\54\1\0\31\54\15\0\1\45\1\0"+
-    "\1\73\2\0\1\54\1\0\1\54\7\0\2\54\1\0"+
-    "\31\54\12\0\1\132\10\0\1\51\1\0\1\51\15\0"+
-    "\1\133\1\0\1\134\3\0\1\135\2\0\1\136\2\0"+
-    "\1\137\1\0\1\132\30\0\1\140\11\0\2\140\2\0"+
-    "\30\140\15\0\1\45\4\0\1\54\1\0\1\54\7\0"+
-    "\2\54\1\0\31\54\3\0\2\55\1\0\1\55\1\0"+
-    "\20\55\1\0\6\55\1\0\33\55\2\141\1\0\64\141"+
-    "\1\0\2\61\1\0\6\61\1\0\13\61\1\0\6\61"+
-    "\1\0\33\61\2\64\1\0\11\64\1\0\10\64\1\0"+
-    "\15\64\1\0\1\64\1\0\14\64\1\0\5\64\21\0"+
-    "\1\142\114\0\1\143\10\0\1\144\67\0\1\145\72\0"+
-    "\1\146\24\0\2\71\1\0\1\71\6\0\2\71\2\0"+
-    "\30\71\12\0\1\74\7\0\1\17\1\72\1\0\1\72"+
-    "\6\0\2\17\2\0\3\17\1\147\1\17\1\150\3\17"+
-    "\1\151\2\17\1\152\2\17\1\153\1\17\1\154\6\17"+
-    "\54\0\1\74\67\0\1\74\11\0\1\74\56\0\1\74"+
-    "\66\0\1\74\4\0\1\74\51\0\1\74\16\0\1\74"+
-    "\3\0\1\74\42\0\1\155\1\156\3\0\1\157\64\0"+
-    "\1\160\74\0\1\161\70\0\1\162\72\0\1\163\1\164"+
-    "\63\0\1\165\4\0\1\166\67\0\1\167\52\0\1\170"+
-    "\7\0\1\171\74\0\1\172\3\0\1\173\62\0\1\174"+
-    "\70\0\1\175\52\0\1\176\77\0\1\177\40\0\2\117"+
-    "\1\0\1\117\6\0\2\117\2\0\30\117\12\0\1\27"+
-    "\7\0\1\37\1\200\1\0\1\120\1\121\5\0\2\37"+
-    "\2\0\30\37\26\0\1\201\12\0\1\202\1\0\1\203"+
-    "\1\204\1\205\1\206\1\0\1\207\2\0\1\210\1\0"+
-    "\1\211\1\212\1\0\1\213\1\0\1\214\1\0\1\215"+
-    "\57\0\1\27\67\0\1\27\11\0\1\27\56\0\1\27"+
-    "\66\0\1\27\4\0\1\27\51\0\1\27\16\0\1\27"+
-    "\3\0\1\27\23\0\2\127\1\0\1\127\6\0\2\127"+
-    "\2\0\30\127\54\0\1\216\67\0\1\132\67\0\1\132"+
-    "\11\0\1\132\56\0\1\132\66\0\1\132\4\0\1\132"+
-    "\51\0\1\132\16\0\1\132\3\0\1\132\23\0\2\140"+
-    "\1\0\1\140\6\0\2\140\2\0\30\140\53\0\1\217"+
-    "\73\0\1\220\72\0\1\221\72\0\1\222\24\0\2\17"+
-    "\1\0\1\17\6\0\2\17\2\0\14\17\1\154\13\17"+
+    "\1\75\6\0\2\17\2\0\30\17\17\0\1\76\62\0"+
+    "\1\77\10\0\1\23\1\0\1\23\15\0\1\100\1\0"+
+    "\1\101\3\0\1\102\2\0\1\103\2\0\1\104\1\0"+
+    "\1\77\34\0\1\105\12\0\1\106\1\0\1\107\1\110"+
+    "\1\111\1\112\1\0\1\113\2\0\1\114\1\0\1\115"+
+    "\1\116\1\0\1\117\1\0\1\120\1\0\1\121\25\0"+
+    "\1\122\11\0\2\122\2\0\30\122\70\0\1\123\21\0"+
+    "\1\41\1\34\1\0\1\34\6\0\2\41\2\0\30\41"+
+    "\22\0\1\41\1\34\1\0\1\124\1\125\5\0\2\41"+
+    "\2\0\30\41\22\0\2\34\1\0\1\34\6\0\2\34"+
+    "\2\0\30\34\12\0\1\31\10\0\1\36\1\0\1\36"+
+    "\15\0\1\126\1\0\1\127\3\0\1\130\2\0\1\131"+
+    "\2\0\1\132\1\0\1\31\30\0\1\133\11\0\2\133"+
+    "\2\0\30\133\22\0\1\41\1\34\1\0\1\41\1\125"+
+    "\5\0\2\41\2\0\30\41\70\0\1\134\50\0\1\135"+
+    "\43\0\1\136\6\0\1\136\4\0\6\136\36\0\1\47"+
+    "\4\0\1\56\1\0\1\56\1\53\6\0\2\56\1\0"+
+    "\31\56\15\0\1\47\1\0\1\76\2\0\1\56\1\0"+
+    "\1\56\7\0\2\56\1\0\31\56\12\0\1\137\10\0"+
+    "\1\53\1\0\1\53\15\0\1\140\1\0\1\141\3\0"+
+    "\1\142\2\0\1\143\2\0\1\144\1\0\1\137\30\0"+
+    "\1\145\11\0\2\145\2\0\30\145\15\0\1\47\4\0"+
+    "\1\56\1\0\1\56\7\0\2\56\1\0\31\56\3\0"+
+    "\2\60\1\0\1\60\1\0\20\60\1\0\6\60\1\0"+
+    "\33\60\2\146\1\0\64\146\1\0\2\64\1\0\6\64"+
+    "\1\0\13\64\1\0\6\64\1\0\33\64\2\67\1\0"+
+    "\11\67\1\0\10\67\1\0\15\67\1\0\1\67\1\0"+
+    "\14\67\1\0\5\67\21\0\1\147\114\0\1\150\10\0"+
+    "\1\151\67\0\1\152\72\0\1\153\24\0\2\74\1\0"+
+    "\1\74\6\0\2\74\2\0\30\74\12\0\1\77\7\0"+
+    "\1\17\1\75\1\0\1\75\6\0\2\17\2\0\3\17"+
+    "\1\154\1\17\1\155\3\17\1\156\2\17\1\157\2\17"+
+    "\1\160\1\17\1\161\6\17\54\0\1\77\67\0\1\77"+
+    "\11\0\1\77\56\0\1\77\66\0\1\77\4\0\1\77"+
+    "\51\0\1\77\16\0\1\77\3\0\1\77\42\0\1\162"+
+    "\1\163\3\0\1\164\64\0\1\165\74\0\1\166\70\0"+
+    "\1\167\72\0\1\170\1\171\63\0\1\172\4\0\1\173"+
+    "\67\0\1\174\52\0\1\175\7\0\1\176\74\0\1\177"+
+    "\3\0\1\200\62\0\1\201\70\0\1\202\52\0\1\203"+
+    "\77\0\1\204\40\0\2\122\1\0\1\122\6\0\2\122"+
+    "\2\0\30\122\3\0\2\205\1\0\62\205\1\206\1\207"+
+    "\1\205\7\0\1\31\7\0\1\41\1\210\1\0\1\124"+
+    "\1\125\5\0\2\41\2\0\30\41\26\0\1\211\12\0"+
+    "\1\212\1\0\1\213\1\214\1\215\1\216\1\0\1\217"+
+    "\2\0\1\220\1\0\1\221\1\222\1\0\1\223\1\0"+
+    "\1\224\1\0\1\225\57\0\1\31\67\0\1\31\11\0"+
+    "\1\31\56\0\1\31\66\0\1\31\4\0\1\31\51\0"+
+    "\1\31\16\0\1\31\3\0\1\31\23\0\2\133\1\0"+
+    "\1\133\6\0\2\133\2\0\30\133\3\0\2\226\1\0"+
+    "\62\226\1\227\1\230\1\226\51\0\1\231\67\0\1\137"+
+    "\67\0\1\137\11\0\1\137\56\0\1\137\66\0\1\137"+
+    "\4\0\1\137\51\0\1\137\16\0\1\137\3\0\1\137"+
+    "\23\0\2\145\1\0\1\145\6\0\2\145\2\0\30\145"+
+    "\53\0\1\232\73\0\1\233\72\0\1\234\72\0\1\235"+
+    "\24\0\2\17\1\0\1\17\6\0\2\17\2\0\14\17"+
+    "\1\161\13\17\22\0\2\17\1\0\1\17\6\0\2\17"+
+    "\2\0\14\17\1\161\11\17\1\161\1\17\22\0\2\17"+
+    "\1\0\1\17\6\0\2\17\2\0\15\17\1\161\12\17"+
     "\22\0\2\17\1\0\1\17\6\0\2\17\2\0\14\17"+
-    "\1\154\11\17\1\154\1\17\22\0\2\17\1\0\1\17"+
-    "\6\0\2\17\2\0\15\17\1\154\12\17\22\0\2\17"+
-    "\1\0\1\17\6\0\2\17\2\0\14\17\1\154\4\17"+
-    "\1\154\6\17\22\0\2\17\1\0\1\17\6\0\2\17"+
-    "\2\0\3\17\1\154\16\17\1\154\3\17\1\154\1\17"+
-    "\46\0\1\223\66\0\1\224\73\0\1\225\100\0\1\226"+
-    "\52\0\1\227\103\0\1\164\65\0\1\230\51\0\1\231"+
-    "\106\0\1\232\52\0\1\233\110\0\1\234\60\0\1\235"+
-    "\3\0\1\236\63\0\1\237\74\0\1\240\55\0\1\241"+
-    "\72\0\1\242\72\0\1\172\71\0\1\243\70\0\1\244"+
-    "\20\0\1\27\7\0\1\32\1\200\1\0\1\200\6\0"+
-    "\2\32\2\0\30\32\41\0\1\245\1\246\3\0\1\247"+
-    "\64\0\1\250\74\0\1\251\70\0\1\252\72\0\1\253"+
-    "\1\254\63\0\1\255\4\0\1\256\67\0\1\257\52\0"+
-    "\1\260\7\0\1\261\74\0\1\262\3\0\1\263\62\0"+
-    "\1\264\70\0\1\265\52\0\1\266\77\0\1\267\75\0"+
-    "\1\270\55\0\1\220\50\0\1\271\120\0\1\272\33\0"+
-    "\1\273\126\0\1\234\53\0\1\274\101\0\1\275\60\0"+
-    "\1\276\61\0\1\277\106\0\1\300\47\0\1\301\106\0"+
-    "\1\236\71\0\1\302\51\0\1\303\71\0\1\240\102\0"+
-    "\1\304\57\0\1\240\37\0\1\305\134\0\1\304\47\0"+
-    "\1\306\71\0\1\307\64\0\1\310\66\0\1\311\73\0"+
-    "\1\312\100\0\1\313\52\0\1\314\103\0\1\254\65\0"+
-    "\1\315\51\0\1\316\106\0\1\317\52\0\1\320\110\0"+
-    "\1\321\60\0\1\322\3\0\1\323\63\0\1\324\74\0"+
-    "\1\325\55\0\1\326\72\0\1\327\72\0\1\262\71\0"+
-    "\1\330\70\0\1\331\64\0\1\332\35\0\1\333\71\0"+
-    "\1\271\32\0\1\220\14\0\1\334\1\0\1\334\1\273"+
-    "\12\334\2\273\2\334\2\0\2\334\2\273\1\334\1\0"+
-    "\1\334\27\273\56\0\1\335\72\0\1\336\72\0\1\337"+
-    "\55\0\1\340\104\0\1\240\53\0\1\340\75\0\1\240"+
-    "\66\0\1\240\31\0\1\341\110\0\1\342\7\0\1\343"+
-    "\2\0\1\344\56\0\1\172\104\0\1\340\67\0\1\321"+
-    "\53\0\1\345\101\0\1\346\60\0\1\347\61\0\1\350"+
-    "\106\0\1\351\47\0\1\352\106\0\1\323\71\0\1\353"+
-    "\51\0\1\354\71\0\1\325\102\0\1\355\57\0\1\325"+
-    "\43\0\1\121\63\0\1\356\134\0\1\355\47\0\1\357"+
-    "\71\0\1\360\76\0\1\361\33\0\1\273\123\0\1\337"+
-    "\71\0\1\362\52\0\1\240\67\0\1\363\65\0\1\342"+
-    "\12\0\1\344\61\0\1\364\60\0\1\232\74\0\1\365"+
-    "\77\0\1\366\72\0\1\367\72\0\1\370\55\0\1\371"+
-    "\104\0\1\325\53\0\1\371\75\0\1\325\66\0\1\325"+
-    "\31\0\1\372\110\0\1\373\7\0\1\374\2\0\1\375"+
-    "\56\0\1\262\104\0\1\371\67\0\1\376\27\0\1\377"+
-    "\111\0\1\240\74\0\1\u0100\40\0\1\u0101\125\0\1\370"+
-    "\71\0\1\u0102\52\0\1\325\67\0\1\u0103\65\0\1\373"+
-    "\12\0\1\375\61\0\1\u0104\60\0\1\317\74\0\1\u0105"+
-    "\62\0\1\u0106\101\0\1\u0107\67\0\1\363\76\0\1\u0108"+
-    "\27\0\1\u0109\111\0\1\325\74\0\1\u010a\40\0\1\u010b"+
-    "\122\0\1\u010c\57\0\1\u010d\3\0\1\u010e\105\0\1\u010f"+
-    "\53\0\1\u0110\67\0\1\u0103\76\0\1\u0111\67\0\1\u0112"+
-    "\67\0\1\223\62\0\1\337\71\0\1\337\55\0\1\u0113"+
-    "\3\0\1\u0114\105\0\1\u0115\62\0\1\310\62\0\1\370"+
-    "\71\0\1\370\13\0";
+    "\1\161\4\17\1\161\6\17\22\0\2\17\1\0\1\17"+
+    "\6\0\2\17\2\0\3\17\1\161\16\17\1\161\3\17"+
+    "\1\161\1\17\46\0\1\236\66\0\1\237\73\0\1\240"+
+    "\100\0\1\241\52\0\1\242\103\0\1\171\65\0\1\243"+
+    "\51\0\1\244\106\0\1\245\52\0\1\246\110\0\1\247"+
+    "\60\0\1\250\3\0\1\251\63\0\1\252\74\0\1\253"+
+    "\55\0\1\254\72\0\1\255\72\0\1\177\71\0\1\256"+
+    "\70\0\1\257\11\0\2\205\1\0\62\205\1\0\1\207"+
+    "\1\205\2\206\1\0\62\206\1\0\1\260\1\206\66\0"+
+    "\1\20\10\0\1\31\7\0\1\34\1\210\1\0\1\210"+
+    "\6\0\2\34\2\0\30\34\41\0\1\261\1\262\3\0"+
+    "\1\263\64\0\1\264\74\0\1\265\70\0\1\266\72\0"+
+    "\1\267\1\270\63\0\1\271\4\0\1\272\67\0\1\273"+
+    "\52\0\1\274\7\0\1\275\74\0\1\276\3\0\1\277"+
+    "\62\0\1\300\70\0\1\301\52\0\1\302\77\0\1\303"+
+    "\21\0\2\226\1\0\62\226\1\0\1\230\1\226\2\227"+
+    "\1\0\62\227\1\0\1\304\1\227\66\0\1\31\55\0"+
+    "\1\305\55\0\1\233\50\0\1\306\120\0\1\307\33\0"+
+    "\1\310\126\0\1\247\53\0\1\311\101\0\1\312\60\0"+
+    "\1\313\61\0\1\314\106\0\1\315\47\0\1\316\106\0"+
+    "\1\251\71\0\1\317\51\0\1\320\71\0\1\253\102\0"+
+    "\1\321\57\0\1\253\37\0\1\322\134\0\1\321\47\0"+
+    "\1\323\71\0\1\324\107\0\1\207\44\0\1\325\66\0"+
+    "\1\326\73\0\1\327\100\0\1\330\52\0\1\331\103\0"+
+    "\1\270\65\0\1\332\51\0\1\333\106\0\1\334\52\0"+
+    "\1\335\110\0\1\336\60\0\1\337\3\0\1\340\63\0"+
+    "\1\341\74\0\1\342\55\0\1\343\72\0\1\344\72\0"+
+    "\1\276\71\0\1\345\70\0\1\346\77\0\1\230\54\0"+
+    "\1\347\35\0\1\350\71\0\1\306\32\0\1\233\14\0"+
+    "\1\351\1\0\1\351\1\310\12\351\2\310\2\351\2\0"+
+    "\2\351\2\310\1\351\1\0\1\351\27\310\56\0\1\352"+
+    "\72\0\1\353\72\0\1\354\55\0\1\355\104\0\1\253"+
+    "\53\0\1\355\75\0\1\253\66\0\1\253\31\0\1\356"+
+    "\110\0\1\357\7\0\1\360\2\0\1\361\56\0\1\177"+
+    "\104\0\1\355\67\0\1\336\53\0\1\362\101\0\1\363"+
+    "\60\0\1\364\61\0\1\365\106\0\1\366\47\0\1\367"+
+    "\106\0\1\340\71\0\1\370\51\0\1\371\71\0\1\342"+
+    "\102\0\1\372\57\0\1\342\43\0\1\125\63\0\1\373"+
+    "\134\0\1\372\47\0\1\374\71\0\1\375\76\0\1\376"+
+    "\33\0\1\310\123\0\1\354\71\0\1\377\52\0\1\253"+
+    "\67\0\1\u0100\65\0\1\357\12\0\1\361\61\0\1\u0101"+
+    "\60\0\1\245\74\0\1\u0102\77\0\1\u0103\72\0\1\u0104"+
+    "\72\0\1\u0105\55\0\1\u0106\104\0\1\342\53\0\1\u0106"+
+    "\75\0\1\342\66\0\1\342\31\0\1\u0107\110\0\1\u0108"+
+    "\7\0\1\u0109\2\0\1\u010a\56\0\1\276\104\0\1\u0106"+
+    "\67\0\1\u010b\27\0\1\u010c\111\0\1\253\74\0\1\u010d"+
+    "\40\0\1\u010e\125\0\1\u0105\71\0\1\u010f\52\0\1\342"+
+    "\67\0\1\u0110\65\0\1\u0108\12\0\1\u010a\61\0\1\u0111"+
+    "\60\0\1\334\74\0\1\u0112\62\0\1\u0113\101\0\1\u0114"+
+    "\67\0\1\u0100\76\0\1\u0115\27\0\1\u0116\111\0\1\342"+
+    "\74\0\1\u0117\40\0\1\u0118\122\0\1\u0119\57\0\1\u011a"+
+    "\3\0\1\u011b\105\0\1\u011c\53\0\1\u011d\67\0\1\u0110"+
+    "\76\0\1\u011e\67\0\1\u011f\67\0\1\236\62\0\1\354"+
+    "\71\0\1\354\55\0\1\u0120\3\0\1\u0121\105\0\1\u0122"+
+    "\62\0\1\325\62\0\1\u0105\71\0\1\u0105\13\0";
 
   private static int [] zzUnpacktrans() {
-    int [] result = new int[13832];
+    int [] result = new int[14504];
     int offset = 0;
     offset = zzUnpacktrans(ZZ_TRANS_PACKED_0, offset, result);
     return result;
@@ -409,14 +418,15 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
     "\6\0\1\11\1\1\1\11\1\1\4\11\1\1\1\11"+
-    "\5\1\2\11\5\1\1\11\2\1\3\11\2\1\2\11"+
-    "\3\1\1\11\3\1\2\11\2\1\1\11\10\1\2\11"+
-    "\22\0\2\1\6\0\1\1\1\0\1\1\1\11\5\0"+
-    "\1\1\2\11\4\0\6\1\23\0\1\1\37\0\1\11"+
-    "\32\0\1\1\31\0\1\1\74\0\1\11\3\0";
+    "\4\1\1\11\2\1\2\11\5\1\1\11\3\1\2\11"+
+    "\2\1\2\11\3\1\1\11\4\1\2\11\2\1\1\11"+
+    "\10\1\2\11\22\0\1\1\1\0\1\1\6\0\1\1"+
+    "\2\0\1\1\1\11\5\0\1\1\2\11\4\0\6\1"+
+    "\26\0\1\1\42\0\1\11\34\0\1\1\31\0\1\1"+
+    "\74\0\1\11\3\0";
 
   private static int [] zzUnpackAttribute() {
-    int [] result = new int[277];
+    int [] result = new int[290];
     int offset = 0;
     offset = zzUnpackAttribute(ZZ_ATTRIBUTE_PACKED_0, offset, result);
     return result;
@@ -528,8 +538,8 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 
 	/*
 	 * Java code for the shared CSS rules.  This is included inside of the
-	 * including spec's %{ %}, whose getTokenList() must call
-	 * startCssLine().
+	 * including spec's %{ %}.  Its getTokenList() must call startCssLine(), and
+	 * its addEndToken() must call cssNesting.getEndTokenType().
 	 */
 
 	/**
@@ -539,7 +549,8 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 	private int cssPrevState;
 
 	/**
-	 * Tells nested rules from properties.
+	 * Tells nested rules from properties, and keeps track of how deeply blocks
+	 * are nested.
 	 */
 	private final CssNesting cssNesting = new CssNesting();
 
@@ -566,6 +577,24 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 
 
 	/**
+	 * Handles the end of a block, returning to the one it's nested in, if any.
+	 */
+	private void endCssBlock() {
+		yybegin(cssNesting.endNested() ? CSS_PROPERTY : CSS);
+	}
+
+
+	/**
+	 * Handles the start of a block that isn't after a selector, such as a
+	 * custom property's value.
+	 */
+	private void startNestedCssBlock() {
+		cssNesting.startNested();
+		yybegin(CSS_PROPERTY);
+	}
+
+
+	/**
 	 * If the current match, in a block, is the start of a nested rule, switches
 	 * to the state for selectors and scans it again there.
 	 *
@@ -575,6 +604,7 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 	private boolean startNestedCssRule(boolean pseudoClass) {
 		if (cssNesting.isNestedRule(zzBuffer, zzStartRead, zzEndRead, pseudoClass)) {
 			yypushback(yylength());
+			cssNesting.startNested();
 			yybegin(CSS);
 			return true;
 		}
@@ -584,10 +614,13 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 
 	/**
 	 * Prepares to scan a new line.
+	 *
+	 * @param initialTokenType The token type the previous line ended with.
+	 * @return That token type, without the nesting depth.
 	 */
-	private void startCssLine() {
+	private int startCssLine(int initialTokenType) {
 		cssPrevState = CSS; // Shouldn't be necessary
-		cssNesting.startLine();
+		return cssNesting.startLine(initialTokenType);
 	}
 
 	/**
@@ -613,7 +646,8 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 	 * @param tokenType The token's type.
 	 */
 	private void addEndToken(int tokenType) {
-		if (tokenType == INTERNAL_CSS) {
+		tokenType = cssNesting.getEndTokenType(tokenType);
+		if (tokenType == TokenTypes.NULL) {
 			addNullToken();
 		}
 		else {
@@ -678,12 +712,14 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 	 */
 	@Override
 	public int getClosestStandardTokenTypeForInternalType(int type) {
-		switch (type) {
-			case INTERNAL_CSS_STRING:
-			case INTERNAL_CSS_CHAR:
-				return TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
-			case INTERNAL_CSS_MLC:
-				return TokenTypes.COMMENT_MULTILINE;
+		if (type < -1024) { // INTERNAL_CSS_xxx - cssPrevState, plus the nesting depth
+			switch (-(-type & 0xff00)) {
+				case INTERNAL_CSS_STRING:
+				case INTERNAL_CSS_CHAR:
+					return TokenTypes.LITERAL_STRING_DOUBLE_QUOTE;
+				case INTERNAL_CSS_MLC:
+					return TokenTypes.COMMENT_MULTILINE;
+			}
 		}
 		return type;
 	}
@@ -732,7 +768,7 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 		text = stripTrailingNewlines(text);
 		resetTokenList();
 		this.offsetShift = -text.offset + startOffset;
-		startCssLine();
+		initialTokenType = startCssLine(initialTokenType);
 
 		// Start off in the proper state.
 		int state;
@@ -1092,179 +1128,189 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
             { /*System.out.println("CSS: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
-          case 38: break;
+          case 40: break;
           case 2:
             { addToken(TokenTypes.WHITESPACE);
             }
           // fall through
-          case 39: break;
+          case 41: break;
           case 3:
             { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING);
             }
           // fall through
-          case 40: break;
+          case 42: break;
           case 4:
             { addToken(TokenTypes.OPERATOR);
             }
           // fall through
-          case 41: break;
+          case 43: break;
           case 5:
             { addToken(TokenTypes.DATA_TYPE);
             }
           // fall through
-          case 42: break;
+          case 44: break;
           case 6:
             { start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL);
             }
           // fall through
-          case 43: break;
+          case 45: break;
           case 7:
             { addToken(TokenTypes.SEPARATOR);
             }
           // fall through
-          case 44: break;
+          case 46: break;
           case 8:
             { addToken(TokenTypes.IDENTIFIER);
             }
           // fall through
-          case 45: break;
+          case 47: break;
           case 9:
             { /* In a media query or @keyframes */ addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
             }
           // fall through
-          case 46: break;
+          case 48: break;
           case 10:
             { /* Unknown pseudo class */ addToken(TokenTypes.DATA_TYPE);
             }
           // fall through
-          case 47: break;
-          case 11:
-            { addToken(TokenTypes.SEPARATOR); yybegin(CSS_PROPERTY);
-            }
-          // fall through
-          case 48: break;
-          case 12:
-            { if (!startNestedCssRule(false)) { addToken(TokenTypes.IDENTIFIER); }
-            }
-          // fall through
           case 49: break;
-          case 13:
-            { if (!startNestedCssRule(false)) { addToken(TokenTypes.RESERVED_WORD); }
+          case 11:
+            { addToken(TokenTypes.SEPARATOR); if (cssNesting.endNested()) { yybegin(CSS_PROPERTY); }
             }
           // fall through
           case 50: break;
-          case 14:
-            { if (!startNestedCssRule(false)) { addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE); }
+          case 12:
+            { addToken(TokenTypes.SEPARATOR); yybegin(CSS_PROPERTY);
             }
           // fall through
           case 51: break;
-          case 15:
-            { addToken(TokenTypes.SEPARATOR); /* helps with auto-closing curlies when editing CSS */
+          case 13:
+            { addToken(TokenTypes.SEPARATOR); if (cssNesting.endNested()) { endCssBlock(); }
             }
           // fall through
           case 52: break;
-          case 16:
-            { addToken(TokenTypes.SEPARATOR); yybegin(CSS);
+          case 14:
+            { if (!startNestedCssRule(false)) { addToken(TokenTypes.IDENTIFIER); }
             }
           // fall through
           case 53: break;
-          case 17:
-            { /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
+          case 15:
+            { if (!startNestedCssRule(false)) { addToken(TokenTypes.RESERVED_WORD); }
             }
           // fall through
           case 54: break;
+          case 16:
+            { if (!startNestedCssRule(false)) { addToken(TokenTypes.OPERATOR); yybegin(CSS_VALUE); }
+            }
+          // fall through
+          case 55: break;
+          case 17:
+            { addToken(TokenTypes.SEPARATOR); startNestedCssBlock();
+            }
+          // fall through
+          case 56: break;
           case 18:
+            { addToken(TokenTypes.SEPARATOR); endCssBlock();
+            }
+          // fall through
+          case 57: break;
+          case 19:
+            { /*System.out.println("css_value: " + yytext());*/ addToken(TokenTypes.IDENTIFIER);
+            }
+          // fall through
+          case 58: break;
+          case 20:
             { int temp = zzMarkedPos - 2;
 						  addToken(zzStartRead, temp, TokenTypes.FUNCTION);
 						  addToken(zzMarkedPos-1, zzMarkedPos-1, TokenTypes.SEPARATOR);
 						  zzStartRead = zzCurrentPos = zzMarkedPos;
             }
           // fall through
-          case 55: break;
-          case 19:
+          case 59: break;
+          case 21:
             { /* End of a function */ addToken(TokenTypes.SEPARATOR);
             }
           // fall through
-          case 56: break;
-          case 20:
+          case 60: break;
+          case 22:
             { addToken(TokenTypes.LITERAL_NUMBER_DECIMAL_INT);
             }
           // fall through
-          case 57: break;
-          case 21:
+          case 61: break;
+          case 23:
             { addToken(TokenTypes.OPERATOR); yybegin(CSS_PROPERTY);
             }
           // fall through
-          case 58: break;
-          case 22:
+          case 62: break;
+          case 24:
             {
             }
           // fall through
-          case 59: break;
-          case 23:
+          case 63: break;
+          case 25:
             { addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); yybegin(cssPrevState);
             }
           // fall through
-          case 60: break;
-          case 24:
+          case 64: break;
+          case 26:
             { /* Matched alone, so the including spec can match tags that start with it */
             }
           // fall through
-          case 61: break;
-          case 25:
+          case 65: break;
+          case 27:
             { /* Line ending in '\' => the string continues on the next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); addEndToken(INTERNAL_CSS_STRING - cssPrevState); return firstToken;
             }
-          case 26:
+          case 28:
             { addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); yybegin(cssPrevState);
             }
           // fall through
-          case 63: break;
-          case 27:
+          case 67: break;
+          case 29:
             { /* Line ending in '\' => the string continues on the next line. */
 							addToken(start,zzStartRead, TokenTypes.LITERAL_CHAR); addEndToken(INTERNAL_CSS_CHAR - cssPrevState); return firstToken;
             }
-          case 28:
+          case 30:
             { addToken(TokenTypes.VARIABLE);
             }
           // fall through
-          case 65: break;
-          case 29:
+          case 69: break;
+          case 31:
             { start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(CSS_C_STYLE_COMMENT);
             }
           // fall through
-          case 66: break;
-          case 30:
+          case 70: break;
+          case 32:
             { addToken(TokenTypes.REGEX);
             }
           // fall through
-          case 67: break;
-          case 31:
+          case 71: break;
+          case 33:
             { if (!startNestedCssRule(false)) { addToken(TokenTypes.REGEX); }
             }
           // fall through
-          case 68: break;
-          case 32:
+          case 72: break;
+          case 34:
             { /* Skip escaped chars. */
             }
           // fall through
-          case 69: break;
-          case 33:
+          case 73: break;
+          case 35:
             { addToken(start,zzStartRead+1, TokenTypes.COMMENT_MULTILINE); yybegin(cssPrevState);
             }
           // fall through
-          case 70: break;
-          case 34:
+          case 74: break;
+          case 36:
             { addToken(TokenTypes.RESERVED_WORD);
             }
           // fall through
-          case 71: break;
-          case 35:
+          case 75: break;
+          case 37:
             { int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.COMMENT_MULTILINE); start = zzMarkedPos;
             }
           // fall through
-          case 72: break;
-          case 36:
+          case 76: break;
+          case 38:
             { if (!startNestedCssRule(true)) { // A property and value with no space between them
 							  int nameEnd = zzStartRead;
 							  while (zzBuffer[nameEnd] != ':') {
@@ -1275,12 +1321,12 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 						  }
             }
           // fall through
-          case 73: break;
-          case 37:
+          case 77: break;
+          case 39:
             { addToken(TokenTypes.PREPROCESSOR);
             }
           // fall through
-          case 74: break;
+          case 78: break;
           default:
             zzScanError(ZZ_NO_MATCH);
         }

@@ -281,7 +281,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 * @param tokenType The token's type.
 	 */
 	private void addEndToken(int tokenType) {
-		addToken(zzMarkedPos,zzMarkedPos, tokenType);
+		addToken(zzMarkedPos,zzMarkedPos, cssNesting.getEndTokenType(tokenType));
 	}
 
 
@@ -468,7 +468,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 		this.offsetShift = -text.offset + startOffset;
 		jspInState = YYINITIAL; // Shouldn't be necessary
 		jspInLangIndex = LANG_INDEX_DEFAULT; // Shouldn't be necessary
-		startCssLine();
+		initialTokenType = startCssLine(initialTokenType);
 		int languageIndex = 0;
 
 		// Start off in the proper state.

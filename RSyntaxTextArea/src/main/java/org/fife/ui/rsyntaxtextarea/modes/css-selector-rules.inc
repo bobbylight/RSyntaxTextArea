@@ -11,6 +11,9 @@
 	{CSS_AtKeyword}		{ addToken(TokenTypes.REGEX); }
 	{CSS_Id}			{ addToken(TokenTypes.VARIABLE); }
 	"{"					{ addToken(TokenTypes.SEPARATOR); yybegin(CSS_PROPERTY); }
+	"}"					{ addToken(TokenTypes.SEPARATOR); if (cssNesting.endNested()) { endCssBlock(); } }
+	";"					{ addToken(TokenTypes.SEPARATOR); if (cssNesting.endNested()) { yybegin(CSS_PROPERTY); } }
+	{CSS_Template}		{ addToken(TokenTypes.IDENTIFIER); }
 	[,]					{ addToken(TokenTypes.IDENTIFIER); }
 	\"					{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_STRING); }
 	\'					{ start = zzMarkedPos-1; cssPrevState = zzLexicalState; yybegin(CSS_CHAR_LITERAL); }
