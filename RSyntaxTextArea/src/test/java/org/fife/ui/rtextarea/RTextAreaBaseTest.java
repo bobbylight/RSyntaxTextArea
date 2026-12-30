@@ -4,6 +4,9 @@
  */
 package org.fife.ui.rtextarea;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.fife.ui.SwingRunnerExtension;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
@@ -122,5 +125,25 @@ class RTextAreaBaseTest {
 	void testGetActualLineHeight_isLineHeight() {
 		RTextArea textArea = new RTextArea();
 		Assertions.assertEquals(textArea.getLineHeight(), textArea.getActualLineHeight());
+	}
+
+
+	@Test
+	void testGetSetLineHighlightsOverCurrentLine() {
+
+		RTextArea textArea = new RTextArea();
+		Assertions.assertTrue(textArea.getLineHighlightsOverCurrentLine());
+
+		List<Object> newValues = new ArrayList<>();
+		textArea.addPropertyChangeListener(RTextAreaBase.LINE_HIGHLIGHTS_OVER_CURRENT_LINE_PROPERTY,
+			e -> newValues.add(e.getNewValue()));
+
+		textArea.setLineHighlightsOverCurrentLine(false);
+		Assertions.assertFalse(textArea.getLineHighlightsOverCurrentLine());
+		textArea.setLineHighlightsOverCurrentLine(false); // No change, so no event
+		textArea.setLineHighlightsOverCurrentLine(true);
+		Assertions.assertTrue(textArea.getLineHighlightsOverCurrentLine());
+
+		Assertions.assertEquals(List.of(false, true), newValues);
 	}
 }

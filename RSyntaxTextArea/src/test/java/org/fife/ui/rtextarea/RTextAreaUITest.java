@@ -5,8 +5,10 @@
 package org.fife.ui.rtextarea;
 
 import java.awt.*;
+import java.awt.image.BufferedImage;
 import javax.swing.*;
 import javax.swing.plaf.FontUIResource;
+import javax.swing.text.BadLocationException;
 
 import org.fife.ui.SwingRunnerExtension;
 import org.junit.jupiter.api.Assertions;
@@ -126,6 +128,49 @@ class RTextAreaUITest extends AbstractRTextAreaTest {
 			textArea.setFadeCurrentLineHighlight(true);
 			ui.paintCurrentLineHighlight(createTestGraphics(), textArea.getVisibleRect());
 		});
+	}
+
+	/**
+	 * Paints a text area with a highlight on its first line, and the caret on
+	 * that line.
+	 *
+	 * @param lineHighlight The line highlight's color.
+	 * @param overCurrentLine Whether it's painted over the current line highlight.
+	 * @return The color of the first line's background.
+	 */
+	private static Color paintHighlightedCurrentLine(Color lineHighlight, boolean overCurrentLine)
+			throws BadLocationException {
+
+		RTextArea textArea = new RTextArea("one\ntwo");
+		textArea.setSize(200, 200);
+		textArea.setCaretPosition(0);
+		textArea.setCurrentLineHighlightColor(Color.BLUE);
+		textArea.setLineHighlightsOverCurrentLine(overCurrentLine);
+		textArea.addLineHighlight(0, lineHighlight);
+
+		BufferedImage image = new BufferedImage(200, 200, BufferedImage.TYPE_INT_RGB);
+		Graphics2D g = image.createGraphics();
+		textArea.paint(g);
+		g.dispose();
+		return new Color(image.getRGB(190, textArea.getInsets().top + 2));
+	}
+
+	@Test
+	void testPaintEditorAugmentations_lineHighlightOverCurrentLine() throws BadLocationException {
+		Assertions.assertEquals(Color.RED, paintHighlightedCurrentLine(Color.RED, true));
+	}
+
+	@Test
+	void testPaintEditorAugmentations_lineHighlightOverCurrentLine_translucent() throws BadLocationException {
+		Color actual = paintHighlightedCurrentLine(new Color(255, 0, 0, 128), true);
+		Assertions.assertEquals(128, actual.getRed(), 2);
+		Assertions.assertEquals(0, actual.getGreen(), 2);
+		Assertions.assertEquals(127, actual.getBlue(), 2);
+	}
+
+	@Test
+	void testPaintEditorAugmentations_currentLineOverLineHighlight() throws BadLocationException {
+		Assertions.assertEquals(Color.BLUE, paintHighlightedCurrentLine(Color.RED, false));
 	}
 
 	@Test

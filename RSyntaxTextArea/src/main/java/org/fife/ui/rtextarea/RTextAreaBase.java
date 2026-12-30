@@ -46,11 +46,13 @@ public abstract class RTextAreaBase extends JTextArea {
 	public static final String CURRENT_LINE_HIGHLIGHT_COLOR_PROPERTY = "RTA.currentLineHighlightColor";
 	public static final String CURRENT_LINE_HIGHLIGHT_FADE_PROPERTY = "RTA.currentLineHighlightFade";
 	public static final String HIGHLIGHT_CURRENT_LINE_PROPERTY = "RTA.currentLineHighlight";
+	public static final String LINE_HIGHLIGHTS_OVER_CURRENT_LINE_PROPERTY = "RTA.lineHighlightsOverCurrentLine";
 	public static final String ROUNDED_SELECTION_PROPERTY = "RTA.roundedSelection";
 
 	private boolean tabsEmulatedWithSpaces;		// If true, tabs will be expanded to spaces.
 
 	private boolean highlightCurrentLine;		// If true, the current line is highlighted.
+	private boolean lineHighlightsOverCurrentLine;	// If true, line highlights cover the current line's.
 	private Color currentLineColor;			// The color used to highlight the current line.
 	private boolean marginLineEnabled;			// If true, paint a "margin line."
 	private Color marginLineColor;			// The color used to paint the margin line.
@@ -544,6 +546,19 @@ public abstract class RTextAreaBase extends JTextArea {
 
 
 	/**
+	 * Returns whether line highlights are painted over the current line
+	 * highlight.
+	 *
+	 * @return Whether line highlights are painted over the current line
+	 *         highlight.
+	 * @see #setLineHighlightsOverCurrentLine(boolean)
+	 */
+	public boolean getLineHighlightsOverCurrentLine() {
+		return lineHighlightsOverCurrentLine;
+	}
+
+
+	/**
 	 * Returns the offset of the first character of the line that the caret is
 	 * on.
 	 *
@@ -635,6 +650,7 @@ public abstract class RTextAreaBase extends JTextArea {
 
 		// Defaults for various properties.
 		setHighlightCurrentLine(true);
+		setLineHighlightsOverCurrentLine(true);
 		setCurrentLineHighlightColor(getDefaultCurrentLineHighlightColor());
 		setMarginLineEnabled(false);
 		setMarginLineColor(getDefaultMarginLineColor());
@@ -990,6 +1006,31 @@ try {
 			firePropertyChange(HIGHLIGHT_CURRENT_LINE_PROPERTY,
 							!highlight, highlight);
 			repaint(); // Repaint entire width of line.
+		}
+	}
+
+
+	/**
+	 * Sets whether line highlights, such as those added for breakpoints, are
+	 * painted over the current line highlight.  This only matters for the line
+	 * the caret is on.  If this is <code>true</code>, which is the default, the
+	 * current line highlight only shows through line highlights whose colors are
+	 * partly transparent.  If this is <code>false</code>, the current line
+	 * highlight is painted over them instead.<p>
+	 * This method fires a property change event of type
+	 * {@link #LINE_HIGHLIGHTS_OVER_CURRENT_LINE_PROPERTY}.
+	 *
+	 * @param over Whether to paint line highlights over the current line
+	 *        highlight.
+	 * @see #getLineHighlightsOverCurrentLine()
+	 * @see RTextArea#addLineHighlight(int, Color)
+	 */
+	public void setLineHighlightsOverCurrentLine(boolean over) {
+		if (over!=lineHighlightsOverCurrentLine) {
+			lineHighlightsOverCurrentLine = over;
+			firePropertyChange(LINE_HIGHLIGHTS_OVER_CURRENT_LINE_PROPERTY,
+							!over, over);
+			repaint();
 		}
 	}
 

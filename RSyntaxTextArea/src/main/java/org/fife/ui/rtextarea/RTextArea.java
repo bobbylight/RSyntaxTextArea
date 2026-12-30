@@ -243,7 +243,8 @@ public class RTextArea extends RTextAreaBase implements Printable {
 
 
 	/**
-	 * Adds a line highlight.
+	 * Adds a line highlight.  By default, it's painted over the current line
+	 * highlight when the caret is on the same line.
 	 *
 	 * @param line The line to highlight.  This is zero-based.
 	 * @param color The color to use for the line highlight.
@@ -252,6 +253,7 @@ public class RTextArea extends RTextAreaBase implements Printable {
 	 *         number.
 	 * @see #removeLineHighlight(Object)
 	 * @see #removeAllLineHighlights()
+	 * @see #setLineHighlightsOverCurrentLine(boolean)
 	 */
 	public Object addLineHighlight(int line, Color color)
 										throws BadLocationException {
