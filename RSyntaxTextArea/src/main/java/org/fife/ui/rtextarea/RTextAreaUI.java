@@ -486,8 +486,14 @@ public class RTextAreaUI extends BasicTextAreaUI {
 	 */
 	protected void paintEditorAugmentations(Graphics g) {
 		Rectangle visibleRect = textArea.getVisibleRect();
-		paintLineHighlights(g);
-		paintCurrentLineHighlight(g, visibleRect);
+		if (textArea.getLineHighlightsOverCurrentLine()) {
+			paintCurrentLineHighlight(g, visibleRect);
+			paintLineHighlights(g);
+		}
+		else {
+			paintLineHighlights(g);
+			paintCurrentLineHighlight(g, visibleRect);
+		}
 		paintMarginLine(g, visibleRect);
 	}
 
