@@ -215,9 +215,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	static final int INTERNAL_IN_HB_MLC_2				= -(6<<11);
 
-%include css-code.inc
+%include shared/css-code.inc
 
-%include js-code.inc
+%include shared/js-code.inc
 
 	/**
 	 * Whether closing markup tags are automatically completed for HTML.
@@ -694,11 +694,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 // HTML-specific stuff.
 Whitespace					= ([ \t\f]+)
 Identifier					= ([^ \t\n<&{}]+)  // '{' and '}' added for Handlebars
-EntityReference					= ([&][^; \t]*[;]?)
 // Stops before "{{", which starts a Handlebars expression
 InTagIdentifier				= (([^ \t\n\"\'/=>{]|"{"[^ \t\n\"\'/=>{])+)
-EndScriptTag				= ("</" [sS][cC][rR][iI][pP][tT] ">")
-EndStyleTag					= ("</" [sS][tT][yY][lL][eE] ">")
+%include shared/html-definitions.inc
 
 // General stuff.
 Letter						= [A-Za-z]
@@ -706,19 +704,13 @@ NonzeroDigit				= [1-9]
 Digit						= ("0"|{NonzeroDigit})
 HexDigit					= ({Digit}|[A-Fa-f])
 OctalDigit					= ([0-7])
-LetterOrUnderscore			= ({Letter}|[_])
-LetterOrUnderscoreOrDash	= ({LetterOrUnderscore}|[\-])
 
 
 // JavaScript stuff.
-EscapedSourceCharacter				= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
-NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'\`]|"#"|"\\")
-IdentifierStart					= ({Letter}|"_"|"$")
-IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
-%include js-macros.inc
+%include shared/js-definitions.inc
 
 // CSS stuff.
-%include css-macros.inc
+%include shared/css-definitions.inc
 
 // Handlebars stuff.
 HB_IdentifierStart				= ([^ \t\n!%&*+,./;<=>@`|{}\[\]\(\)\"\'\^~0123456789]+)
@@ -729,41 +721,16 @@ HB_CommentStart2            = ("{{!--")
 HB_Operator                 = ([!%&*+,./;<=>@`|\^~])
 HB_Separator                = ([\[\]\{\}\(\)])
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
-%state COMMENT
 %state PI
-%state DTD
-%state INTAG
-%state INTAG_CHECK_TAG_NAME
-%state INATTR_DOUBLE
-%state INATTR_SINGLE
-%state INTAG_SCRIPT
-%state INATTR_DOUBLE_SCRIPT
-%state INATTR_SINGLE_SCRIPT
-%state INTAG_STYLE
-%state INATTR_DOUBLE_STYLE
-%state INATTR_SINGLE_STYLE
-%state JAVASCRIPT
-%state JS_STRING
-%state JS_CHAR
-%state JS_MLC
-%state JS_DOCCOMMENT
-%state JS_EOL_COMMENT
-%state CSS
-%state CSS_PROPERTY
-%state CSS_VALUE
-%state CSS_STRING
-%state CSS_CHAR_LITERAL
-%state CSS_C_STYLE_COMMENT
-%state JS_TEMPLATE_LITERAL
-%state JS_TEMPLATE_LITERAL_EXPR
 %state HB
 %state HB_STRING
 %state HB_CHAR_LITERAL
 %state HB_COMMENT_1
 %state HB_COMMENT_2
+
 
 %%
 
@@ -796,13 +763,13 @@ HB_Separator                = ([\[\]\{\}\(\)])
 	"{"						{}
 }
 
-%include html-rules.inc
+%include shared/html-rules.inc
 
-%include html-pi-rules.inc
+%include shared/html-pi-rules.inc
 
-%include embedded-js-rules.inc
+%include shared/embedded-js-rules.inc
 
-%include embedded-css-rules.inc
+%include shared/embedded-css-rules.inc
 
 <HB> {
     "}}}}"                          {

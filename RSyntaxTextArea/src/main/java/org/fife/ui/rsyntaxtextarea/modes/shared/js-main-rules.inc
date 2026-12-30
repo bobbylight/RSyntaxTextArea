@@ -1,6 +1,6 @@
 	/*
 	 * Rules for JavaScript code outside of any string or comment, except for
-	 * keywords, which are in js-keywords.inc.  This is included inside of the
+	 * keywords, which are in js-keyword-rules.inc.  This is included inside of the
 	 * braces of the including spec's main JavaScript state, after its keywords.
 	 */
 	// Literals.

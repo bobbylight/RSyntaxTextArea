@@ -225,9 +225,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	static final int INTERNAL_IN_JAVA_MLC			= -(6<<11);
 
-%include css-code.inc
+%include shared/css-code.inc
 
-%include js-code.inc
+%include shared/js-code.inc
 
 	/**
 	 * The state JSP was started in (YYINITIAL, INTERNAL_IN_JS, etc.).
@@ -690,14 +690,12 @@ import org.fife.ui.rsyntaxtextarea.*;
 // HTML-specific stuff.
 Whitespace					= ([ \t\f]+)
 Identifier					= ([^ \t\n<&]+)
-EntityReference				= ([&][^; \t]*[;]?)
 InTagIdentifier				= ([^ \t\n\"\'/=>]+)
+%include shared/html-definitions.inc
 UnclosedStringLiteral		= ([\"][^\"]*)
 StringLiteral				= ({UnclosedStringLiteral}[\"])
 UnclosedCharLiteral			= ([\'][^\']*)
 CharLiteral					= ({UnclosedCharLiteral}[\'])
-EndScriptTag				= ("</" [sS][cC][rR][iI][pP][tT] ">")
-EndStyleTag					= ("</" [sS][tT][yY][lL][eE] ">")
 
 JspExpressionStart		= ("<%=")
 JspScriptletStart		= ("<%")
@@ -712,17 +710,12 @@ Digit							= ("0"|{NonzeroDigit})
 HexDigit						= ({Digit}|[A-Fa-f])
 OctalDigit						= ([0-7])
 LetterOrUnderscore				= ({Letter}|"_")
-LetterOrUnderscoreOrDash		= ({LetterOrUnderscore}|[\-])
 
 
-// Java stuff.
+// Java stuff.  This also uses some macros from js-definitions.inc.
 AnyCharacterButApostropheOrBackSlash	= ([^\\'])
 AnyCharacterButDoubleQuoteOrBackSlash	= ([^\\\"\n])
-EscapedSourceCharacter				= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
 Escape							= ("\\"(([btnfr\"'\\])|([0123]{OctalDigit}?{OctalDigit}?)|({OctalDigit}{OctalDigit}?)|{EscapedSourceCharacter}))
-NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'\`]|"#"|"\\")
-IdentifierStart					= ({LetterOrUnderscore}|"$")
-IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
 WhiteSpace				= ([ \t\f])
 JCharLiteral				= ([\']({AnyCharacterButApostropheOrBackSlash}|{Escape})[\'])
 JUnclosedCharLiteral			= ([\'][^\'\n]*)
@@ -776,48 +769,22 @@ ProposedBlockTag			= ("category"|"example"|"tutorial"|"index"|"exclude"|"todo"|"
 BlockTag					= ({CurrentBlockTag}|{ProposedBlockTag})
 InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"value")
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 // JavaScript stuff.
-%include js-macros.inc
+%include shared/js-definitions.inc
 
 
 // CSS stuff.
-%include css-macros.inc
+%include shared/css-definitions.inc
 
 
-%state COMMENT
 %state PI
-%state DTD
-%state INTAG
-%state INTAG_CHECK_TAG_NAME
-%state INATTR_DOUBLE
-%state INATTR_SINGLE
-%state INTAG_SCRIPT
-%state INATTR_DOUBLE_SCRIPT
-%state INATTR_SINGLE_SCRIPT
-%state INTAG_STYLE
-%state INATTR_DOUBLE_STYLE
-%state INATTR_SINGLE_STYLE
-%state JAVASCRIPT
-%state JS_STRING
-%state JS_CHAR
-%state JS_MLC
-%state JS_DOCCOMMENT
-%state JS_EOL_COMMENT
 %state HIDDEN_COMMENT
 %state JAVA_DOCCOMMENT
 %state JAVA_EXPRESSION
 %state JAVA_MLC
 %state JSP_DIRECTIVE
-%state CSS
-%state CSS_PROPERTY
-%state CSS_VALUE
-%state CSS_STRING
-%state CSS_CHAR_LITERAL
-%state CSS_C_STYLE_COMMENT
-%state JS_TEMPLATE_LITERAL
-%state JS_TEMPLATE_LITERAL_EXPR
 
 
 %%
@@ -846,17 +813,17 @@ InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"val
 	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 }
 
-%include html-rules.inc
+%include shared/html-rules.inc
 
-%include html-pi-rules.inc
+%include shared/html-pi-rules.inc
 
 <JAVASCRIPT> {
 	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 }
 
-%include embedded-js-rules.inc
+%include shared/embedded-js-rules.inc
 
-%include embedded-css-rules.inc
+%include shared/embedded-css-rules.inc
 
 
 <JAVA_EXPRESSION> {

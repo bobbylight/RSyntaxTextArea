@@ -2,8 +2,8 @@
  * Rules for JavaScript embedded in another language, in HTML's <script> tags.
  * Included by the HTML, JSP, PHP and Handlebars specs.
  *
- * As well as what js-rules.inc needs, the including spec must define the macro
- * EndScriptTag and LANG_INDEX_DEFAULT.
+ * As well as what js-string-and-comment-rules.inc needs, the including spec must
+ * define LANG_INDEX_DEFAULT and include html-definitions.inc.
  */
 <JAVASCRIPT, JS_MLC, JS_DOCCOMMENT, JS_EOL_COMMENT> {
 	{EndScriptTag}		{
@@ -31,9 +31,9 @@
 	//JavaScript 1.6
 	"each" 						{if(JavaScriptTokenMaker.isJavaScriptCompatible("1.6")){ addToken(TokenTypes.RESERVED_WORD);} else {addToken(TokenTypes.IDENTIFIER);} }
 
-%include js-keywords.inc
+%include js-keyword-rules.inc
 
 %include js-main-rules.inc
 }
 
-%include js-rules.inc
+%include js-string-and-comment-rules.inc

@@ -14,7 +14,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 /**
  * Scanner for TypeScript files.  Except for its keywords, it highlights the
  * same things as {@code JavaScriptTokenMaker}, and shares most of its rules
- * through the <code>js-*.inc</code> and <code>e4x-*.inc</code> files.
+ * through the <code>shared/js-*.inc</code> and <code>shared/e4x-*.inc</code> files.
  *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
@@ -136,9 +136,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	static final int INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID = -(3<<11);
 
-%include js-code.inc
+%include shared/js-code.inc
 
-%include e4x-code.inc
+%include shared/e4x-code.inc
 
 	/**
 	 * Language state set on JS tokens.  Must be 0.
@@ -422,38 +422,18 @@ NonzeroDigit						= [1-9]
 Digit							= ("0"|{NonzeroDigit})
 HexDigit							= ({Digit}|[A-Fa-f])
 OctalDigit						= ([0-7])
-LetterOrDigit					= ({Letter}|{Digit})
-EscapedSourceCharacter				= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
-NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'\`]|"#"|"\\")
-IdentifierStart					= ({Letter}|"_"|"$")
-IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
-%include js-macros.inc
 
-%include e4x-macros.inc
+%include shared/js-definitions.inc
 
-%include url-macros.inc
+%include shared/e4x-definitions.inc
 
+%include shared/url-macros.inc
 
-%state JS_STRING
-%state JS_CHAR
-%state JS_MLC
-%state JS_DOCCOMMENT
-%state JS_EOL_COMMENT
-%state E4X
-%state E4X_COMMENT
-%state E4X_PI
-%state E4X_DTD
-%state E4X_INTAG
-%state E4X_INATTR_DOUBLE
-%state E4X_INATTR_SINGLE
-%state E4X_CDATA
-%state JS_TEMPLATE_LITERAL
-%state JS_TEMPLATE_LITERAL_EXPR
 
 %%
 
 <YYINITIAL> {
-%include e4x-main-rules.inc
+%include shared/e4x-main-rules.inc
 
 	// ECMA and TypeScript keywords
 	"async" |
@@ -530,9 +510,9 @@ IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
 	"volatile" |
 	"null"						{ addToken(TokenTypes.RESERVED_WORD); }
 
-%include js-main-rules.inc
+%include shared/js-main-rules.inc
 }
 
-%include js-rules.inc
+%include shared/js-string-and-comment-rules.inc
 
-%include e4x-rules.inc
+%include shared/e4x-rules.inc

@@ -226,7 +226,7 @@ Operator				= ("+"|"-"|"~"|".BITNOT"|".LOBYTE"|".HIBYTE"|"^"|".BANKBYTE"|"*"|"/"
                            ".BITAND"|".BITXOR"|"<<"|".SHL"|">>"|".SHR"|"|"|".BITOR"|"="|"<>"|"<"|">"|"<="|">="|
                            "&&"|".AND"|".XOR"|"||"|".OR"|"!"|".NOT")
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state EOL_COMMENT

@@ -246,7 +246,7 @@ NonSeparator		= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\
 Identifier		= ({LetterOrUnderscore}({LetterOrUnderscore}|{Digit}|[$])*)
 ErrorIdentifier	= ({NonSeparator}+)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state MLC

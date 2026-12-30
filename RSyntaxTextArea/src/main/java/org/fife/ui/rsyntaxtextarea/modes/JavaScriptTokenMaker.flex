@@ -13,9 +13,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 
 /**
  * Scanner for JavaScript files.  Most of its rules are in the
- * <code>js-*.inc</code> files, which it shares with the specs for TypeScript
+ * <code>shared/js-*.inc</code> files, which it shares with the specs for TypeScript
  * and the languages JavaScript can be embedded in.  The rules for E4X are in the
- * <code>e4x-*.inc</code> files, which it only shares with TypeScript.<p>
+ * <code>shared/e4x-*.inc</code> files, which it only shares with TypeScript.<p>
  *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
@@ -137,9 +137,9 @@ import org.fife.ui.rsyntaxtextarea.*;
      */
     static final int INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID = -(3<<11);
 
-%include js-code.inc
+%include shared/js-code.inc
 
-%include e4x-code.inc
+%include shared/e4x-code.inc
 
     /**
      * The version of JavaScript being highlighted.
@@ -471,44 +471,24 @@ NonzeroDigit						= [1-9]
 Digit							= ("0"|{NonzeroDigit})
 HexDigit							= ({Digit}|[A-Fa-f])
 OctalDigit						= ([0-7])
-LetterOrDigit					= ({Letter}|{Digit})
-EscapedSourceCharacter				= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
-NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'\`]|"#"|"\\")
-IdentifierStart					= ({Letter}|"_"|"$")
-IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
-%include js-macros.inc
 
-%include e4x-macros.inc
+%include shared/js-definitions.inc
 
-%include url-macros.inc
+%include shared/e4x-definitions.inc
 
+%include shared/url-macros.inc
 
-%state JS_STRING
-%state JS_CHAR
-%state JS_MLC
-%state JS_DOCCOMMENT
-%state JS_EOL_COMMENT
-%state E4X
-%state E4X_COMMENT
-%state E4X_PI
-%state E4X_DTD
-%state E4X_INTAG
-%state E4X_INATTR_DOUBLE
-%state E4X_INATTR_SINGLE
-%state E4X_CDATA
-%state JS_TEMPLATE_LITERAL
-%state JS_TEMPLATE_LITERAL_EXPR
 
 %%
 
 <YYINITIAL> {
-%include e4x-main-rules.inc
+%include shared/e4x-main-rules.inc
 
-%include js-keywords.inc
+%include shared/js-keyword-rules.inc
 
-%include js-main-rules.inc
+%include shared/js-main-rules.inc
 }
 
-%include js-rules.inc
+%include shared/js-string-and-comment-rules.inc
 
-%include e4x-rules.inc
+%include shared/e4x-rules.inc

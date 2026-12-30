@@ -54,16 +54,27 @@ same check locally:
 
     ./gradlew :RSyntaxTextArea:verifyTokenMakers
 
-Macros and rules that several specs share are in `.inc` files next to them, which
-the specs `%include`:
+Code that several specs share is in `.inc` files in the `shared` folder, which the
+specs `%include`:
 
-- `css-*.inc` for CSS, used by the CSS and Less specs and (through
-  `embedded-css-rules.inc`) the HTML, JSP, PHP and Handlebars specs.
-- `js-*.inc` for JavaScript, used by the JavaScript and TypeScript specs and
-  (through `embedded-js-rules.inc`) the HTML, JSP, PHP and Handlebars specs.
-- `url-macros.inc` for URLs, used by most specs.
+| Files | For | Used by |
+|---|---|---|
+| `css-*.inc` | CSS | CSS and Less, and the HTML-based specs below |
+| `js-*.inc` | JavaScript | JavaScript and TypeScript, and the HTML-based specs below |
+| `e4x-*.inc` | XML in JavaScript | JavaScript and TypeScript |
+| `html-*.inc`, `embedded-*.inc` | HTML, and the scripts and styles in it | HTML, JSP, PHP and Handlebars |
+| `url-macros.inc` | URLs | Most specs |
 
-If you change one, regenerate every `TokenMaker` that uses it. When two rules
+There's a file for each section of a spec that needs one: `*-code.inc` has Java code,
+`*-definitions.inc` has macros and states, and `*-rules.inc` has rules. The comment
+at the top of each file says what it needs from the spec that includes it.
+
+To see a whole spec in one file, run `regenerateTokenMakers`, then look in
+`RSyntaxTextArea/build/regenerateTokenMakersSpecs`. It has a copy of each spec with
+the included files filled in, and comments that say where each one starts and ends.
+The line numbers in JFlex's error messages are for these copies.
+
+If you change a shared file, regenerate every `TokenMaker` that uses it. When two rules
 match the same text, the first one wins, so a spec can override a shared rule by
 putting its own before the `%include`.
 

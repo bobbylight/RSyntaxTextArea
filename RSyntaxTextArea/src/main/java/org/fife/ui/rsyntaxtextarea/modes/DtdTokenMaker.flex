@@ -271,7 +271,7 @@ Whitespace			= ([ \t\f])
 UnclosedString		= ([\"][^\"]*)
 UnclosedChar		= ([\'][^\']*)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state COMMENT
 %state INTAG_START

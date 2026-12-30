@@ -337,7 +337,7 @@ ErrorIdentifier			= ({NonSeparator}+)
 
 Annotation				= ("@"{Identifier}?)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state MLC

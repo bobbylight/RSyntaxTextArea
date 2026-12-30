@@ -536,6 +536,7 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 	 */
 	public static final int INTERNAL_CSS_MLC				= -(3<<11);
 
+/* Start of css-code.inc */
 	/*
 	 * Java code for the shared CSS rules.  This is included inside of the
 	 * including spec's %{ %}.  Its getTokenList() must call startCssLine(), and
@@ -622,6 +623,7 @@ public class CSSTokenMaker extends AbstractJFlexCTokenMaker {
 		cssPrevState = CSS; // Shouldn't be necessary
 		return cssNesting.startLine(initialTokenType);
 	}
+/* End of css-code.inc */
 
 	/**
 	 * Used if we're highlighting Less, or <code>null</code> if it's CSS.  This

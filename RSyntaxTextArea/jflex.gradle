@@ -64,6 +64,9 @@ def specsToGenerate = { String requested ->
  * top of an included file would beat the including spec's, even one before the
  * {@code %include}.  Expanding them first means the first rule always wins, so
  * a spec can override a shared rule.
+ * <p>
+ * Comments mark where each included file starts and ends, to make the expanded
+ * spec easier to follow.
  */
 def expandIncludes
 expandIncludes = { File file ->
@@ -72,7 +75,7 @@ expandIncludes = { File file ->
 		if (!included.isFile()) {
 			throw new GradleException("${file.name} includes ${name}, which doesn't exist")
 		}
-		expandIncludes(included).stripTrailing()
+		"/* Start of ${included.name} */\n${expandIncludes(included).stripTrailing()}\n/* End of ${included.name} */"
 	}
 }
 

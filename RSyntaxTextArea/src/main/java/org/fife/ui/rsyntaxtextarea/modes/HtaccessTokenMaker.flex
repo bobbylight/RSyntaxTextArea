@@ -255,7 +255,7 @@ NameStartChar		= ([\:A-Z_a-z])
 NameChar			= ({NameStartChar}|[\-\.0-9])
 TagName				= ({NameStartChar}{NameChar}*)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state EOL_COMMENT
 %state INTAG

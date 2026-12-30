@@ -242,7 +242,7 @@ Identifier		= ({LetterOrUnderscore}({LetterOrUnderscore}|{Digit}|[$])*)
 ErrorIdentifier	= ({NonSeparator}+)
 
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state MLC
 %state EOL_COMMENT

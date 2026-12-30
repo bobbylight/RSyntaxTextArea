@@ -358,7 +358,7 @@ ErrorIdentifier			= ({NonSeparator}+)
 PreDefinedVariable			= ("$"([!@&`\'+0-9~=/\,;.<>_*$?:\"]|"DEBUG"|"FILENAME"|"LOAD_PATH"|"stderr"|"stdin"|"stdout"|"VERBOSE"|([\-][0adFiIlpwv])))
 Variable					= ({PreDefinedVariable}|([@][@]?|[$]){Identifier})
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state STRING
 %state STRING_Q_BANG

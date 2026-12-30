@@ -239,7 +239,7 @@ Identifier				= ({IdentifierStart}{IdentifierPart}*)
 VariableStart			= ("$")
 Variable				= ({VariableStart}({Identifier}|"{"{Identifier}"}"))
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state STRING

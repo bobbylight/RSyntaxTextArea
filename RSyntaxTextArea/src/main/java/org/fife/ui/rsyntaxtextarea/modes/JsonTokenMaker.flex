@@ -249,7 +249,7 @@ Separator2				= ([\:,])
 
 LineCommentBegin		= "//"
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state EOL_COMMENT
 

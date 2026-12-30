@@ -430,7 +430,7 @@ AS_Identifier				= ({IdentifierStart}{IdentifierPart}*)
 AS_ErrorIdentifier			= ({NonSeparator}+)
 AS_EndScriptTag				= ("</"({NameStartChar}{NameChar}*":")?"Script"{Whitespace}*">")
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state COMMENT
 %state PI
