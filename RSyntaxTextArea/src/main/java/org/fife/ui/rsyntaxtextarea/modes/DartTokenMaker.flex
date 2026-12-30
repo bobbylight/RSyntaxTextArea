@@ -368,7 +368,7 @@ JS_ErrorIdentifier			= ({NonSeparator}+)
 
 DART_Annotation				= ("@"{Letter}{LetterOrDigit}*)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state JS_STRING

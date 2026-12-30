@@ -213,7 +213,7 @@ BooleanLiteral				= ([tT][rR][uU][eE]|[fF][aA][lL][sS][eE])
 UnquotedValueChar			= ([^ \t\n\"\'#])
 UnquotedValue				= ({UnquotedValueChar}+)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state VALUE
 %state DOUBLE_QUOTE

@@ -2,8 +2,8 @@
  * Rules for CSS embedded in another language, in HTML's <style> tags.  Included
  * by the HTML, JSP, PHP and Handlebars specs.
  *
- * As well as what css-rules.inc needs, the including spec must define the state
- * CSS, the macro EndStyleTag and LANG_INDEX_DEFAULT.
+ * As well as what css-rules.inc needs, the including spec must define
+ * LANG_INDEX_DEFAULT and include html-definitions.inc.
  */
 <CSS, CSS_PROPERTY, CSS_VALUE> {
 	{EndStyleTag}		{

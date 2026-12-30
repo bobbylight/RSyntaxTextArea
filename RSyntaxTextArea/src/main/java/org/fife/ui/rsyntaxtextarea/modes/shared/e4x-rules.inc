@@ -2,9 +2,9 @@
  * Rules for the XML in E4X, shared by the JavaScript and TypeScript specs.  The
  * rules for the code around it are in e4x-main-rules.inc.
  *
- * The including spec must define the states below, the INTERNAL_E4X* end token
- * types, LANG_INDEX_DEFAULT, and the macros Whitespace and URL.  It must also
- * include e4x-code.inc and e4x-macros.inc.
+ * The including spec must define the INTERNAL_E4X* end token types,
+ * LANG_INDEX_DEFAULT, and the macros Whitespace and URL.  It must also include
+ * e4x-code.inc and e4x-definitions.inc.
  */
 <E4X> {
 	"<!--"						{ start = zzStartRead; e4x_prevState = zzLexicalState; yybegin(E4X_COMMENT); }

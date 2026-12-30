@@ -247,7 +247,7 @@ LineCommentBegin			= ("//")
 Whitespace				= ([ \t\f]+)
 Separator				= ([\(\)\{\}\[\]])
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state MULTILINE_STRING_DOUBLE

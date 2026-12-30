@@ -1,11 +1,16 @@
 /*
- * Macros for JavaScript, shared by the JavaScript and TypeScript specs and the
- * specs for languages that it can be embedded in: HTML, JSP, PHP and Handlebars.
- * The rules that use them are in js-main-rules.inc and js-rules.inc.
+ * Macros and states for JavaScript, shared by the JavaScript and TypeScript
+ * specs and the specs for languages that it can be embedded in: HTML, JSP, PHP
+ * and Handlebars.  The rules that use them are in js-main-rules.inc and
+ * js-string-and-comment-rules.inc.
  *
- * The including spec must define Digit, NonzeroDigit, OctalDigit, HexDigit,
- * IdentifierStart, IdentifierPart and NonSeparator.
+ * The including spec must define the macros Letter, Digit, NonzeroDigit,
+ * OctalDigit and HexDigit.
  */
+EscapedSourceCharacter		= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
+NonSeparator				= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'\`]|"#"|"\\")
+IdentifierStart				= ({Letter}|"_"|"$")
+IdentifierPart				= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
 JS_MLCBegin				= "/*"
 JS_DocCommentBegin			= "/**"
 JS_MLCEnd					= "*/"
@@ -50,3 +55,11 @@ JS_BlockTag					= ("abstract"|"access"|"alias"|"augments"|"author"|"borrows"|
 								"type"|"typedef"|"variation"|"version")
 JS_InlineTag				= ("link"|"linkplain"|"linkcode"|"tutorial")
 JS_TemplateLiteralExprStart	= ("${")
+
+%state JS_STRING
+%state JS_CHAR
+%state JS_MLC
+%state JS_DOCCOMMENT
+%state JS_EOL_COMMENT
+%state JS_TEMPLATE_LITERAL
+%state JS_TEMPLATE_LITERAL_EXPR

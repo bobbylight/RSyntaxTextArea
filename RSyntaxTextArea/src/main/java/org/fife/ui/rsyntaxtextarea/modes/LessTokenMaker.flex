@@ -91,7 +91,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	public static final int INTERNAL_CSS_MLC				= -(3<<11);
 
-%include css-code.inc
+%include shared/css-code.inc
 
 	/**
 	 * Tells colors from ID selectors, such as <code>#add</code>.
@@ -330,24 +330,18 @@ import org.fife.ui.rsyntaxtextarea.*;
 Whitespace					= ([ \t]+)
 Digit						= ([0-9])
 Letter						= ([A-Za-z])
-LetterOrUnderscore			= ({Letter}|[_])
-LetterOrUnderscoreOrDash	= ({LetterOrUnderscore}|[\-])
 
-%include css-macros.inc
+%include shared/css-definitions.inc
 
 CSS_AtRule					= ("@"(charset|import|namespace|media|document|page|font-face|keyframes|viewport|supports|container|layer|scope|starting-style))
 Less_Interpolation			= ("@{"[^}\n]*"}")
 Less_LineCommentBegin		= "//"
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
-%state CSS_PROPERTY
-%state CSS_VALUE
-%state CSS_STRING
-%state CSS_CHAR_LITERAL
-%state CSS_C_STYLE_COMMENT
 %state LESS_EOL_COMMENT
+
 
 %%
 
@@ -361,7 +355,7 @@ Less_LineCommentBegin		= "//"
 							}
 	{CSS_Id}				{ addToken(TokenTypes.ANNOTATION); }
 	{Less_LineCommentBegin}	{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(LESS_EOL_COMMENT); }
-%include css-selector-rules.inc
+%include shared/css-selector-rules.inc
 }
 
 <CSS_PROPERTY> {
@@ -381,7 +375,7 @@ Less_LineCommentBegin		= "//"
 	{Less_LineCommentBegin}	{ start = zzMarkedPos-2; cssPrevState = zzLexicalState; yybegin(LESS_EOL_COMMENT); }
 }
 
-%include css-rules.inc
+%include shared/css-rules.inc
 
 <LESS_EOL_COMMENT> {
 	[^hwf\n]+				{}

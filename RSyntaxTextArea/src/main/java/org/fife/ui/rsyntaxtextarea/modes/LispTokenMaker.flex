@@ -246,7 +246,7 @@ Operator					= ({NonAssignmentOperator}|{AssignmentOperator})
 Identifier				= ({IdentifierStart}{IdentifierPart}*)
 ErrorIdentifier			= ({NonSeparator}+)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state STRING

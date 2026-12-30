@@ -207,7 +207,7 @@ AnyChar					= ({LetterOrUnderscore}|{Digit}|[\-])
 Whitespace				= ([ \t\f])
 LineCommentBegin		= "%"
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state EOL_COMMENT

@@ -295,7 +295,7 @@ PPWord								= ("define"|"undef"|"if"|"elif"|"else"|"endif"|"line"|"error"|"war
 PPDirective							= ({Whitespace}?"#"{Whitespace}?{PPWord}{InputCharacter}*)
 
 /* URL matching, for comments (not in C# spec) */
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state DELIMITEDCOMMENT

@@ -3,10 +3,8 @@
  * CSS and Less specs, and by embedded-css-rules.inc for the languages that CSS
  * can be embedded in.  The rules for selectors are in css-selector-rules.inc.
  *
- * The including spec must include css-macros.inc and define:
+ * The including spec must include css-definitions.inc and define:
  *   - The macros URL and Whitespace.
- *   - The states CSS_PROPERTY, CSS_VALUE, CSS_STRING, CSS_CHAR_LITERAL and
- *     CSS_C_STYLE_COMMENT.
  *   - CSS, the state with the rules in css-selector-rules.inc.
  *   - The INTERNAL_CSS* end token types, the field start and addEndToken().
  *   - The code in css-code.inc.

@@ -357,7 +357,7 @@ InTagIdentifier		= ([^ \t\n\"\'=\/>]+)
 CDataBegin			= ("<![CDATA[")
 CDataEnd				= ("]]>")
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state COMMENT
 %state PI

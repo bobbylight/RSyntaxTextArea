@@ -2,10 +2,8 @@
  * Rules for HTML, except for the scripts and styles in it.  Shared by the HTML,
  * JSP, PHP and Handlebars specs.
  *
- * The including spec must define:
- *   - The macros Letter, Digit, Whitespace, Identifier, InTagIdentifier,
- *     EntityReference and URL.
- *   - The states below, JAVASCRIPT and CSS.
+ * The including spec must include html-definitions.inc and define:
+ *   - The macros Letter, Digit, Whitespace, Identifier, InTagIdentifier and URL.
  *   - The INTERNAL_INTAG* and INTERNAL_ATTR_* end token types, LANG_INDEX_JS,
  *     LANG_INDEX_CSS, the fields start and cssPrevState, addHyperlinkToken() and
  *     addEndToken().

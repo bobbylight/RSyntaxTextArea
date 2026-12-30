@@ -187,7 +187,7 @@ Identifier		= ({LetterOrDigit}+)
 Separator		= ([^[:letter:][:digit:] \t\n])
 WhiteSpace		= ([ \t]+)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %%
 

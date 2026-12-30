@@ -260,7 +260,7 @@ Operator					= ({NonAssignmentOperator}|{AssignmentOperator})
 
 Letter					= [A-Za-z]
 Digit					= [0-9]
-%include url-macros.inc
+%include shared/url-macros.inc
 
 
 %state STRING

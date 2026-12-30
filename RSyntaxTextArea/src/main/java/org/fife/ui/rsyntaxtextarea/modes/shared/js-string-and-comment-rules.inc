@@ -2,11 +2,11 @@
  * Rules for JavaScript's strings, template literals and comments, shared by the
  * JavaScript and TypeScript specs and the specs for languages that it can be
  * embedded in: HTML, JSP, PHP and Handlebars.  The rules for the code around
- * them are in js-keywords.inc and js-main-rules.inc.
+ * them are in js-keyword-rules.inc and js-main-rules.inc.
  *
- * The including spec must define the states below and JAVASCRIPT, the
- * INTERNAL_IN_JS* end token types, and the macros Letter, HexDigit, Whitespace
- * and URL.  It must also include js-code.inc and js-macros.inc.
+ * The including spec must define JAVASCRIPT, the state for that code, the
+ * INTERNAL_IN_JS* end token types, and the macros Whitespace and URL.  It must
+ * also include js-code.inc and js-definitions.inc.
  */
 <JS_STRING> {
 	[^\n\\\"<]+			{}

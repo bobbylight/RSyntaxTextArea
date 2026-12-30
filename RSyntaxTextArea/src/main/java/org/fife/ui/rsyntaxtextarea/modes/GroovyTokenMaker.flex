@@ -308,7 +308,7 @@ Variable					= ({BracedVariable}|{UnbracedVariable})
 
 Annotation				= ("@"{Identifier}?)
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 %state MLC
 %state DOCCOMMENT

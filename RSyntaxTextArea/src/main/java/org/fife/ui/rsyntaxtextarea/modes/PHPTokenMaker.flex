@@ -220,9 +220,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	static final int INTERNAL_IN_PHP_CHAR				= -(7<<11);
 
-%include css-code.inc
+%include shared/css-code.inc
 
-%include js-code.inc
+%include shared/js-code.inc
 
 	/**
 	 * Whether closing markup tags are automatically completed for PHP.
@@ -677,10 +677,8 @@ import org.fife.ui.rsyntaxtextarea.*;
 // HTML-specific stuff.
 Whitespace					= ([ \t\f]+)
 Identifier					= ([^ \t\n<&]+)
-EntityReference					= ([&][^; \t]*[;]?)
 InTagIdentifier				= ([^ \t\n\"\'/=>]+)
-EndScriptTag				= ("</" [sS][cC][rR][iI][pP][tT] ">")
-EndStyleTag					= ("</" [sS][tT][yY][lL][eE] ">")
+%include shared/html-definitions.inc
 
 
 // General stuff.
@@ -690,17 +688,12 @@ Digit							= ("0"|{NonzeroDigit})
 HexDigit						= ({Digit}|[A-Fa-f])
 OctalDigit						= ([0-7])
 LetterOrUnderscore				= ({Letter}|"_")
-LetterOrUnderscoreOrDash		= ({LetterOrUnderscore}|[\-])
 
 
 // JavaScript stuff.
-EscapedSourceCharacter				= ("u"{HexDigit}{HexDigit}{HexDigit}{HexDigit})
-NonSeparator						= ([^\t\f\r\n\ \(\)\{\}\[\]\;\,\.\=\>\<\!\~\?\:\+\-\*\/\&\|\^\%\"\'\`]|"#"|"\\")
-IdentifierStart					= ({Letter}|"_"|"$")
-IdentifierPart						= ({IdentifierStart}|{Digit}|("\\"{EscapedSourceCharacter}))
-%include js-macros.inc
+%include shared/js-definitions.inc
 
-// PHP stuff (most PHP stuff is shared with JS for simplicity)
+// PHP stuff.  This also uses some macros from js-definitions.inc.
 PHP_Start					= ("<?""php"?)
 LetterOrUnderscoreOrDigit	= ({LetterOrUnderscore}|{Digit})
 PHP_Variable				= ("$"{LetterOrUnderscore}{LetterOrUnderscoreOrDigit}*)
@@ -722,41 +715,16 @@ PHP_FloatLiteral			= ({PHP_FloatLiteral1}|{PHP_FloatLiteral2}|{PHP_FloatLiteral3
 PHP_ErrorNumberFormat		= (({PHP_IntegerLiteral}|{PHP_BinaryLiteral}|{PHP_HexLiteral}|{PHP_FloatLiteral}){NonSeparator}+)
 
 // CSS stuff.
-%include css-macros.inc
+%include shared/css-definitions.inc
 
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
-%state COMMENT
-%state DTD
-%state INTAG
-%state INTAG_CHECK_TAG_NAME
-%state INATTR_DOUBLE
-%state INATTR_SINGLE
-%state INTAG_SCRIPT
-%state INATTR_DOUBLE_SCRIPT
-%state INATTR_SINGLE_SCRIPT
-%state INTAG_STYLE
-%state INATTR_DOUBLE_STYLE
-%state INATTR_SINGLE_STYLE
-%state JAVASCRIPT
-%state JS_CHAR
-%state JS_STRING
-%state JS_MLC
-%state JS_DOCCOMMENT
-%state JS_EOL_COMMENT
 %state PHP
 %state PHP_MLC
 %state PHP_STRING
 %state PHP_CHAR
-%state CSS
-%state CSS_PROPERTY
-%state CSS_VALUE
-%state CSS_STRING
-%state CSS_CHAR_LITERAL
-%state CSS_C_STYLE_COMMENT
-%state JS_TEMPLATE_LITERAL
-%state JS_TEMPLATE_LITERAL_EXPR
+
 
 %%
 
@@ -773,7 +741,7 @@ PHP_ErrorNumberFormat		= (({PHP_IntegerLiteral}|{PHP_BinaryLiteral}|{PHP_HexLite
 	{PHP_Start}					{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
 }
 
-%include html-rules.inc
+%include shared/html-rules.inc
 
 <JAVASCRIPT> {
 	{PHP_Start}					{ addToken(TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
@@ -787,7 +755,7 @@ PHP_ErrorNumberFormat		= (({PHP_IntegerLiteral}|{PHP_BinaryLiteral}|{PHP_HexLite
 	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, validJSString ? TokenTypes.LITERAL_CHAR : TokenTypes.ERROR_CHAR); validJSString = true; addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
 }
 
-%include embedded-js-rules.inc
+%include shared/embedded-js-rules.inc
 
 // PHP inside CSS; css-rules.inc has the rules for the CSS itself
 <CSS, CSS_PROPERTY, CSS_VALUE> {
@@ -803,7 +771,7 @@ PHP_ErrorNumberFormat		= (({PHP_IntegerLiteral}|{PHP_BinaryLiteral}|{PHP_HexLite
 	{PHP_Start}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.COMMENT_MULTILINE); addToken(temp, zzMarkedPos-1, TokenTypes.SEPARATOR); phpInState = zzLexicalState; yybegin(PHP, LANG_INDEX_PHP); }
 }
 
-%include embedded-css-rules.inc
+%include shared/embedded-css-rules.inc
 
 
 <PHP> {

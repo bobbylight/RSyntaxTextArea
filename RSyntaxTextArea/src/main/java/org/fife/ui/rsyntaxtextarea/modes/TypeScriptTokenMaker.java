@@ -18,7 +18,7 @@ import org.fife.ui.rsyntaxtextarea.*;
 /**
  * Scanner for TypeScript files.  Except for its keywords, it highlights the
  * same things as {@code JavaScriptTokenMaker}, and shares most of its rules
- * through the <code>js-*.inc</code> and <code>e4x-*.inc</code> files.
+ * through the <code>shared/js-*.inc</code> and <code>shared/e4x-*.inc</code> files.
  *
  * This implementation was created using
  * <a href="https://www.jflex.de/">JFlex</a>; however, the generated file
@@ -62,16 +62,16 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
   public static final int JS_MLC = 6;
   public static final int JS_DOCCOMMENT = 8;
   public static final int JS_EOL_COMMENT = 10;
-  public static final int E4X = 12;
-  public static final int E4X_COMMENT = 14;
-  public static final int E4X_PI = 16;
-  public static final int E4X_DTD = 18;
-  public static final int E4X_INTAG = 20;
-  public static final int E4X_INATTR_DOUBLE = 22;
-  public static final int E4X_INATTR_SINGLE = 24;
-  public static final int E4X_CDATA = 26;
-  public static final int JS_TEMPLATE_LITERAL = 28;
-  public static final int JS_TEMPLATE_LITERAL_EXPR = 30;
+  public static final int JS_TEMPLATE_LITERAL = 12;
+  public static final int JS_TEMPLATE_LITERAL_EXPR = 14;
+  public static final int E4X = 16;
+  public static final int E4X_COMMENT = 18;
+  public static final int E4X_PI = 20;
+  public static final int E4X_DTD = 22;
+  public static final int E4X_INTAG = 24;
+  public static final int E4X_INATTR_DOUBLE = 26;
+  public static final int E4X_INATTR_SINGLE = 28;
+  public static final int E4X_CDATA = 30;
 
   /**
    * ZZ_LEXSTATE[l] is the state in the DFA for the lexical state l
@@ -159,16 +159,16 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
     "\20\0\1\1\1\2\1\1\1\3\1\4\1\1\1\5"+
     "\1\3\1\6\1\7\1\3\1\5\1\3\1\5\1\3"+
     "\2\10\4\3\1\1\2\5\1\11\24\5\1\3\1\12"+
-    "\1\13\1\14\1\15\1\12\1\16\1\17\22\12\2\5"+
-    "\1\20\1\21\1\22\11\12\1\23\1\24\1\25\2\26"+
-    "\1\27\1\30\1\31\1\32\1\12\1\33\4\12\1\34"+
-    "\1\35\1\36\2\12\1\37\1\1\1\3\1\40\1\0"+
+    "\1\13\1\14\1\15\1\12\1\16\1\17\23\12\1\20"+
+    "\1\21\1\22\2\12\1\23\2\5\1\24\1\25\1\26"+
+    "\11\12\1\27\1\30\1\31\2\32\1\33\1\34\1\35"+
+    "\1\36\1\12\1\37\3\12\1\1\1\3\1\40\1\0"+
     "\1\41\1\42\1\3\1\0\1\43\1\40\1\44\2\43"+
     "\1\40\1\43\1\10\3\43\1\0\1\45\1\3\1\46"+
     "\16\5\1\47\14\5\1\47\1\5\1\47\30\5\1\50"+
     "\1\51\1\52\1\53\4\0\1\54\1\0\1\55\33\0"+
-    "\1\20\1\56\1\22\1\57\1\60\5\0\1\61\2\0"+
-    "\1\62\1\63\1\1\1\43\1\64\1\65\1\44\1\10"+
+    "\1\56\1\57\1\24\1\60\1\26\1\61\1\62\5\0"+
+    "\1\63\2\0\1\1\1\43\1\64\1\65\1\44\1\10"+
     "\1\0\1\40\2\44\2\5\1\66\33\5\1\66\36\5"+
     "\66\0\1\67\1\70\5\0\1\71\1\1\1\72\1\43"+
     "\12\5\1\73\1\5\1\74\25\5\1\75\2\5\3\0"+
@@ -215,11 +215,11 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
     "\0\u058e\0\u1197\0\u11e6\0\u058e\0\u1197\0\u1235\0\u1284\0\u058e"+
     "\0\u12d3\0\u1322\0\u1371\0\u13c0\0\u140f\0\u145e\0\u14ad\0\u14fc"+
     "\0\u154b\0\u159a\0\u15e9\0\u1638\0\u1687\0\u16d6\0\u1725\0\u1774"+
-    "\0\u17c3\0\u1812\0\u058e\0\u1861\0\u18b0\0\u18ff\0\u194e\0\u199d"+
-    "\0\u19ec\0\u1a3b\0\u1a8a\0\u1ad9\0\u1b28\0\u058e\0\u058e\0\u058e"+
-    "\0\u1b77\0\u1bc6\0\u058e\0\u058e\0\u1c15\0\u058e\0\u1c64\0\u058e"+
-    "\0\u1cb3\0\u1d02\0\u1d51\0\u1da0\0\u1def\0\u1197\0\u058e\0\u1e3e"+
-    "\0\u1e8d\0\u058e\0\u1edc\0\u1f2b\0\u1f7a\0\u1fc9\0\u2018\0\u058e"+
+    "\0\u17c3\0\u1197\0\u058e\0\u1812\0\u1861\0\u058e\0\u18b0\0\u18ff"+
+    "\0\u194e\0\u058e\0\u199d\0\u19ec\0\u1a3b\0\u1a8a\0\u1ad9\0\u1b28"+
+    "\0\u1b77\0\u1bc6\0\u1c15\0\u1c64\0\u058e\0\u058e\0\u058e\0\u1cb3"+
+    "\0\u1d02\0\u058e\0\u058e\0\u1d51\0\u058e\0\u1da0\0\u058e\0\u1def"+
+    "\0\u1e3e\0\u1e8d\0\u1edc\0\u1f2b\0\u1f7a\0\u1fc9\0\u2018\0\u058e"+
     "\0\u1fc9\0\u2067\0\u20b6\0\u2105\0\u2154\0\u21a3\0\u21f2\0\u20b6"+
     "\0\u2241\0\u20b6\0\u2290\0\u22df\0\u232e\0\u1f2b\0\u058e\0\u237d"+
     "\0\u23cc\0\u241b\0\u246a\0\u24b9\0\u2508\0\u2557\0\u25a6\0\u25f5"+
@@ -233,9 +233,9 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
     "\0\u3650\0\u058e\0\u369f\0\u36ee\0\u373d\0\u378c\0\u37db\0\u382a"+
     "\0\u3879\0\u38c8\0\u3917\0\u3966\0\u39b5\0\u3a04\0\u3a53\0\u3aa2"+
     "\0\u3af1\0\u3b40\0\u3b8f\0\u3bde\0\u3c2d\0\u3c7c\0\u3ccb\0\u3d1a"+
-    "\0\u3d69\0\u3db8\0\u3e07\0\u3e56\0\u3ea5\0\u058e\0\u3ef4\0\u3f43"+
-    "\0\u3f92\0\u058e\0\u3fe1\0\u4030\0\u407f\0\u40ce\0\u411d\0\u058e"+
-    "\0\u416c\0\u41bb\0\u058e\0\u058e\0\u420a\0\u4259\0\u42a8\0\u42f7"+
+    "\0\u3d69\0\u3db8\0\u3e07\0\u3e56\0\u3ea5\0\u058e\0\u058e\0\u058e"+
+    "\0\u3ef4\0\u3f43\0\u3f92\0\u058e\0\u3fe1\0\u4030\0\u407f\0\u40ce"+
+    "\0\u411d\0\u058e\0\u416c\0\u41bb\0\u420a\0\u4259\0\u42a8\0\u42f7"+
     "\0\u20b6\0\u4346\0\u4395\0\u43e4\0\u4433\0\u4482\0\u44d1\0\u4520"+
     "\0\u067b\0\u456f\0\u45be\0\u460d\0\u465c\0\u46ab\0\u46fa\0\u4749"+
     "\0\u4798\0\u47e7\0\u4836\0\u4885\0\u48d4\0\u4923\0\u4972\0\u49c1"+
@@ -326,16 +326,16 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
     "\13\114\1\116\3\114\1\117\30\114\1\120\1\114\1\121"+
     "\15\114\1\122\3\114\1\123\4\114\2\124\1\0\26\124"+
     "\1\110\34\124\1\125\1\124\1\126\15\124\1\127\10\124"+
-    "\1\130\1\22\1\0\1\131\6\130\1\132\15\130\1\133"+
-    "\1\134\65\130\2\135\1\0\15\135\1\136\45\135\1\137"+
-    "\1\135\1\140\15\135\1\141\10\135\2\142\1\0\31\142"+
-    "\1\143\62\142\2\144\1\0\26\144\1\145\1\144\1\146"+
-    "\17\144\1\147\1\144\1\150\41\144\1\151\1\22\1\0"+
-    "\1\152\2\151\1\153\4\151\1\154\6\151\1\155\7\151"+
-    "\1\42\1\156\63\151\6\157\1\160\110\157\13\161\1\160"+
-    "\103\161\55\162\1\163\41\162\2\164\1\0\5\164\1\165"+
-    "\43\164\1\166\3\164\1\167\36\164\2\170\1\0\5\170"+
-    "\1\171\103\170\1\172\2\170\1\21\6\0\2\21\12\0"+
+    "\2\130\1\0\5\130\1\131\43\130\1\132\3\130\1\133"+
+    "\36\130\2\134\1\0\5\134\1\135\103\134\1\136\2\134"+
+    "\1\137\1\22\1\0\1\140\6\137\1\141\15\137\1\142"+
+    "\1\143\65\137\2\144\1\0\15\144\1\145\45\144\1\146"+
+    "\1\144\1\147\15\144\1\150\10\144\2\151\1\0\31\151"+
+    "\1\152\62\151\2\153\1\0\26\153\1\154\1\153\1\155"+
+    "\17\153\1\156\1\153\1\157\41\153\1\160\1\22\1\0"+
+    "\1\161\2\160\1\162\4\160\1\163\6\160\1\164\7\160"+
+    "\1\42\1\165\63\160\6\166\1\167\110\166\13\170\1\167"+
+    "\103\170\55\171\1\172\41\171\1\21\6\0\2\21\12\0"+
     "\4\21\6\0\16\21\1\0\1\21\2\0\1\21\1\0"+
     "\31\21\4\0\1\21\1\0\1\22\1\0\1\22\264\0"+
     "\1\42\64\0\1\21\6\0\1\21\1\27\12\0\4\21"+
@@ -431,25 +431,25 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
     "\1\345\11\0\1\346\116\0\1\347\121\0\1\350\45\0"+
     "\1\351\61\0\2\124\1\0\26\124\1\0\34\124\1\0"+
     "\1\124\1\0\15\124\1\0\10\124\71\0\1\352\11\0"+
-    "\1\353\116\0\1\354\121\0\1\355\10\0\1\130\2\0"+
-    "\7\130\1\0\15\130\2\0\66\130\1\22\1\0\1\131"+
-    "\6\130\1\0\15\130\2\0\65\130\1\132\1\0\26\132"+
-    "\1\356\66\132\5\0\1\357\14\0\1\360\4\0\1\361"+
-    "\4\0\1\362\1\0\15\361\4\0\1\361\1\0\31\361"+
-    "\5\0\2\135\1\0\15\135\1\0\45\135\1\0\1\135"+
-    "\1\0\15\135\1\0\10\135\20\0\1\363\167\0\1\364"+
-    "\11\0\1\365\116\0\1\366\121\0\1\367\10\0\2\142"+
-    "\1\0\31\142\1\0\62\142\33\0\1\370\63\0\2\144"+
-    "\1\0\26\144\1\0\1\144\1\0\17\144\1\0\1\144"+
-    "\1\0\41\144\5\0\1\371\111\0\1\151\2\0\3\151"+
-    "\1\0\4\151\1\0\6\151\1\0\7\151\2\0\64\151"+
-    "\1\22\1\0\1\152\2\151\1\0\4\151\1\0\6\151"+
-    "\1\0\7\151\2\0\63\151\33\0\1\156\63\0\6\157"+
-    "\1\0\110\157\13\161\1\0\103\161\55\162\1\0\41\162"+
-    "\55\0\1\372\41\0\2\164\1\0\5\164\1\0\43\164"+
-    "\1\0\3\164\1\0\36\164\112\0\1\373\4\0\2\170"+
-    "\1\0\5\170\1\0\103\170\1\0\2\170\112\0\1\374"+
-    "\4\0\1\21\6\0\2\21\12\0\4\21\6\0\16\21"+
+    "\1\353\116\0\1\354\121\0\1\355\10\0\2\130\1\0"+
+    "\5\130\1\0\43\130\1\0\3\130\1\0\36\130\112\0"+
+    "\1\356\4\0\2\134\1\0\5\134\1\0\103\134\1\0"+
+    "\2\134\112\0\1\357\4\0\1\137\2\0\7\137\1\0"+
+    "\15\137\2\0\66\137\1\22\1\0\1\140\6\137\1\0"+
+    "\15\137\2\0\65\137\1\141\1\0\26\141\1\360\66\141"+
+    "\5\0\1\361\14\0\1\362\4\0\1\363\4\0\1\364"+
+    "\1\0\15\363\4\0\1\363\1\0\31\363\5\0\2\144"+
+    "\1\0\15\144\1\0\45\144\1\0\1\144\1\0\15\144"+
+    "\1\0\10\144\20\0\1\365\167\0\1\366\11\0\1\367"+
+    "\116\0\1\370\121\0\1\371\10\0\2\151\1\0\31\151"+
+    "\1\0\62\151\33\0\1\372\63\0\2\153\1\0\26\153"+
+    "\1\0\1\153\1\0\17\153\1\0\1\153\1\0\41\153"+
+    "\5\0\1\373\111\0\1\160\2\0\3\160\1\0\4\160"+
+    "\1\0\6\160\1\0\7\160\2\0\64\160\1\22\1\0"+
+    "\1\161\2\160\1\0\4\160\1\0\6\160\1\0\7\160"+
+    "\2\0\63\160\33\0\1\165\63\0\6\166\1\0\110\166"+
+    "\13\170\1\0\103\170\55\171\1\0\41\171\55\0\1\374"+
+    "\41\0\1\21\6\0\2\21\12\0\4\21\6\0\16\21"+
     "\1\0\1\21\2\0\1\21\1\0\23\21\1\375\5\21"+
     "\4\0\1\21\1\0\1\216\1\0\1\216\25\0\1\217"+
     "\65\0\1\203\6\0\2\203\12\0\4\175\6\0\4\203"+
@@ -618,8 +618,8 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
     "\122\0\1\u0170\121\0\1\u0171\103\0\1\u0172\7\0\1\u0173"+
     "\106\0\1\u0174\122\0\1\u0175\122\0\1\u0176\121\0\1\u0177"+
     "\30\0\1\u0178\32\0\1\u0179\72\0\1\u017a\6\0\15\u017a"+
-    "\4\0\1\u017a\1\0\31\u017a\25\0\2\361\1\0\5\361"+
-    "\6\0\15\361\4\0\1\361\1\0\31\361\40\0\1\u017b"+
+    "\4\0\1\u017a\1\0\31\u017a\25\0\2\363\1\0\5\363"+
+    "\6\0\15\363\4\0\1\363\1\0\31\363\40\0\1\u017b"+
     "\156\0\1\u017c\122\0\1\u017d\122\0\1\u017e\121\0\1\u017f"+
     "\30\0\1\u0180\131\0\1\u0181\63\0\1\21\6\0\2\21"+
     "\12\0\4\u0182\6\0\1\21\6\u0182\7\21\1\0\1\21"+
@@ -1084,17 +1084,17 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
   private static final String ZZ_ATTRIBUTE_PACKED_0 =
     "\20\0\2\1\1\11\1\1\1\11\3\1\2\11\1\1"+
     "\1\11\5\1\1\11\6\1\1\11\26\1\2\11\2\1"+
-    "\1\11\3\1\1\11\22\1\1\11\12\1\3\11\2\1"+
-    "\2\11\1\1\1\11\1\1\1\11\6\1\1\11\2\1"+
-    "\1\11\3\1\1\0\1\1\1\11\1\1\1\0\13\1"+
+    "\1\11\3\1\1\11\22\1\1\11\2\1\1\11\3\1"+
+    "\1\11\12\1\3\11\2\1\2\11\1\1\1\11\1\1"+
+    "\1\11\6\1\1\0\1\1\1\11\1\1\1\0\13\1"+
     "\1\0\1\11\70\1\1\11\2\1\1\11\4\0\1\11"+
-    "\1\0\1\11\33\0\1\11\3\1\1\11\5\0\1\11"+
-    "\2\0\2\11\6\1\1\0\100\1\66\0\1\1\1\11"+
-    "\5\0\1\11\1\1\1\11\46\1\3\0\1\1\47\0"+
-    "\1\11\13\0\1\1\4\0\1\1\1\11\3\0\1\1"+
-    "\1\11\26\1\31\0\1\1\11\0\1\1\13\0\21\1"+
-    "\33\0\10\1\6\0\1\1\4\0\1\1\4\0\3\1"+
-    "\6\0\1\1\2\0\1\11\1\0";
+    "\1\0\1\11\33\0\3\11\3\1\1\11\5\0\1\11"+
+    "\2\0\6\1\1\0\100\1\66\0\1\1\1\11\5\0"+
+    "\1\11\1\1\1\11\46\1\3\0\1\1\47\0\1\11"+
+    "\13\0\1\1\4\0\1\1\1\11\3\0\1\1\1\11"+
+    "\26\1\31\0\1\1\11\0\1\1\13\0\21\1\33\0"+
+    "\10\1\6\0\1\1\4\0\1\1\4\0\3\1\6\0"+
+    "\1\1\2\0\1\11\1\0";
 
   private static int [] zzUnpackAttribute() {
     int [] result = new int[643];
@@ -1252,6 +1252,7 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 	 */
 	static final int INTERNAL_IN_JS_TEMPLATE_LITERAL_EXPR_INVALID = -(3<<11);
 
+/* Start of js-code.inc */
 	/*
 	 * Java code for the shared JavaScript rules.  This is included inside of the
 	 * including spec's %{ %}.  The spec must define addEndToken() and the
@@ -1302,7 +1303,9 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 			varDepths.push(Boolean.TRUE);
 		}
 	}
+/* End of js-code.inc */
 
+/* Start of e4x-code.inc */
 	/*
 	 * Java code for the shared E4X rules.  This is included inside of the
 	 * including spec's %{ %}.  The spec must define addEndToken() and the
@@ -1354,6 +1357,7 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 	public static void setE4xSupported(boolean supported) {
 		e4xSupported = supported;
 	}
+/* End of e4x-code.inc */
 
 	/**
 	 * Language state set on JS tokens.  Must be 0.
@@ -1872,6 +1876,20 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
             case JS_EOL_COMMENT: {
               addToken(start,zzStartRead-1, TokenTypes.COMMENT_EOL); addEndToken(INTERNAL_IN_JS); return firstToken;
             }
+            case JS_TEMPLATE_LITERAL: {
+              if (validJSString) {
+									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
+									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_VALID);
+								}
+								else {
+									addToken(start,zzStartRead - 1, TokenTypes.ERROR_STRING_DOUBLE);
+									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
+								}
+								return firstToken;
+            }
+            case JS_TEMPLATE_LITERAL_EXPR: {
+              addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addTemplateLiteralExprEndToken(); return firstToken;
+            }
             case E4X: {
               addEndToken(INTERNAL_E4X); return firstToken;
             }
@@ -1895,20 +1913,6 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
             }
             case E4X_CDATA: {
               addToken(start,zzStartRead-1, TokenTypes.MARKUP_CDATA); addEndToken(INTERNAL_E4X_MARKUP_CDATA); return firstToken;
-            }
-            case JS_TEMPLATE_LITERAL: {
-              if (validJSString) {
-									addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
-									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_VALID);
-								}
-								else {
-									addToken(start,zzStartRead - 1, TokenTypes.ERROR_STRING_DOUBLE);
-									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_INVALID);
-								}
-								return firstToken;
-            }
-            case JS_TEMPLATE_LITERAL_EXPR: {
-              addToken(start,zzStartRead-1, TokenTypes.VARIABLE); addTemplateLiteralExprEndToken(); return firstToken;
             }
             default:
         return null;
@@ -2006,71 +2010,11 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 								return firstToken;
             }
           case 16:
-            { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
+            { /* Skip valid '$' that is not part of template literal expression start */
             }
           // fall through
           case 86: break;
           case 17:
-            { yybegin(YYINITIAL, LANG_INDEX_DEFAULT); addToken(TokenTypes.IDENTIFIER);
-            }
-          // fall through
-          case 87: break;
-          case 18:
-            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(E4X_INTAG);
-            }
-          // fall through
-          case 88: break;
-          case 19:
-            { if (!e4x_inInternalDtd) { yybegin(E4X); addToken(start,zzStartRead, TokenTypes.MARKUP_DTD); }
-            }
-          // fall through
-          case 89: break;
-          case 20:
-            { e4x_inInternalDtd = true;
-            }
-          // fall through
-          case 90: break;
-          case 21:
-            { e4x_inInternalDtd = false;
-            }
-          // fall through
-          case 91: break;
-          case 22:
-            { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
-            }
-          // fall through
-          case 92: break;
-          case 23:
-            { start = zzMarkedPos-1; yybegin(E4X_INATTR_DOUBLE);
-            }
-          // fall through
-          case 93: break;
-          case 24:
-            { start = zzMarkedPos-1; yybegin(E4X_INATTR_SINGLE);
-            }
-          // fall through
-          case 94: break;
-          case 25:
-            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); /* Not valid but we'll still accept it */
-            }
-          // fall through
-          case 95: break;
-          case 26:
-            { yybegin(E4X); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
-            }
-          // fall through
-          case 96: break;
-          case 27:
-            { yybegin(E4X_INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
-            }
-          // fall through
-          case 97: break;
-          case 28:
-            { /* Skip valid '$' that is not part of template literal expression start */
-            }
-          // fall through
-          case 98: break;
-          case 29:
             { if (validJSString) {
 									addToken(start,zzStartRead, TokenTypes.LITERAL_BACKQUOTE);
 									addEndToken(INTERNAL_IN_JS_TEMPLATE_LITERAL_VALID);
@@ -2081,12 +2025,12 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 								}
 								return firstToken;
             }
-          case 30:
+          case 18:
             { int type = validJSString ? TokenTypes.LITERAL_BACKQUOTE : TokenTypes.ERROR_STRING_DOUBLE; addToken(start,zzStartRead, type); yybegin(JAVASCRIPT);
             }
           // fall through
-          case 100: break;
-          case 31:
+          case 88: break;
+          case 19:
             { if (!varDepths.empty()) {
 								varDepths.pop();
 								if (varDepths.empty()) {
@@ -2095,6 +2039,66 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 									yybegin(JS_TEMPLATE_LITERAL);
 								}
 							}
+            }
+          // fall through
+          case 89: break;
+          case 20:
+            { addToken(TokenTypes.MARKUP_ENTITY_REFERENCE);
+            }
+          // fall through
+          case 90: break;
+          case 21:
+            { yybegin(YYINITIAL, LANG_INDEX_DEFAULT); addToken(TokenTypes.IDENTIFIER);
+            }
+          // fall through
+          case 91: break;
+          case 22:
+            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(E4X_INTAG);
+            }
+          // fall through
+          case 92: break;
+          case 23:
+            { if (!e4x_inInternalDtd) { yybegin(E4X); addToken(start,zzStartRead, TokenTypes.MARKUP_DTD); }
+            }
+          // fall through
+          case 93: break;
+          case 24:
+            { e4x_inInternalDtd = true;
+            }
+          // fall through
+          case 94: break;
+          case 25:
+            { e4x_inInternalDtd = false;
+            }
+          // fall through
+          case 95: break;
+          case 26:
+            { addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE);
+            }
+          // fall through
+          case 96: break;
+          case 27:
+            { start = zzMarkedPos-1; yybegin(E4X_INATTR_DOUBLE);
+            }
+          // fall through
+          case 97: break;
+          case 28:
+            { start = zzMarkedPos-1; yybegin(E4X_INATTR_SINGLE);
+            }
+          // fall through
+          case 98: break;
+          case 29:
+            { addToken(TokenTypes.MARKUP_TAG_DELIMITER); /* Not valid but we'll still accept it */
+            }
+          // fall through
+          case 99: break;
+          case 30:
+            { yybegin(E4X); addToken(TokenTypes.MARKUP_TAG_DELIMITER);
+            }
+          // fall through
+          case 100: break;
+          case 31:
+            { yybegin(E4X_INTAG); addToken(start,zzStartRead, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE);
             }
           // fall through
           case 101: break;
@@ -2184,29 +2188,6 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
           // fall through
           case 115: break;
           case 46:
-            { start = zzMarkedPos-2; e4x_inInternalDtd = false; yybegin(E4X_DTD);
-            }
-          // fall through
-          case 116: break;
-          case 47:
-            { int count = yylength();
-									addToken(zzStartRead,zzStartRead, TokenTypes.MARKUP_TAG_DELIMITER);
-									addToken(zzMarkedPos-(count-1), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
-									yybegin(E4X_INTAG);
-            }
-          // fall through
-          case 117: break;
-          case 48:
-            { start = zzMarkedPos-2; yybegin(E4X_PI);
-            }
-          // fall through
-          case 118: break;
-          case 49:
-            { yybegin(E4X); addToken(start,zzStartRead+1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION);
-            }
-          // fall through
-          case 119: break;
-          case 50:
             { addToken(start, zzStartRead - 1, TokenTypes.LITERAL_BACKQUOTE);
 								start = zzMarkedPos-2;
 								if (varDepths==null) {
@@ -2219,9 +2200,32 @@ public class TypeScriptTokenMaker extends AbstractJFlexCTokenMaker {
 								yybegin(JS_TEMPLATE_LITERAL_EXPR);
             }
           // fall through
+          case 116: break;
+          case 47:
+            { varDepths.push(Boolean.TRUE);
+            }
+          // fall through
+          case 117: break;
+          case 48:
+            { start = zzMarkedPos-2; e4x_inInternalDtd = false; yybegin(E4X_DTD);
+            }
+          // fall through
+          case 118: break;
+          case 49:
+            { int count = yylength();
+									addToken(zzStartRead,zzStartRead, TokenTypes.MARKUP_TAG_DELIMITER);
+									addToken(zzMarkedPos-(count-1), zzMarkedPos-1, TokenTypes.MARKUP_TAG_NAME);
+									yybegin(E4X_INTAG);
+            }
+          // fall through
+          case 119: break;
+          case 50:
+            { start = zzMarkedPos-2; yybegin(E4X_PI);
+            }
+          // fall through
           case 120: break;
           case 51:
-            { varDepths.push(Boolean.TRUE);
+            { yybegin(E4X); addToken(start,zzStartRead+1, TokenTypes.MARKUP_PROCESSING_INSTRUCTION);
             }
           // fall through
           case 121: break;

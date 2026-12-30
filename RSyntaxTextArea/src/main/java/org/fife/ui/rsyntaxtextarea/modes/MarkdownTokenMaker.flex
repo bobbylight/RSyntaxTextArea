@@ -397,7 +397,7 @@ NonzeroDigit				= [1-9]
 Digit						= ("0"|{NonzeroDigit})
 
 
-%include url-macros.inc
+%include shared/url-macros.inc
 
 EmailAddress            = ([^@]+@[^@]+\.[^@]+)
 
