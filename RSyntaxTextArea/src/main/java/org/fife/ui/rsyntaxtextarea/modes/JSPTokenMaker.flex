@@ -690,7 +690,9 @@ import org.fife.ui.rsyntaxtextarea.*;
 // HTML-specific stuff.
 Whitespace					= ([ \t\f]+)
 Identifier					= ([^ \t\n<&]+)
-InTagIdentifier				= ([^ \t\n\"\'/=>]+)
+// Leave '<' for the JSP opener even when it follows an attribute name.
+InTagIdentifier				= ([^ \t\n\"\'/=><]+)
+JspDirectiveIdentifier		= ([^ \t\n\"\'/=>]+)
 %include shared/html-definitions.inc
 UnclosedStringLiteral		= ([\"][^\"]*)
 StringLiteral				= ({UnclosedStringLiteral}[\"])
@@ -807,6 +809,7 @@ InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"val
 // Java code in tags; html-rules.inc has the rules for the tags themselves
 <INTAG, INTAG_SCRIPT, INTAG_STYLE> {
 	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
+	"<"						{ addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
 }
 
 <INATTR_DOUBLE, INATTR_SINGLE, INATTR_DOUBLE_SCRIPT, INATTR_SINGLE_SCRIPT, INATTR_DOUBLE_STYLE, INATTR_SINGLE_STYLE> {
@@ -1319,12 +1322,12 @@ InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"val
 	"page" |
 	"taglib"					{ addToken(TokenTypes.RESERVED_WORD); }
 	"/"						{ addToken(TokenTypes.RESERVED_WORD); }
-	{InTagIdentifier}			{ addToken(TokenTypes.IDENTIFIER); }
+	{JspDirectiveIdentifier}	{ addToken(TokenTypes.IDENTIFIER); }
 	{Whitespace}				{ addToken(TokenTypes.WHITESPACE); }
 	"="						{ addToken(TokenTypes.OPERATOR); }
 	"%>"						{ yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER); }
 	"%"						{ addToken(TokenTypes.IDENTIFIER); }
-	">"						{ addToken(TokenTypes.IDENTIFIER); /* Needed as InTagIdentifier ignores it. */ }
+	">"						{ addToken(TokenTypes.IDENTIFIER); /* Needed as JspDirectiveIdentifier ignores it. */ }
 	{UnclosedStringLiteral}		{ addToken(TokenTypes.ERROR_STRING_DOUBLE); }
 	{StringLiteral}			{ addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
 	{UnclosedCharLiteral}		{ addToken(TokenTypes.ERROR_CHAR); }

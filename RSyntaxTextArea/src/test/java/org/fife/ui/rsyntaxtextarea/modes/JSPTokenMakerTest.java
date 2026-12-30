@@ -1984,6 +1984,21 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 
 	@ParameterizedTest
+	@ValueSource(strings = { "option", "script", "style" })
+	void testJSP_scriptlet_inTagWithoutSpace(String tag) {
+		Assertions.assertEquals("0:< 0:" + tag + " 0:<% 3:if 3:( 3:selected 3:) 3:{ 0:%> 0:data-test 0:>",
+			describeLanguageIndexes(TokenTypes.NULL, "<" + tag + " <%if (selected) {%> data-test>"));
+	}
+
+
+	@Test
+	void testJSP_scriptlet_adjacentToAttributeName() {
+		Assertions.assertEquals("0:< 0:option 0:selected 0:<% 3:if 3:( 3:selected 3:) 3:{ 0:%> 0:>",
+			describeLanguageIndexes(TokenTypes.NULL, "<option selected<%if (selected) {%>>"));
+	}
+
+
+	@ParameterizedTest
 	@ValueSource(strings = { "p", "script", "style" })
 	void testJSP_expression_inTag(String tag) {
 		Assertions.assertEquals("0:< 0:" + tag + " 0:<%= 3:x 0:%> 0:a 0:>",
