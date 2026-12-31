@@ -7,7 +7,9 @@ package org.fife.ui.rsyntaxtextarea;
 import java.awt.*;
 import java.awt.datatransfer.Clipboard;
 import java.awt.event.*;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.beans.PropertyChangeEvent;
 import java.io.File;
 import java.net.MalformedURLException;
 import java.net.URL;
@@ -182,6 +184,11 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 	private BracketMatchingSupport bracketMatchingSupport;
 
 	private boolean metricsNeverRefreshed;
+
+	/**
+	 * The transform (i.e. scale) of the screen we were last known to be on.
+	 */
+	private AffineTransform screenTransform;
 
 	/**
 	 * Whether auto-indent is on.
@@ -2091,6 +2098,11 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 		setRightHandSideCorrection(0);
 		setShowMatchedBracketPopup(true);
 
+		// This property isn't in Component's Javadoc, but it's fired on every
+		// component in a window when the window moves to another screen or its
+		// screen's scale changes.  Swing's own UIs listen for it too.
+		addPropertyChangeListener("graphicsConfiguration", this::graphicsConfigurationChanged);
+
 		if (pendingTheme != null) {
 			Theme theme = pendingTheme;
 			pendingTheme = null;
@@ -2210,6 +2222,39 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 		}
 
 		super.paintComponent(getGraphics2D(g));
+	}
+
+
+	/**
+	 * Refreshes our cached font metrics if the scale of the screen we're on
+	 * has changed, since text can have different widths at different scales.
+	 *
+	 * @param e The change to our graphics configuration.
+	 */
+	private void graphicsConfigurationChanged(PropertyChangeEvent e) {
+
+		GraphicsConfiguration gc = (GraphicsConfiguration)e.getNewValue();
+		AffineTransform newTransform = gc != null ? gc.getDefaultTransform() : null;
+		// Our configuration is null while we aren't in a window
+		boolean scaleChanged = newTransform != null && !newTransform.equals(screenTransform);
+
+		// TODO: Remove this logging once #457 is verified on Windows
+		System.out.printf("[RSTA #457] %tT.%<tL textArea=%08x scale: %s -> %s, displayable=%b, action=%s%n",
+			System.currentTimeMillis(), System.identityHashCode(this),
+			screenTransform != null ? screenTransform.getScaleX() : "none",
+			newTransform != null ? newTransform.getScaleX() : "none",
+			isDisplayable(),
+			!scaleChanged ? "ignored" : isDisplayable() ? "refresh now" : "refresh when shown");
+
+		if (scaleChanged) {
+			screenTransform = newTransform;
+			if (isDisplayable()) {
+				onGraphicsChange();
+			}
+			else {
+				metricsNeverRefreshed = true; // Refresh when we're next shown
+			}
+		}
 	}
 
 
@@ -3407,16 +3452,19 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 	}
 
 	/**
-	 * Update affected settings when the graphic properties change (screen resolution, scaling, etc).
-	 * Expect owner to listen to property changes on the container and call this methiod when necessary.
-	 * <p/>
-	 * Example:<br/>
-	 * <code>addPropertyChangeListener(evt-&gt;textArea.onGraphicsChange());</code>
+	 * Updates cached font metrics and repaints this text area.  This is done
+	 * automatically when the scale of the screen this text area is on changes,
+	 * including when its window is moved to a screen with a different scale.
+	 * Applications only need to call this method if something else that affects
+	 * how text is measured changes.
 	 */
 	public void onGraphicsChange() {
 		Graphics graphics = getGraphics();
 		if (graphics != null) {
 			refreshFontMetrics(getGraphics2D(graphics));
+			updateMarginLineX();
+			revalidate();
+			repaint();
 		}
 	}
 
