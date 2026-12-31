@@ -55,7 +55,8 @@
 }
 
 <JS_TEMPLATE_LITERAL> {
-	[^\n\\\$\`]+				{}
+	[^\n\\\$\`<]+				{}
+	"<"						{ /* Matched alone, so an end script tag can be matched */ }
 	\\x{HexDigit}{2}		{}
 	\\x						{ /* Invalid latin-1 character \xXX */ validJSString = false; }
 	\\u{HexDigit}{4}		{}
@@ -104,7 +105,8 @@
 }
 
 <JS_TEMPLATE_LITERAL_EXPR> {
-	[^\}\$\n]+			{}
+	[^\}\$\n<]+			{}
+	"<"					{ /* Matched alone, so an end script tag can be matched */ }
 	"}"					{
 							if (!varDepths.empty()) {
 								varDepths.pop();

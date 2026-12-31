@@ -1708,6 +1708,129 @@ abstract class AbstractMarkupTokenMakerTest extends AbstractJFlexTokenMakerTest 
 	}
 
 
+	/**
+	 * Browsers end a script at the first end tag, even if it's in a string.
+	 */
+	@Test
+	void testMarkup_js_endScriptTagInString() {
+		Object[][] strings = {
+			{ "\"foo ", TokenTypes.ERROR_STRING_DOUBLE },
+			{ "\"foo \\", TokenTypes.ERROR_STRING_DOUBLE }, // The '\' doesn't escape the tag
+			{ "\"foo \\\\", TokenTypes.ERROR_STRING_DOUBLE },
+			{ "'foo ", TokenTypes.ERROR_CHAR },
+			{ "'foo \\", TokenTypes.ERROR_CHAR },
+			{ "`foo ", TokenTypes.ERROR_STRING_DOUBLE },
+			{ "`foo \\", TokenTypes.ERROR_STRING_DOUBLE },
+		};
+		for (Object[] string : strings) {
+			for (String name : new String[] { "script", "SCRIPT" }) {
+				assertTokens(getJsPrevTokenType(), string[0] + "</" + name + ">\";", TokenTypes.NULL,
+					string[1], string[0],
+					TokenTypes.MARKUP_TAG_DELIMITER, "</",
+					TokenTypes.MARKUP_TAG_NAME, name,
+					TokenTypes.MARKUP_TAG_DELIMITER, ">",
+					TokenTypes.IDENTIFIER, "\";");
+			}
+		}
+	}
+
+
+	@Test
+	void testMarkup_js_endScriptTagInTemplateLiteralExpression() {
+		assertTokens(getJsPrevTokenType(), "`foo ${a < b</script>", TokenTypes.NULL,
+			TokenTypes.LITERAL_BACKQUOTE, "`foo ",
+			TokenTypes.VARIABLE, "${a < b",
+			TokenTypes.MARKUP_TAG_DELIMITER, "</",
+			TokenTypes.MARKUP_TAG_NAME, "script",
+			TokenTypes.MARKUP_TAG_DELIMITER, ">");
+		assertTokens(getJsPrevTokenType(), "`${a}</script>", TokenTypes.NULL,
+			TokenTypes.LITERAL_BACKQUOTE, "`",
+			TokenTypes.VARIABLE, "${a}",
+			TokenTypes.MARKUP_TAG_DELIMITER, "</",
+			TokenTypes.MARKUP_TAG_NAME, "script",
+			TokenTypes.MARKUP_TAG_DELIMITER, ">");
+	}
+
+
+	@Test
+	void testMarkup_js_endScriptTagEscapedInString() {
+		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, getJsPrevTokenType(),
+			"\"<\\/script>\"", "\"</b> </scripts>\"");
+		assertAllTokensOfType(TokenTypes.LITERAL_CHAR, getJsPrevTokenType(), "'<\\/script>'");
+		assertAllTokensOfType(TokenTypes.LITERAL_BACKQUOTE, getJsPrevTokenType(), "`<\\/script> </b>`");
+	}
+
+
+	/**
+	 * There isn't an empty token before the end tag.
+	 */
+	@Test
+	void testMarkup_js_endScriptTagStartsLine() {
+		int[] prevTokenTypes = {
+			getJsMlcPrevTokenType(), getJsDocCommentPrevTokenType(),
+			getJsValidStringPrevTokenType(), getJsInvalidStringPrevTokenType(),
+			getJsValidCharPrevTokenType(), getJsInvalidCharPrevTokenType(),
+			getJsValidTemplateLiteralPrevTokenType(), getJsInvalidTemplateLiteralPrevTokenType(),
+			createTokenMaker().getLastTokenTypeOnLine(createSegment("`${a"), getJsPrevTokenType()),
+		};
+		for (int prevTokenType : prevTokenTypes) {
+			assertTokens(prevTokenType, "</script>", TokenTypes.NULL,
+				TokenTypes.MARKUP_TAG_DELIMITER, "</",
+				TokenTypes.MARKUP_TAG_NAME, "script",
+				TokenTypes.MARKUP_TAG_DELIMITER, ">");
+			Token first = createTokenMaker().getTokenList(createSegment("</script>"), prevTokenType, 0);
+			Assertions.assertEquals("</", first.getLexeme());
+		}
+	}
+
+
+	/**
+	 * Browsers end CSS at the first end tag, even if it's in a string or comment.
+	 */
+	@Test
+	void testCss_endStyleTagInStringOrComment() {
+		Object[][] openers = {
+			{ "\"foo ", TokenTypes.ERROR_STRING_DOUBLE },
+			{ "\"foo \\", TokenTypes.ERROR_STRING_DOUBLE }, // The '\' doesn't escape the tag
+			{ "'foo ", TokenTypes.ERROR_CHAR },
+			{ "'foo \\", TokenTypes.ERROR_CHAR },
+			{ "/* foo ", TokenTypes.COMMENT_MULTILINE },
+		};
+		for (Object[] opener : openers) {
+			for (int prevTokenType : new int[] { getCssPrevTokenType(), getCssValuePrevTokenType() }) {
+				assertTokens(prevTokenType, opener[0] + "</style>\";", TokenTypes.NULL,
+					opener[1], opener[0],
+					TokenTypes.MARKUP_TAG_DELIMITER, "</",
+					TokenTypes.MARKUP_TAG_NAME, "style",
+					TokenTypes.MARKUP_TAG_DELIMITER, ">",
+					TokenTypes.IDENTIFIER, "\";");
+			}
+		}
+	}
+
+
+	@Test
+	void testCss_endStyleTagStartsLine() {
+		for (String opener : new String[] { "\"foo \\", "'foo \\", "/* foo" }) {
+			int prevTokenType = createTokenMaker().getLastTokenTypeOnLine(
+				createSegment(opener), getCssValuePrevTokenType());
+			assertTokens(prevTokenType, "</style>", TokenTypes.NULL,
+				TokenTypes.MARKUP_TAG_DELIMITER, "</",
+				TokenTypes.MARKUP_TAG_NAME, "style",
+				TokenTypes.MARKUP_TAG_DELIMITER, ">");
+			Token first = createTokenMaker().getTokenList(createSegment("</style>"), prevTokenType, 0);
+			Assertions.assertEquals("</", first.getLexeme());
+		}
+	}
+
+
+	@Test
+	void testCss_endStyleTagEscapedInString() {
+		assertAllTokensOfType(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE, getCssValuePrevTokenType(),
+			"\"<\\/style>\"", "\"</b> </styles>\"");
+	}
+
+
 	@Test
 	void testMarkup_js_eachKeyword() {
 		String origVersion = JavaScriptTokenMaker.getJavaScriptVersion();
