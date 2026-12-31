@@ -1985,6 +1985,71 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "p", "script", "style" })
+	void testJSP_hiddenComment_inTag(String tag) {
+		for (String comment : new String[] { "<%-- don't > \" --%>", "<%--x--%>" }) {
+			for (String space : new String[] { " ", "" }) { // Also right after the tag's name
+				Token token = createTokenMaker().getTokenList(
+					createSegment("<" + tag + space + comment + " a>"), TokenTypes.NULL, 0);
+				token = token.getNextToken().getNextToken();
+				if (!space.isEmpty()) {
+					token = token.getNextToken();
+				}
+				Assertions.assertTrue(token.is(TokenTypes.MARKUP_COMMENT, comment), token.toString());
+				token = token.getNextToken().getNextToken();
+				Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE, "a"), token.toString());
+				token = token.getNextToken();
+				Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_DELIMITER, ">"), token.toString());
+			}
+		}
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = { "p", "script", "style" })
+	void testJSP_hiddenComment_inTag_continuedOnNextLine(String tag) {
+		int state = createTokenMaker().getLastTokenTypeOnLine(
+			createSegment("<" + tag + " <%-- x"), TokenTypes.NULL);
+		state = createTokenMaker().getLastTokenTypeOnLine(createSegment("foo"), state);
+		Token token = createTokenMaker().getTokenList(createSegment("y --%>a"), state, 0);
+		Assertions.assertTrue(token.is(TokenTypes.MARKUP_COMMENT, "y --%>"), token.toString());
+		token = token.getNextToken();
+		Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE, "a"), token.toString());
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = { "p", "script", "style" })
+	void testJSP_hiddenComment_inTagAttribute(String tag) {
+		for (String quote : new String[] { "\"", "'" }) {
+
+			String line = "<" + tag + " a=" + quote + "1 <%-- it's \" --%> 2" + quote + ">";
+			Token token = createTokenMaker().getTokenList(createSegment(line), TokenTypes.NULL, 0);
+			for (int i = 0; i < 5; i++) { // Skip to the attribute's value
+				token = token.getNextToken();
+			}
+
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, quote + "1 "), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_COMMENT, "<%-- it's \" --%>"), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, " 2" + quote), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_DELIMITER, ">"), token.toString());
+
+			int state = createTokenMaker().getLastTokenTypeOnLine(
+				createSegment("<" + tag + " a=" + quote + "<%-- x"), TokenTypes.NULL);
+			token = createTokenMaker().getTokenList(createSegment("--%><%--x--%>y" + quote), state, 0);
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_COMMENT, "--%>"), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_COMMENT, "<%--x--%>"), token.toString());
+			token = token.getNextToken();
+			Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE, "y" + quote), token.toString());
+		}
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = { "p", "script", "style" })
 	void testJSP_expression_inTag(String tag) {
 		Assertions.assertEquals("0:< 0:" + tag + " 0:<%= 3:x 0:%> 0:a 0:>",
 			describeLanguageIndexes(TokenTypes.NULL, "<" + tag + " <%= x %> a>"));
