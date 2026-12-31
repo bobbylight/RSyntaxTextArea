@@ -513,7 +513,7 @@ public class Assembler6502TokenMaker extends AbstractJFlexTokenMaker {
 
   /**
    * This buffer contains the current text to be matched and is the source of the {@link #yytext()}
-   * string.  It isn't allocated here, since {@code yyreset()} points it at the array of the line
+   * string.  It isn't allocated here, since {@link #yyreset} points it at the array of the line
    * being scanned.
    */
   private char zzBuffer[];
@@ -665,42 +665,6 @@ public class Assembler6502TokenMaker extends AbstractJFlexTokenMaker {
 	}
 
 
-	/**
-	 * Refills the input buffer.
-	 *
-	 * @return      <code>true</code> if EOF was reached, otherwise
-	 *              <code>false</code>.
-	 */
-	private boolean zzRefill() {
-		return zzCurrentPos>=s.offset+s.count;
-	}
-
-
-	/**
-	 * Resets the scanner to read from a new input stream.
-	 * Does not close the old reader.
-	 *
-	 * All internal variables are reset, the old input stream
-	 * <b>cannot</b> be reused (internal buffer is discarded and lost).
-	 * Lexical state is set to <tt>YY_INITIAL</tt>.
-	 *
-	 * @param reader   the new input stream
-	 */
-	public final void yyreset(Reader reader) {
-		// 's' has been updated.
-		zzBuffer = s.array;
-		// The buffer is the segment's array, so it's always "full".  zzEndRead
-		// is one past the line's last character.
-		zzStartRead = s.offset;
-		zzEndRead = zzStartRead + s.count;
-		zzCurrentPos = zzMarkedPos = s.offset;
-		zzLexicalState = YYINITIAL;
-		zzReader = reader;
-		zzAtBOL  = true;
-		zzAtEOF  = false;
-	}
-
-
 
 
   /**
@@ -722,6 +686,17 @@ public class Assembler6502TokenMaker extends AbstractJFlexTokenMaker {
   }
 
   /**
+   * Refills the input buffer.  There's never more to read, since {@link #yyreset} makes the
+   * buffer the array that the whole line is in.
+   *
+   * @return whether the end of the line was reached.
+   */
+  private boolean zzRefill() {
+    return zzCurrentPos >= s.offset + s.count;
+  }
+
+
+  /**
    * Closes the input reader.
    *
    * @throws java.io.IOException if the reader could not be closed.
@@ -734,6 +709,26 @@ public class Assembler6502TokenMaker extends AbstractJFlexTokenMaker {
     if (zzReader != null) {
       zzReader.close();
     }
+  }
+
+
+  /**
+   * Resets the scanner to read the line in {@code s}, which must already be set, and the lexical
+   * state to {@code YYINITIAL}.  Does not close the old reader.
+   *
+   * @param reader the new input stream.  Nothing is read from it.
+   */
+  public final void yyreset(java.io.Reader reader) {
+    // The buffer is the segment's array, so it's always "full".  zzEndRead is one past the line's
+    // last character.
+    zzBuffer = s.array;
+    zzStartRead = s.offset;
+    zzEndRead = zzStartRead + s.count;
+    zzCurrentPos = zzMarkedPos = s.offset;
+    zzLexicalState = YYINITIAL;
+    zzReader = reader;
+    zzAtBOL = true;
+    zzAtEOF = false;
   }
 
 

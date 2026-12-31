@@ -111,8 +111,8 @@ def normalizeLineEndings = { String text -> text.replace('\r\n', '\n') }
 /**
  * Removes the buffer helpers JFlex always generates, from a TokenMaker that
  * never calls them.  Only JFlex's stock zzRefill() and buffer allocation use
- * them, and the skeleton leaves both out, since each spec's yyreset() points
- * zzBuffer at the line being scanned.  Specs with general lookahead (/) still
+ * them, and the skeleton replaces both, since its yyreset() points zzBuffer at
+ * the line being scanned.  Specs with general lookahead (/) still
  * call zzMaxBufferLen(), so it's kept there.
  */
 def removeUnusedBufferHelpers = { String text, String fileName ->
