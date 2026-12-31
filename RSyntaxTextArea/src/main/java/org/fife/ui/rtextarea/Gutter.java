@@ -136,6 +136,20 @@ public class Gutter extends JPanel {
 	private boolean armed;
 
 	/**
+	 * Whether line numbers should be shown. This is remembered separately from
+	 * whether they're being shown since there is nothing to show until there
+	 * is a text area.
+	 */
+	private boolean showLineNumbers;
+
+	/**
+	 * Whether the icon row header should be shown. This is remembered
+	 * separately from whether it's being shown since there is nothing to show
+	 * until there is a text area.
+	 */
+	private boolean showIconRowHeader;
+
+	/**
 	 * Listens for events in our text area.
 	 */
 	private transient TextAreaListener listener;
@@ -154,18 +168,10 @@ public class Gutter extends JPanel {
 		lineNumberingStartIndex = 1;
 		lineNumberFormatter = LineNumberList.DEFAULT_LINE_NUMBER_FORMATTER;
 		iconRowHeaderInheritsGutterBackground = false;
+		showLineNumbers = true;
 
+		setLayout(new BorderLayout()); // Must be done before setTextArea()
 		setTextArea(textArea);
-		setLayout(new BorderLayout());
-		if (this.textArea!=null) {
-			// Enable line numbers our first time through if they give us
-			// a text area.
-			setLineNumbersEnabled(true);
-			if (this.textArea instanceof RSyntaxTextArea) {
-				RSyntaxTextArea rsta = (RSyntaxTextArea)this.textArea;
-				setFoldIndicatorEnabled(rsta.isCodeFoldingEnabled());
-			}
-		}
 
 		setBorder(new GutterBorder(0, 0, 0, 1)); // Assume ltr
 
@@ -601,6 +607,28 @@ public class Gutter extends JPanel {
 
 
 	/**
+	 * Adds or removes one of this gutter's child components.
+	 *
+	 * @param child The child component. This may be {@code null} if we haven't
+	 *        been given a text area yet, in which case this does nothing.
+	 * @param constraints The layout constraints for the component.
+	 * @param visible Whether the component should be in this gutter.
+	 */
+	private void setChildVisible(AbstractGutterComponent child,
+								String constraints, boolean visible) {
+		if (child!=null && visible!=(child.getParent()==this)) {
+			if (visible) {
+				add(child, constraints);
+			}
+			else {
+				remove(child);
+			}
+			revalidate();
+		}
+	}
+
+
+	/**
 	 * Sets the color to use to render active line ranges.
 	 *
 	 * @param color The color to use.  If this is null, then the default
@@ -773,15 +801,7 @@ public class Gutter extends JPanel {
 	 * @see #isFoldIndicatorEnabled()
 	 */
 	public void setFoldIndicatorEnabled(boolean enabled) {
-		if (foldIndicator!=null) {
-			if (enabled) {
-				add(foldIndicator, BorderLayout.LINE_END);
-			}
-			else {
-				remove(foldIndicator);
-			}
-			revalidate();
-		}
+		setChildVisible(foldIndicator, BorderLayout.LINE_END, enabled);
 	}
 
 
@@ -872,15 +892,8 @@ public class Gutter extends JPanel {
 	 * @see #isIconRowHeaderEnabled()
 	 */
 	public void setIconRowHeaderEnabled(boolean enabled) {
-		if (iconArea!=null) {
-			if (enabled) {
-				add(iconArea, BorderLayout.LINE_START);
-			}
-			else {
-				remove(iconArea);
-			}
-			revalidate();
-		}
+		showIconRowHeader = enabled;
+		setChildVisible(iconArea, BorderLayout.LINE_START, enabled);
 	}
 
 
@@ -982,15 +995,8 @@ public class Gutter extends JPanel {
 	 * @see #getLineNumbersEnabled()
 	 */
 	public void setLineNumbersEnabled(boolean enabled) {
-		if (lineNumberList!=null) {
-			if (enabled) {
-				add(lineNumberList);
-			}
-			else {
-				remove(lineNumberList);
-			}
-			revalidate();
-		}
+		showLineNumbers = enabled;
+		setChildVisible(lineNumberList, BorderLayout.CENTER, enabled);
 	}
 
 
@@ -1029,7 +1035,9 @@ public class Gutter extends JPanel {
 
 	/**
 	 * Sets the text area being displayed.  This will clear any tracking
-	 * icons currently displayed.<p>
+	 * icons currently displayed.  If this is a different text area, the fold
+	 * indicator is shown or hidden to match whether it has code folding
+	 * enabled.<p>
 	 *
 	 * Most clients do not need to call this method directly. This is
 	 * usually handled by `RTextScrollPane` directly.
@@ -1077,6 +1085,13 @@ public class Gutter extends JPanel {
 			}
 
 			listener.install(textArea);
+
+			setLineNumbersEnabled(showLineNumbers);
+			setIconRowHeaderEnabled(showIconRowHeader);
+			if (textArea!=this.textArea) {
+				setFoldIndicatorEnabled(textArea instanceof RSyntaxTextArea &&
+					((RSyntaxTextArea)textArea).isCodeFoldingEnabled());
+			}
 
 		}
 
