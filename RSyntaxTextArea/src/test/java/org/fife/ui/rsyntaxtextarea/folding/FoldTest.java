@@ -106,6 +106,26 @@ class FoldTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testGetEndLine_unclosedFold_tracksLastLine() throws BadLocationException {
+
+		RSyntaxTextArea textArea = createTextArea("\n\n{\n  a;\n  b;");
+		Fold fold = new Fold(FoldType.CODE, textArea, 2);
+		Assertions.assertEquals(4, fold.getEndLine());
+		Assertions.assertEquals(2, fold.getLineCount());
+
+		textArea.insert("\n\n\n\n\n", 0);
+		Assertions.assertEquals(7, fold.getStartLine());
+		Assertions.assertEquals(9, fold.getEndLine());
+		Assertions.assertEquals(2, fold.getLineCount());
+
+		textArea.replaceRange(null, 0, 6);
+		Assertions.assertEquals(1, fold.getStartLine());
+		Assertions.assertEquals(3, fold.getEndLine());
+		Assertions.assertEquals(2, fold.getLineCount());
+	}
+
+
+	@Test
 	void testGetHasChildFolds() throws BadLocationException {
 
 		RSyntaxTextArea textArea = createTextArea();

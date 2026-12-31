@@ -6,11 +6,13 @@ package org.fife.ui.rsyntaxtextarea;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
+import java.time.Duration;
 import javax.swing.*;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Position;
 
 import org.fife.ui.SwingRunnerExtension;
+import org.fife.ui.rsyntaxtextarea.folding.FoldManager;
 import org.fife.ui.rtextarea.SearchContext;
 import org.fife.ui.rtextarea.SearchEngine;
 import org.fife.ui.rtextarea.SmartHighlightPainter;
@@ -792,5 +794,37 @@ class SyntaxViewTest extends AbstractRSyntaxTextAreaTest {
 		Assertions.assertTrue(countPixels(paintToImage(textArea), HIGHLIGHT) > 0);
 		textArea.setBracketMatchingEnabled(false);
 		Assertions.assertEquals(0, countPixels(paintToImage(textArea), HIGHLIGHT));
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaint_issue346_linesInsertedAboveCollapsedUnclosedFold(boolean wrap) {
+
+		// The last block in a Python file has no end
+		String code = "import os\n\ndef first():\n\ta = 1\n\ndef last():\n\tx = 1\n\ty = 2\n";
+		RSyntaxTextArea textArea = createTextArea(SyntaxConstants.SYNTAX_STYLE_PYTHON, code);
+		textArea.setLineWrap(wrap);
+		textArea.setBounds(0, 0, 300, 600);
+		FoldManager fm = textArea.getFoldManager();
+		Assertions.assertEquals(2, fm.getFoldCount());
+		fm.getFold(0).setCollapsed(true);
+		fm.getFold(1).setCollapsed(true);
+		paintToImage(textArea);
+
+		textArea.insert("\n".repeat(10), code.indexOf("\ndef first"));
+
+		// Painting before folds are re-parsed used to repeat lines, or never
+		// finish if word wrap was enabled
+		BufferedImage beforeReparse = Assertions.assertTimeoutPreemptively(
+			Duration.ofSeconds(10), () -> paintToImage(textArea));
+		fm.reparse();
+		BufferedImage afterReparse = paintToImage(textArea);
+		for (int y = 0; y < afterReparse.getHeight(); y++) {
+			for (int x = 0; x < afterReparse.getWidth(); x++) {
+				Assertions.assertEquals(afterReparse.getRGB(x, y), beforeReparse.getRGB(x, y),
+					"Different color at " + x + "," + y);
+			}
+		}
 	}
 }

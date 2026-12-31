@@ -273,7 +273,8 @@ public class Fold implements Comparable<Fold> {
 	 */
 	public int getEndLine() {
 		int endOffs = getEndOffset();
-		if (lastEndOffs==endOffs) {
+		// An unclosed fold's end offset never changes, but the last line does
+		if (this.endOffs!=null && lastEndOffs==endOffs) {
 			return cachedEndLine;
 		}
 		lastEndOffs = endOffs;
