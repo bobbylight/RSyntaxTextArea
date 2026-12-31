@@ -108,11 +108,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 	static final int INTERNAL_ATTR_SINGLE_QUOTE_STYLE = -9;
 
 	/**
-	 * Token type specifying we're in a JSP hidden comment ("<%-- ... --%>").
-	 */
-	static final int INTERNAL_IN_HIDDEN_COMMENT		= -10;
-
-	/**
 	 * Token type specifying we're in a JSP directive (either include, page
 	 * or taglib).
 	 */
@@ -225,12 +220,18 @@ import org.fife.ui.rsyntaxtextarea.*;
 	 */
 	static final int INTERNAL_IN_JAVA_MLC			= -(6<<11);
 
+	/**
+	 * Token type specifying we're in a JSP hidden comment ("<%-- ... --%>").
+	 * The state to return to is embedded in the actual end token type.
+	 */
+	static final int INTERNAL_IN_HIDDEN_COMMENT		= -(9<<11);
+
 %include shared/css-code.inc
 
 %include shared/js-code.inc
 
 	/**
-	 * The state JSP was started in (YYINITIAL, INTERNAL_IN_JS, etc.).
+	 * The state JSP code or a JSP comment was started in (YYINITIAL, INTAG, etc.).
 	 */
 	private int jspInState;
 
@@ -479,9 +480,6 @@ import org.fife.ui.rsyntaxtextarea.*;
 			case INTERNAL_ATTR_SINGLE_QUOTE_STYLE:
 				state = INATTR_SINGLE_STYLE;
 				break;
-			case INTERNAL_IN_HIDDEN_COMMENT:
-				state = HIDDEN_COMMENT;
-				break;
 			case INTERNAL_IN_JSP_DIRECTIVE:
 				state = JSP_DIRECTIVE;
 				break;
@@ -541,7 +539,8 @@ import org.fife.ui.rsyntaxtextarea.*;
 				break;
 			default:
 				if (initialTokenType<-1024) {
-					// INTERNAL_IN_JAVAxxx - jspInState - (jspInLangIndex<<16) or
+					// INTERNAL_IN_JAVAxxx - jspInState - (jspInLangIndex<<16),
+					// INTERNAL_IN_HIDDEN_COMMENT - jspInState or
 					// INTERNAL_IN_CSSxxx - cssPrevState
 					int main = -(-initialTokenType & 0x0000ff00);
 					switch (main) {
@@ -570,6 +569,10 @@ import org.fife.ui.rsyntaxtextarea.*;
 							languageIndex = LANG_INDEX_JAVA;
 							jspInState = -initialTokenType&0xff;
 							jspInLangIndex = (-initialTokenType&0x00ff0000)>>16;
+							break;
+						case INTERNAL_IN_HIDDEN_COMMENT:
+							state = HIDDEN_COMMENT;
+							jspInState = -initialTokenType&0xff;
 							break;
 						case INTERNAL_CSS_STRING:
 							state = CSS_STRING;
@@ -756,7 +759,7 @@ InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"val
 %%
 
 <YYINITIAL> {
-	"<%--"					{ start = zzMarkedPos-4; yybegin(HIDDEN_COMMENT); }
+	"<%--"					{ start = zzMarkedPos-4; jspInState = zzLexicalState; yybegin(HIDDEN_COMMENT); }
 	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	"<%@"                         { addToken(TokenTypes.MARKUP_TAG_DELIMITER); yybegin(JSP_DIRECTIVE); }
 }
@@ -765,18 +768,20 @@ InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"val
 	[^hwf\n\-]+				{}
 	{URL}					{ int temp=zzStartRead; addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addHyperlinkToken(temp,zzMarkedPos-1, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos; }
 	[hwf]					{}
-	"--%>"					{ yybegin(YYINITIAL); addToken(start,zzStartRead+3, TokenTypes.MARKUP_COMMENT); }
+	"--%>"					{ yybegin(jspInState); addToken(start,zzStartRead+3, TokenTypes.MARKUP_COMMENT); start = zzMarkedPos; }
 	"-"						{}
-	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_HIDDEN_COMMENT); return firstToken; }
+	<<EOF>>					{ addToken(start,zzStartRead-1, TokenTypes.MARKUP_COMMENT); addEndToken(INTERNAL_IN_HIDDEN_COMMENT - jspInState); return firstToken; }
 }
 
-// Java code in tags; html-rules.inc has the rules for the tags themselves
+// Java code and JSP comments in tags; html-rules.inc has the rules for the tags themselves
 <INTAG, INTAG_SCRIPT, INTAG_STYLE> {
+	"<%--"					{ start = zzMarkedPos-4; jspInState = zzLexicalState; yybegin(HIDDEN_COMMENT); }
 	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 	"<"						{ /* Needed as InTagIdentifier may not match it */ addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
 }
 
 <INATTR_DOUBLE, INATTR_SINGLE, INATTR_DOUBLE_SCRIPT, INATTR_SINGLE_SCRIPT, INATTR_DOUBLE_STYLE, INATTR_SINGLE_STYLE> {
+	"<%--"					{ if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); start = zzMarkedPos-4; jspInState = zzLexicalState; yybegin(HIDDEN_COMMENT); }
 	{JspStart}				{ int temp=zzStartRead; if (zzStartRead>start) addToken(start,zzStartRead-1, TokenTypes.MARKUP_TAG_ATTRIBUTE_VALUE); addToken(temp, zzMarkedPos-1, TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
 }
 
