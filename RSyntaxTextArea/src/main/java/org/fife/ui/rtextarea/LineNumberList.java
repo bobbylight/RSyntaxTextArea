@@ -17,6 +17,7 @@ import java.awt.event.MouseEvent;
 import java.beans.PropertyChangeEvent;
 import java.beans.PropertyChangeListener;
 import java.util.Map;
+import javax.swing.SwingUtilities;
 import javax.swing.event.CaretEvent;
 import javax.swing.event.CaretListener;
 import javax.swing.event.DocumentEvent;
@@ -358,6 +359,11 @@ public class LineNumberList extends AbstractGutterComponent
 		//System.out.println("LineNumberList repainting: " + visibleRect);
 		if (visibleRect==null) {
 			return;
+		}
+
+		// Don't highlight the old current line's number
+		if (l != null && !textArea.isWrappedViewOutOfDate()) {
+			l.runPendingUpdate();
 		}
 
 		Color bg = getBackground();
@@ -778,6 +784,7 @@ public class LineNumberList extends AbstractGutterComponent
 	private final class Listener implements CaretListener, PropertyChangeListener {
 
 		private boolean installed;
+		private boolean updatePending;
 
 		@Override
 		public void caretUpdate(CaretEvent e) {
@@ -801,19 +808,12 @@ public class LineNumberList extends AbstractGutterComponent
 					currentLine = line;
 				}
 			}
-			else { // lineWrap enabled; must check actual y position of caret
-				try {
-					int y = textArea.yForLineContaining(dot);
-					int line = textArea.getDocument().
-							getDefaultRootElement().getElementIndex(dot);
-					if (y!=lastY || currentLine!=line) {
-						lastY = y;
-						currentLine = line;
-						repaint(); // *Could* be optimized...
-					}
-				} catch (BadLocationException ble) {
-					ble.printStackTrace();
-				}
+			else if (!textArea.isWrappedViewOutOfDate()) {
+				updateCurrentLineWrapped();
+			}
+			else if (!updatePending) {
+				updatePending = true;
+				SwingUtilities.invokeLater(this::runPendingUpdate);
 			}
 
 		}
@@ -841,12 +841,40 @@ public class LineNumberList extends AbstractGutterComponent
 
 		}
 
+		private void runPendingUpdate() {
+			if (updatePending) {
+				updateCurrentLineWrapped();
+			}
+		}
+
 		public void uninstall(RTextArea textArea) {
 			if (installed) {
 				//System.out.println("Uninstalling");
+				updatePending = false;
 				textArea.removeCaretListener(this);
 				textArea.removePropertyChangeListener(this);
 				installed = false;
+			}
+		}
+
+		/**
+		 * Updates the current line when word wrap is enabled, in which case
+		 * the actual y-coordinate of the caret must be checked.
+		 */
+		private void updateCurrentLineWrapped() {
+			updatePending = false;
+			try {
+				int dot = textArea.getCaretPosition();
+				int y = textArea.yForLineContaining(dot);
+				int line = textArea.getDocument().
+						getDefaultRootElement().getElementIndex(dot);
+				if (y!=lastY || currentLine!=line) {
+					lastY = y;
+					currentLine = line;
+					repaint(); // *Could* be optimized...
+				}
+			} catch (BadLocationException ble) {
+				ble.printStackTrace();
 			}
 		}
 
