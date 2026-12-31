@@ -144,41 +144,6 @@ import org.fife.ui.rsyntaxtextarea.TokenTypes;
 	}
 
 
-	/**
-	 * Resets the scanner to read from a new input stream.
-	 * Does not close the old reader.
-	 *
-	 * All internal variables are reset, the old input stream
-	 * <b>cannot</b> be reused (internal buffer is discarded and lost).
-	 * Lexical state is set to <tt>YY_INITIAL</tt>.
-	 *
-	 * @param reader   the new input stream
-	 */
-	public final void yyreset(Reader reader) {
-		// 's' has been updated.
-		zzBuffer = s.array;
-		// The buffer is the segment's array, so it's always "full".  zzEndRead
-		// is one past the line's last character.
-		zzStartRead = s.offset;
-		zzEndRead = zzStartRead + s.count;
-		zzCurrentPos = zzMarkedPos = s.offset;
-		zzLexicalState = YYINITIAL;
-		zzReader = reader;
-		zzAtEOF  = false;
-	}
-
-
-	/**
-	 * Refills the input buffer.
-	 *
-	 * @return      <code>true</code> if EOF was reached, otherwise
-	 *              <code>false</code>.
-	 */
-	private boolean zzRefill() {
-		return zzCurrentPos>=s.offset+s.count;
-	}
-
-
 %}
 
 /* This part is taken from http://www.python.org/doc/2.2.3/ref/grammar.txt */
