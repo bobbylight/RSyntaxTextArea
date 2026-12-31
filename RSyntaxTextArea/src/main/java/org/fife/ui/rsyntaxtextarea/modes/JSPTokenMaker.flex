@@ -690,7 +690,8 @@ import org.fife.ui.rsyntaxtextarea.*;
 // HTML-specific stuff.
 Whitespace					= ([ \t\f]+)
 Identifier					= ([^ \t\n<&]+)
-InTagIdentifier				= ([^ \t\n\"\'/=>]+)
+// Stops before "<%", which starts Java code
+InTagIdentifier				= (([^ \t\n\"\'/=><]|"<"[^ \t\n\"\'/=><%])+)
 %include shared/html-definitions.inc
 UnclosedStringLiteral		= ([\"][^\"]*)
 StringLiteral				= ({UnclosedStringLiteral}[\"])
@@ -807,6 +808,7 @@ InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"val
 // Java code in tags; html-rules.inc has the rules for the tags themselves
 <INTAG, INTAG_SCRIPT, INTAG_STYLE> {
 	{JspStart}				{ addToken(TokenTypes.MARKUP_TAG_DELIMITER); jspInState = zzLexicalState; yybegin(JAVA_EXPRESSION, LANG_INDEX_JAVA); }
+	"<"						{ /* Needed as InTagIdentifier may not match it */ addToken(TokenTypes.MARKUP_TAG_ATTRIBUTE); }
 }
 
 <INATTR_DOUBLE, INATTR_SINGLE, INATTR_DOUBLE_SCRIPT, INATTR_SINGLE_SCRIPT, INATTR_DOUBLE_STYLE, INATTR_SINGLE_STYLE> {
@@ -1324,7 +1326,7 @@ InlineTag					= ("code"|"docRoot"|"inheritDoc"|"link"|"linkplain"|"literal"|"val
 	"="						{ addToken(TokenTypes.OPERATOR); }
 	"%>"						{ yybegin(YYINITIAL); addToken(TokenTypes.MARKUP_TAG_DELIMITER); }
 	"%"						{ addToken(TokenTypes.IDENTIFIER); }
-	">"						{ addToken(TokenTypes.IDENTIFIER); /* Needed as InTagIdentifier ignores it. */ }
+	[<>]						{ addToken(TokenTypes.IDENTIFIER); /* Needed as InTagIdentifier may not match them. */ }
 	{UnclosedStringLiteral}		{ addToken(TokenTypes.ERROR_STRING_DOUBLE); }
 	{StringLiteral}			{ addToken(TokenTypes.LITERAL_STRING_DOUBLE_QUOTE); }
 	{UnclosedCharLiteral}		{ addToken(TokenTypes.ERROR_CHAR); }

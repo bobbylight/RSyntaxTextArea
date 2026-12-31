@@ -1993,6 +1993,56 @@ class JSPTokenMakerTest extends AbstractMarkupTokenMakerTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "p", "script", "style" })
+	void testJSP_scriptlet_inTag_noSpaceAfterStart(String tag) {
+		Assertions.assertEquals("0:< 0:" + tag + " 0:<% 3:x 0:%> 0:a 0:>",
+			describeLanguageIndexes(TokenTypes.NULL, "<" + tag + " <%x %> a>"));
+		Assertions.assertEquals("0:< 0:" + tag + " 0:<%! 3:x 0:%> 0:a 0:>",
+			describeLanguageIndexes(TokenTypes.NULL, "<" + tag + " <%!x%> a>"));
+	}
+
+
+	@Test
+	void testJSP_scriptlet_inTag_aroundAttribute() {
+		Assertions.assertEquals(
+			"0:< 0:option 0:<% 3:if 3:( 3:x 3:) 3:{ 0:%> 0:selected 0:<% 3:} 0:%> 0:> 0:y",
+			describeLanguageIndexes(TokenTypes.NULL, "<option <%if (x) {%>selected<%}%>>y"));
+	}
+
+
+	@Test
+	void testJSP_scriptlet_inTag_rightAfterTagName() {
+		for (String tag : new String[] { "option", "my-tag" }) {
+			Assertions.assertEquals("0:< 0:" + tag + " 0:<% 3:x 0:%> 0:>",
+				describeLanguageIndexes(TokenTypes.NULL, "<" + tag + "<%x%>>"));
+		}
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = { "p", "script", "style" })
+	void testHtml_inTag_lessThanWithoutJava(String tag) {
+
+		Assertions.assertEquals("0:< 0:" + tag + " 0:a<b 0:c 0:< 0:= 0:< 0:< 0:<% 3:x 0:%> 0:>",
+			describeLanguageIndexes(TokenTypes.NULL, "<" + tag + " a<b c< = <<<%x%>>"));
+
+		Token token = createTokenMaker().getTokenList(createSegment("<" + tag + " <"), TokenTypes.NULL, 0);
+		token = token.getNextToken().getNextToken().getNextToken();
+		Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_ATTRIBUTE, "<"), token.toString());
+	}
+
+
+	@Test
+	void testJSP_jspDirective_lessThan() {
+		Token token = createTokenMaker().getTokenList(createSegment("<%@ < %>"), TokenTypes.NULL, 0);
+		token = token.getNextToken().getNextToken();
+		Assertions.assertTrue(token.is(TokenTypes.IDENTIFIER, "<"), token.toString());
+		token = token.getNextToken().getNextToken();
+		Assertions.assertTrue(token.is(TokenTypes.MARKUP_TAG_DELIMITER, "%>"), token.toString());
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = { "p", "script", "style" })
 	void testJSP_expression_inTagAttribute(String tag) {
 		for (String quote : new String[] { "\"", "'" }) {
 
