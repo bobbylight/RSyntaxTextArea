@@ -8,6 +8,7 @@ import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.event.InputEvent;
 import java.awt.event.MouseEvent;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.beans.PropertyChangeEvent;
 import java.io.ByteArrayInputStream;
@@ -1103,6 +1104,57 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testGraphicsConfigurationChange_scaleChanged_refreshesFontMetrics() {
+		ScalableTextArea textArea = new ScalableTextArea();
+		textArea.moveToScreen(1);
+		textArea.addNotify();
+		textArea.onGraphicsChange();
+		Assertions.assertEquals(1, textArea.getFontMetricsScale(), 0.001);
+
+		textArea.moveToScreen(1.25);
+		Assertions.assertEquals(1.25, textArea.getFontMetricsScale(), 0.001);
+
+		textArea.moveToScreen(1);
+		Assertions.assertEquals(1, textArea.getFontMetricsScale(), 0.001);
+	}
+
+
+	@Test
+	void testGraphicsConfigurationChange_sameScale_fontMetricsNotRefreshed() {
+		ScalableTextArea textArea = new ScalableTextArea();
+		textArea.moveToScreen(1.25);
+		textArea.addNotify();
+		textArea.onGraphicsChange();
+		FontMetrics before = textArea.getFontMetricsForTokenType(TokenTypes.IDENTIFIER);
+		int graphicsCount = textArea.graphicsCount;
+
+		textArea.moveToScreen(1.25);
+		textArea.leaveScreen();
+		textArea.moveToScreen(1.25);
+
+		Assertions.assertEquals(graphicsCount, textArea.graphicsCount);
+		Assertions.assertSame(before, textArea.getFontMetricsForTokenType(TokenTypes.IDENTIFIER));
+	}
+
+
+	@Test
+	void testGraphicsConfigurationChange_notDisplayable_fontMetricsRefreshedWhenPainted() {
+		ScalableTextArea textArea = new ScalableTextArea();
+		textArea.moveToScreen(1);
+		textArea.paintComponent(textArea.getGraphics());
+		Assertions.assertEquals(1, textArea.getFontMetricsScale(), 0.001);
+
+		// Moved to a window on another screen
+		textArea.leaveScreen();
+		textArea.moveToScreen(1.25);
+		Assertions.assertEquals(1, textArea.getFontMetricsScale(), 0.001);
+
+		textArea.paintComponent(textArea.getGraphics());
+		Assertions.assertEquals(1.25, textArea.getFontMetricsScale(), 0.001);
+	}
+
+
+	@Test
 	void testUseFocusableTips() {
 		RSyntaxTextArea textArea = new RSyntaxTextArea();
 		Assertions.assertTrue(textArea.getUseFocusableTips());
@@ -1137,6 +1189,55 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		Assertions.assertFalse(textArea.isWhitespaceVisible());
 		textArea.setWhitespaceVisible(true);
 		Assertions.assertTrue(textArea.isWhitespaceVisible());
+	}
+
+
+	/**
+	 * A text area that can simulate being moved between screens with
+	 * different scales.
+	 */
+	private static final class ScalableTextArea extends RSyntaxTextArea {
+
+		private GraphicsConfiguration screen;
+		private double scale = 1;
+		private int graphicsCount;
+
+		ScalableTextArea() {
+			super("int foo;");
+			setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVA);
+			setBounds(0, 0, 80, 80);
+		}
+
+		double getFontMetricsScale() {
+			return getFontMetricsForTokenType(TokenTypes.IDENTIFIER).
+				getFontRenderContext().getTransform().getScaleX();
+		}
+
+		@Override
+		public Graphics getGraphics() {
+			graphicsCount++;
+			Graphics2D g = new BufferedImage(80, 80, BufferedImage.TYPE_INT_ARGB).createGraphics();
+			g.setClip(0, 0, 80, 80);
+			g.scale(scale, scale);
+			return g;
+		}
+
+		void leaveScreen() {
+			setScreen(null);
+		}
+
+		void moveToScreen(double scale) {
+			this.scale = scale;
+			GraphicsConfiguration gc = Mockito.mock(GraphicsConfiguration.class);
+			Mockito.when(gc.getDefaultTransform()).thenReturn(AffineTransform.getScaleInstance(scale, scale));
+			setScreen(gc);
+		}
+
+		private void setScreen(GraphicsConfiguration newScreen) {
+			GraphicsConfiguration old = screen;
+			screen = newScreen;
+			firePropertyChange("graphicsConfiguration", old, newScreen);
+		}
 	}
 
 }
