@@ -2205,8 +2205,13 @@ public class RSyntaxTextArea extends RTextArea implements SyntaxConstants {
 		// WebLaF).  So unfortunately it's safest to do this here, with a flag
 		// to only allow it to happen once.
 		if (metricsNeverRefreshed) {
-			refreshFontMetrics(getGraphics2D(getGraphics()));
-			metricsNeverRefreshed = false;
+			// We have no graphics context of our own if we're being painted
+			// off-screen (e.g. to an image) without ever being displayed.
+			Graphics own = getGraphics();
+			refreshFontMetrics(getGraphics2D(own != null ? own : g));
+			// Font and scheme changes don't refresh metrics while we aren't
+			// displayable, so keep refreshing until we have our own graphics.
+			metricsNeverRefreshed = own == null;
 		}
 
 		super.paintComponent(getGraphics2D(g));

@@ -30,6 +30,8 @@ import org.fife.ui.rsyntaxtextarea.parser.ParseResult;
 import org.fife.ui.rsyntaxtextarea.parser.Parser;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mockito;
 import static org.mockito.Mockito.times;
@@ -898,6 +900,37 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 		Graphics g = createTestGraphics();
 
 		textArea.paintComponent(g);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(booleans = { false, true })
+	void testPaintComponent_notDisplayable(boolean lineWrap) {
+
+		// Not createTextArea(), since it always has its own graphics context
+		RSyntaxTextArea textArea = new RSyntaxTextArea("public class Foo {}");
+		textArea.setSyntaxEditingStyle(SyntaxConstants.SYNTAX_STYLE_JAVA);
+		textArea.setLineWrap(lineWrap);
+		textArea.setSize(80, 80);
+		Assertions.assertNull(textArea.getGraphics());
+
+		Assertions.assertDoesNotThrow(() -> textArea.paint(createTestGraphics()));
+	}
+
+
+	@Test
+	void testPaintComponent_notDisplayable_fontChangedBetweenPaints() {
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea("public class Foo {}");
+		textArea.setSize(80, 80);
+
+		for (float size : new float[] { 30f, 20f }) {
+			Font font = textArea.getFont().deriveFont(size);
+			textArea.setFont(font);
+			textArea.paint(createTestGraphics());
+			Assertions.assertEquals(font,
+				textArea.getFontMetricsForTokenType(TokenTypes.IDENTIFIER).getFont());
+		}
 	}
 
 
