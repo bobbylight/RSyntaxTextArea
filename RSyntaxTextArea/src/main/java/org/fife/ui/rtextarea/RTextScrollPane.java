@@ -8,6 +8,8 @@ import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Font;
+import java.awt.event.ContainerEvent;
+import java.awt.event.ContainerListener;
 import java.util.Arrays;
 import java.util.Stack;
 import javax.swing.JScrollPane;
@@ -130,6 +132,20 @@ public class RTextScrollPane extends JScrollPane {
 		gutter.setLineNumberColor(lineNumberColor);
 		setLineNumbersEnabled(lineNumbers);
 
+		// The gutter's contents can change without going through us, e.g. when
+		// code folding is toggled in the text area.
+		gutter.addContainerListener(new ContainerListener() {
+			@Override
+			public void componentAdded(ContainerEvent e) {
+				checkGutterVisibility();
+			}
+			@Override
+			public void componentRemoved(ContainerEvent e) {
+				checkGutterVisibility();
+			}
+		});
+		checkGutterVisibility();
+
 		// Set miscellaneous properties.
 		setVerticalScrollBarPolicy(VERTICAL_SCROLLBAR_ALWAYS);
 		setHorizontalScrollBarPolicy(HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -221,7 +237,6 @@ public class RTextScrollPane extends JScrollPane {
 	 */
 	public void setFoldIndicatorEnabled(boolean enabled) {
 		gutter.setFoldIndicatorEnabled(enabled);
-		checkGutterVisibility();
 	}
 
 
@@ -234,7 +249,6 @@ public class RTextScrollPane extends JScrollPane {
 	 */
 	public void setIconRowHeaderEnabled(boolean enabled) {
 		gutter.setIconRowHeaderEnabled(enabled);
-		checkGutterVisibility();
 	}
 
 
@@ -246,12 +260,14 @@ public class RTextScrollPane extends JScrollPane {
 	 */
 	public void setLineNumbersEnabled(boolean enabled) {
 		gutter.setLineNumbersEnabled(enabled);
-		checkGutterVisibility();
 	}
 
 
 	/**
-	 * Sets the view for this scroll pane.  This must be an {@link RTextArea}.
+	 * Sets the view for this scroll pane.  This must be an {@link RTextArea}
+	 * or a component containing one.  If this changes the text area being
+	 * displayed, the fold indicator is shown or hidden to match whether the new
+	 * text area has code folding enabled.
 	 *
 	 * @param view The new view.
 	 * @see #getTextArea()
