@@ -245,10 +245,7 @@ public class SyntaxScheme implements Cloneable, TokenTypes {
 
 
 	/**
-	 * Loads a syntax scheme from an input stream.<p>
-	 *
-	 * Consider using the {@link Theme} class for saving and loading RSTA
-	 * styles rather than using this API.
+	 * Loads a syntax scheme from an input stream.
 	 *
 	 * @param baseFont The font to use as the "base" for the syntax scheme.
 	 *        If this is <code>null</code>, a default monospaced font is used.
@@ -256,7 +253,10 @@ public class SyntaxScheme implements Cloneable, TokenTypes {
 	 *        stream when they are done.
 	 * @return The syntax scheme.
 	 * @throws IOException If an IO error occurs.
+	 * @deprecated Use {@link Theme#load(InputStream, Font)} instead.  This will be
+	 *             removed in 5.0.
 	 */
+	@Deprecated(since = "4.3.0")
 	public static SyntaxScheme load(Font baseFont, InputStream in)
 									throws IOException {
 		if (baseFont==null) {
@@ -269,15 +269,15 @@ public class SyntaxScheme implements Cloneable, TokenTypes {
 	/**
 	 * Loads a syntax highlighting color scheme from a string created from
 	 * <code>toCommaSeparatedString</code>.  This method is useful for saving
-	 * and restoring color schemes.<p>
-	 *
-	 * Consider using the {@link Theme} class for saving and loading RSTA
-	 * styles rather than using this API.
+	 * and restoring color schemes.
 	 *
 	 * @param string A string generated from {@link #toCommaSeparatedString()}.
 	 * @return A color scheme.
 	 * @see #toCommaSeparatedString()
+	 * @deprecated Use {@link Theme#load(InputStream)} instead.  This will be
+	 *             removed in 5.0.
 	 */
+	@Deprecated(since = "4.3.0")
 	public static SyntaxScheme loadFromString(String string) {
 		return loadFromString(string, DEFAULT_NUM_TOKEN_TYPES);
 	}
@@ -286,10 +286,7 @@ public class SyntaxScheme implements Cloneable, TokenTypes {
 	/**
 	 * Loads a syntax highlighting color scheme from a string created from
 	 * <code>toCommaSeparatedString</code>.  This method is useful for saving
-	 * and restoring color schemes.<p>
-	 *
-	 * Consider using the {@link Theme} class for saving and loading RSTA
-	 * styles rather than using this API.
+	 * and restoring color schemes.
 	 *
 	 * @param string A string generated from {@link #toCommaSeparatedString()}.
 	 * @param tokenTypeCount The number of token types saved in this string.
@@ -300,7 +297,10 @@ public class SyntaxScheme implements Cloneable, TokenTypes {
 	 * @return A color scheme.
 	 * @see #loadFromString(String)
 	 * @see #toCommaSeparatedString()
+	 * @deprecated Use {@link Theme#load(InputStream)} instead.  This will be
+	 *             removed in 5.0.
 	 */
+	@Deprecated(since = "4.3.0")
 	public static SyntaxScheme loadFromString(String string,
 			int tokenTypeCount) {
 
@@ -567,7 +567,10 @@ public class SyntaxScheme implements Cloneable, TokenTypes {
 	 *
 	 * @return A string representing the rgb values of the colors.
 	 * @see #loadFromString(String)
+	 * @deprecated Use {@link Theme#save(java.io.OutputStream)} instead.  This will be
+	 *             removed in 5.0.
 	 */
+	@Deprecated(since = "4.3.0")
 	public String toCommaSeparatedString() {
 
 		StringBuilder sb = new StringBuilder(VERSION);
