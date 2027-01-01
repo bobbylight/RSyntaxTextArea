@@ -26,6 +26,7 @@ import javax.swing.plaf.TextUI;
 import javax.swing.text.AbstractDocument;
 import javax.swing.text.BadLocationException;
 import javax.swing.text.Caret;
+import javax.swing.text.View;
 
 import org.fife.util.SwingUtils;
 
@@ -61,6 +62,7 @@ public abstract class RTextAreaBase extends JTextArea {
 	private boolean fadeCurrentLineHighlight;	// "Fade effect" for current line highlight.
 	private boolean roundedSelectionEdges;
 	private int previousCaretY;
+	private boolean currentLineHighlightUpdatePending;
 	int currentCaretY;							// Used to know when to highlight current line.
 
 	private BackgroundPainterStrategy backgroundPainter;	// Paints the background.
@@ -675,6 +677,28 @@ public abstract class RTextAreaBase extends JTextArea {
 
 
 	/**
+	 * Returns whether word wrap is enabled and the view hasn't yet processed
+	 * lines being added to or removed from the document.  Until it does, it
+	 * can't be used to get the location of text.  This is only possible while
+	 * document listeners are being notified, such as when the caret moves
+	 * because of the change.  Swing doesn't guarantee that the view is
+	 * notified before the caret.  For example, it's notified after the caret
+	 * once the caret has been replaced, which Swing itself does temporarily
+	 * for dead keys and input methods.
+	 *
+	 * @return Whether the view is out of date.
+	 */
+	boolean isWrappedViewOutOfDate() {
+		TextUI ui = getUI();
+		if (ui == null || !getLineWrap()) {
+			return false; // When not wrapping, lines are located via the document
+		}
+		View view = ui.getRootView(this).getView(0);
+		return view != null && view.getViewCount() != view.getElement().getElementCount();
+	}
+
+
+	/**
 	 * Returns whether the margin line is being painted.
 	 *
 	 * @return Whether the margin line is being painted.
@@ -704,6 +728,11 @@ public abstract class RTextAreaBase extends JTextArea {
 	@Override
 	protected void paintComponent(Graphics g) {
 
+		// Don't paint the highlight in its old location
+		if (!isWrappedViewOutOfDate()) {
+			runPendingCurrentLineHighlightUpdate();
+		}
+
 		backgroundPainter.paint(g, getVisibleRect());
 
 		// Paint the main part of the text area.
@@ -722,9 +751,30 @@ public abstract class RTextAreaBase extends JTextArea {
 
 
 	/**
-	 * Updates the current line highlight location.
+	 * Updates the current line highlight location.  If the view isn't yet able
+	 * to locate the caret, this is done as soon as it can.
 	 */
 	protected void possiblyUpdateCurrentLineHighlightLocation() {
+		if (!isWrappedViewOutOfDate()) {
+			updateCurrentLineHighlightLocation();
+		}
+		else if (!currentLineHighlightUpdatePending) {
+			currentLineHighlightUpdatePending = true;
+			SwingUtilities.invokeLater(this::runPendingCurrentLineHighlightUpdate);
+		}
+	}
+
+
+	private void runPendingCurrentLineHighlightUpdate() {
+		if (currentLineHighlightUpdatePending) {
+			updateCurrentLineHighlightLocation();
+		}
+	}
+
+
+	private void updateCurrentLineHighlightLocation() {
+
+		currentLineHighlightUpdatePending = false;
 
 		int width = getWidth();
 		int lineHeight = getLineHeight();
