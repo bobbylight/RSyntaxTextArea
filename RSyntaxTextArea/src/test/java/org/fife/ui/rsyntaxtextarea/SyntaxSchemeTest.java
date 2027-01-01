@@ -7,6 +7,7 @@ package org.fife.ui.rsyntaxtextarea;
 import java.awt.*;
 import java.awt.font.TextAttribute;
 import java.io.ByteArrayInputStream;
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -17,6 +18,9 @@ import org.fife.ui.SwingRunnerExtension;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 
 /**
@@ -242,5 +246,25 @@ class SyntaxSchemeTest {
 		Assertions.assertEquals(new Color(0xf0f0f0), style.background);
 		Assertions.assertEquals(Font.BOLD | Font.ITALIC, style.font.getStyle());
 		Assertions.assertTrue(style.underline);
+	}
+
+
+	@ParameterizedTest
+	@ValueSource(strings = {
+		"<!DOCTYPE scheme SYSTEM '%s'><scheme>", // External DTD
+		"<!DOCTYPE scheme [<!ENTITY ext SYSTEM '%s'>]><scheme>&ext;", // General entity
+		"<!DOCTYPE scheme [<!ENTITY %% ext SYSTEM '%s'> %%ext;]><scheme>" // Parameter entity
+	})
+	void testLoad_externalFilesAreNotRead(String xmlStart, @TempDir File dir) throws IOException {
+
+		// Parsing would throw an exception if it tried to read this file
+		String missingFile = new File(dir, "missing").toURI().toString();
+		String xml = String.format(xmlStart, missingFile) +
+			"<style token='COMMENT_EOL' fg='$ff0000'/></scheme>";
+
+		InputStream in = new ByteArrayInputStream(xml.getBytes(StandardCharsets.UTF_8));
+		SyntaxScheme scheme = SyntaxScheme.load(null, in);
+
+		Assertions.assertEquals(Color.RED, scheme.getStyle(TokenTypes.COMMENT_EOL).foreground);
 	}
 }

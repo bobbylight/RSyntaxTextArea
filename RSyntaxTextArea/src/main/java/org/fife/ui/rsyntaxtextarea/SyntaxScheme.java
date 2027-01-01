@@ -623,6 +623,10 @@ public class SyntaxScheme implements Cloneable, TokenTypes {
 			SyntaxSchemeLoader parser;
 			try {
 				SAXParserFactory factory = SAXParserFactory.newInstance();
+				// Disable external entity resolution to prevent XXE attacks
+				factory.setFeature("http://xml.org/sax/features/external-general-entities", false);
+				factory.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+				factory.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
 				XMLReader reader = factory.newSAXParser().getXMLReader();
 				parser = new SyntaxSchemeLoader(baseFont);
 				parser.baseFont = baseFont;
