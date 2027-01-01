@@ -304,6 +304,28 @@ class RSyntaxTextAreaTest extends AbstractRSyntaxTextAreaTest {
 
 
 	@Test
+	void testCopyAsStyledText_themeArg_originalFontsAndThemeUnchanged() {
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea();
+		textArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 20));
+		Theme origTheme = new Theme(textArea);
+
+		RSyntaxTextArea other = new RSyntaxTextArea();
+		other.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+		Theme theme = new Theme(other);
+
+		// Nothing is selected, so this doesn't touch the clipboard, but the
+		// theme is still applied and then reverted
+		textArea.copyAsStyledText(theme);
+
+		Assertions.assertEquals(20, textArea.getFont().getSize());
+		Assertions.assertEquals(20, textArea.getFontForTokenType(TokenTypes.RESERVED_WORD).getSize());
+		Assertions.assertEquals(origTheme.scheme, textArea.getSyntaxScheme());
+		Assertions.assertEquals(13, theme.scheme.getStyle(TokenTypes.RESERVED_WORD).font.getSize());
+	}
+
+
+	@Test
 	void testGetSetSecondaryLanguageBackground() {
 		RSyntaxTextArea textArea = new RSyntaxTextArea();
 		for (int i = 0; i < textArea.getSecondaryLanguageCount(); i++) {
