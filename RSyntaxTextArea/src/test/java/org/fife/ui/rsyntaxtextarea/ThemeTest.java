@@ -350,6 +350,44 @@ class ThemeTest {
 
 
 	@Test
+	void testConstructor_textAreaArg_syntaxSchemeIsCopied() {
+
+		RSyntaxTextArea textArea = new RSyntaxTextArea();
+		Theme theme = new Theme(textArea);
+		Color origColor = textArea.getForegroundForTokenType(TokenTypes.RESERVED_WORD);
+		Assertions.assertNotEquals(Color.PINK, origColor);
+
+		theme.scheme.getStyle(TokenTypes.RESERVED_WORD).foreground = Color.PINK;
+		Assertions.assertEquals(origColor, textArea.getForegroundForTokenType(TokenTypes.RESERVED_WORD));
+	}
+
+
+	@Test
+	void testApply_changingOneTextAreasFontDoesNotAffectOthers() throws Exception {
+
+		Theme theme;
+		try (InputStream in = getClass().getResourceAsStream("themes/dark.xml")) {
+			theme = Theme.load(in, new Font(Font.MONOSPACED, Font.PLAIN, 13));
+		}
+		RSyntaxTextArea textArea1 = new RSyntaxTextArea();
+		theme.apply(textArea1);
+		RSyntaxTextArea textArea2 = new RSyntaxTextArea();
+		theme.apply(textArea2);
+		int origLineHeight = textArea2.getLineHeight();
+
+		textArea1.setFont(textArea1.getFont().deriveFont(24f));
+		Assertions.assertEquals(24, textArea1.getFontForTokenType(TokenTypes.RESERVED_WORD).getSize());
+		Assertions.assertEquals(13, textArea2.getFontForTokenType(TokenTypes.RESERVED_WORD).getSize());
+
+		// The theme itself shouldn't be affected either
+		RSyntaxTextArea textArea3 = new RSyntaxTextArea();
+		theme.apply(textArea3);
+		Assertions.assertEquals(13, textArea3.getFontForTokenType(TokenTypes.RESERVED_WORD).getSize());
+		Assertions.assertEquals(origLineHeight, textArea3.getLineHeight());
+	}
+
+
+	@Test
 	void testApply() {
 
 		RSyntaxTextArea textArea1 = new RSyntaxTextArea(

@@ -120,7 +120,10 @@ public class Theme {
 
 	/**
 	 * Creates a theme from an RSyntaxTextArea.  It should be contained in
-	 * an <code>RTextScrollPane</code> to get all gutter color information.
+	 * an <code>RTextScrollPane</code> to get all gutter color information.<p>
+	 *
+	 * This theme gets its own copy of the text area's syntax scheme, so later
+	 * changes to either one don't affect the other.
 	 *
 	 * @param textArea The text area.
 	 */
@@ -152,7 +155,9 @@ public class Theme {
 			secondaryLanguages[i] = textArea.getSecondaryLanguageBackground(i+1);
 		}
 
-		scheme = textArea.getSyntaxScheme();
+		// Text areas modify their schemes, e.g. when their font changes, so
+		// themes and text areas must never share one
+		scheme = (SyntaxScheme)textArea.getSyntaxScheme().clone();
 
 		Gutter gutter = RSyntaxUtilities.getGutter(textArea);
 		if (gutter!=null) {
@@ -176,7 +181,10 @@ public class Theme {
 
 	/**
 	 * Applies this theme to a text area. During construction, the theme is
-	 * applied after the text area initializes its default settings.
+	 * applied after the text area initializes its default settings.<p>
+	 *
+	 * The text area gets its own copy of this theme's syntax scheme, so later
+	 * changes to either one don't affect the other.
 	 *
 	 * @param textArea The text area to apply this theme to.
 	 */
@@ -211,7 +219,7 @@ public class Theme {
 			textArea.setSecondaryLanguageBackground(i+1, secondaryLanguages[i]);
 		}
 
-		textArea.setSyntaxScheme(scheme);
+		textArea.setSyntaxScheme((SyntaxScheme)scheme.clone());
 
 		Gutter gutter = RSyntaxUtilities.getGutter(textArea);
 		if (gutter!=null) {
