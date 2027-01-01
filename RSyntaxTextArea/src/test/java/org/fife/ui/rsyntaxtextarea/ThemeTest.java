@@ -554,4 +554,27 @@ class ThemeTest {
 	}
 
 
+	@Test
+	void testSave_textAreaNotInScrollPane() throws Exception {
+
+		RSyntaxTextArea textArea1 = new RSyntaxTextArea();
+		textArea1.setBackground(Color.PINK);
+
+		ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		new Theme(textArea1).save(baos);
+		Theme theme = Theme.load(new ByteArrayInputStream(baos.toByteArray()));
+
+		RSyntaxTextArea textArea2 = new RSyntaxTextArea();
+		Gutter gutter2 = new RTextScrollPane(textArea2).getGutter();
+		initWithOddProperties(textArea2, gutter2);
+		theme.apply(textArea2);
+
+		// The gutter should look like the original text area's would if it
+		// was added to a scroll pane
+		Gutter gutter1 = new RTextScrollPane(textArea1).getGutter();
+		Assertions.assertEquals(Color.PINK, gutter1.getBackground());
+		assertEqualThemeProperties(textArea1, gutter1, textArea2, gutter2);
+	}
+
+
 }

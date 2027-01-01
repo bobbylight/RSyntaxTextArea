@@ -27,6 +27,7 @@ import org.fife.io.UnicodeWriter;
 import org.fife.ui.rtextarea.FontUtil;
 import org.fife.ui.rtextarea.Gutter;
 import org.fife.ui.rtextarea.RTextArea;
+import org.fife.ui.rtextarea.RTextScrollPane;
 import org.w3c.dom.DOMImplementation;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -52,12 +53,7 @@ import org.xml.sax.helpers.DefaultHandler;
  * All fields are public to facilitate programmatic manipulation, but typically
  * you won't need to reference any fields directly, rather using the
  * <code>load()</code>, <code>save()</code>, and <code>apply()</code> methods
- * for various tasks.<p>
- *
- * Note that to save a <code>Theme</code> via {@link #save(OutputStream)},
- * you must currently create a <code>Theme</code> from a text area wrapped in
- * an <code>RTextScrollPane</code>, so that the color information for the
- * gutter can be retrieved.
+ * for various tasks.
  *
  * @author Robert Futrell
  * @version 1.0
@@ -119,8 +115,9 @@ public class Theme {
 
 
 	/**
-	 * Creates a theme from an RSyntaxTextArea.  It should be contained in
-	 * an <code>RTextScrollPane</code> to get all gutter color information.<p>
+	 * Creates a theme from an RSyntaxTextArea.  If it isn't contained in an
+	 * <code>RTextScrollPane</code>, the theme's gutter properties are the
+	 * defaults for a new one.<p>
 	 *
 	 * This theme gets its own copy of the text area's syntax scheme, so later
 	 * changes to either one don't affect the other.
@@ -160,21 +157,25 @@ public class Theme {
 		scheme = (SyntaxScheme)textArea.getSyntaxScheme().clone();
 
 		Gutter gutter = RSyntaxUtilities.getGutter(textArea);
-		if (gutter!=null) {
-			gutterBackgroundColor = gutter.getBackground();
-			gutterBorderColor = gutter.getBorderColor();
-			activeLineRangeColor = gutter.getActiveLineRangeColor();
-			iconRowHeaderInheritsGutterBG = gutter.getIconRowHeaderInheritsGutterBackground();
-			lineNumberColor = gutter.getLineNumberColor();
-			currentLineNumberColor = gutter.getCurrentLineNumberColor();
-			lineNumberFont = gutter.getLineNumberFont().getFamily();
-			lineNumberFontSize = gutter.getLineNumberFont().getSize();
-			foldIndicatorBG = gutter.getFoldIndicatorBackground();
-			foldIndicatorFG = gutter.getFoldIndicatorForeground();
-			foldIndicatorArmedFG = gutter.getFoldIndicatorArmedForeground();
-			foldBG = gutter.getFoldBackground();
-			armedFoldBG = gutter.getArmedFoldBackground();
+		if (gutter==null) {
+			gutter = new RTextScrollPane(new RTextArea()).getGutter();
+			if (bgColor!=null) { // null if the background is an image
+				gutter.setBackground(bgColor);
+			}
 		}
+		gutterBackgroundColor = gutter.getBackground();
+		gutterBorderColor = gutter.getBorderColor();
+		activeLineRangeColor = gutter.getActiveLineRangeColor();
+		iconRowHeaderInheritsGutterBG = gutter.getIconRowHeaderInheritsGutterBackground();
+		lineNumberColor = gutter.getLineNumberColor();
+		currentLineNumberColor = gutter.getCurrentLineNumberColor();
+		lineNumberFont = gutter.getLineNumberFont().getFamily();
+		lineNumberFontSize = gutter.getLineNumberFont().getSize();
+		foldIndicatorBG = gutter.getFoldIndicatorBackground();
+		foldIndicatorFG = gutter.getFoldIndicatorForeground();
+		foldIndicatorArmedFG = gutter.getFoldIndicatorArmedForeground();
+		foldBG = gutter.getFoldBackground();
+		armedFoldBG = gutter.getArmedFoldBackground();
 
 	}
 
