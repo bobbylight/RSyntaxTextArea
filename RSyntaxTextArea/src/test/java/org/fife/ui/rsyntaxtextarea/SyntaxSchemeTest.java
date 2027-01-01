@@ -129,6 +129,7 @@ class SyntaxSchemeTest {
 
 
 	@Test
+	@SuppressWarnings("deprecation")
 	void testCreateAndLoadFromString() {
 
 		SyntaxScheme scheme = new SyntaxScheme(true);
@@ -163,6 +164,7 @@ class SyntaxSchemeTest {
 
 
 	@Test
+	@SuppressWarnings("deprecation")
 	void testLoad_fontSupplied() throws IOException {
 
 		String xml = "<scheme>\n" +
@@ -192,6 +194,7 @@ class SyntaxSchemeTest {
 
 
 	@Test
+	@SuppressWarnings("deprecation")
 	void testLoad_fontSupplied_extraAttributes() throws IOException {
 
 		String xml = "<scheme>\n" +
@@ -221,6 +224,7 @@ class SyntaxSchemeTest {
 
 
 	@Test
+	@SuppressWarnings("deprecation")
 	void testLoad_noFontSupplied() throws IOException {
 
 		String xml = "<scheme>\n" +
@@ -255,6 +259,7 @@ class SyntaxSchemeTest {
 		"<!DOCTYPE scheme [<!ENTITY ext SYSTEM '%s'>]><scheme>&ext;", // General entity
 		"<!DOCTYPE scheme [<!ENTITY %% ext SYSTEM '%s'> %%ext;]><scheme>" // Parameter entity
 	})
+	@SuppressWarnings("deprecation")
 	void testLoad_externalFilesAreNotRead(String xmlStart, @TempDir File dir) throws IOException {
 
 		// Parsing would throw an exception if it tried to read this file
